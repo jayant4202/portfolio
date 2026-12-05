@@ -100,23 +100,31 @@ GitHub's secret scanning and Dependabot alerts on the repository (Settings → C
 
 ## Smoke test and bot protection
 
-`.github/workflows/smoke.yml` runs `scripts/smoke.sh` in two situations:
+`.github/workflows/smoke.yml` runs `scripts/smoke.sh` after every push to `main`, daily at 08:47 IST,
+and on demand (Actions → Production smoke test → Run workflow). Each failed check appears as an
+annotation on the run.
 
-- **After every push to `main`:** it polls `/version.json` until the live site reports the pushed
-  commit, so it tests the new deploy rather than the old one, then runs 44 live checks. If the
-  commit isn't live within 15 minutes, the run fails with "Commit … was not live", which usually
-  means the Cloudflare build failed.
-- **Daily at 08:47 IST.**
+**Why it doesn't test jayantgoswami.com directly.** Cloudflare Bot Fight Mode challenges GitHub's
+runners as bots (confirmed 2026-12-05), and on the free plan it can't be bypassed with WAF skip
+rules. So the workflow:
 
-Each failed check appears as an annotation on the run.
+1. Reads the commit's **Cloudflare Pages** check run (posted by Cloudflare's GitHub app). Its link
+   ends in `/pages/view/<project>/<deployment id>`. If the build failed, the run fails here.
+2. Derives that deployment's own address, `https://<first 8 characters of the id>.portfolio-jg.pages.dev`,
+   and confirms its `/version.json` reports the commit. It is the same build, headers and functions
+   as production, but `pages.dev` isn't in your Cloudflare zone, so Bot Fight Mode doesn't apply.
+   The middleware marks it `noindex`, so search engines ignore it.
+3. Runs the HTTP checks against it with `SITE_HOST=jayantgoswami.com`, so canonical links, the
+   sitemap and security.txt must still name the real domain.
+4. Runs TLS, certificate and http→https checks against jayantgoswami.com. If Cloudflare challenges
+   one of these, it shows as a yellow warning, not a failure.
 
-**Cloudflare Bot Fight Mode challenges many data-centre IPs, including GitHub's runners.** If it
-blocks the smoke test, the run fails with one clear message: "Cloudflare is challenging this machine
-as a bot". Bot Fight Mode can't be bypassed with WAF skip rules. Options:
+What it can't see: domain-level dashboard settings reached over HTTP (for example a WAF rule that
+breaks pages). For those, run `npm run smoke` from your Mac, which tests the domain itself. The
+daily run tests the latest `main` commit's deployment, so after a rollback in Cloudflare it tests
+`main`, not the rolled-back version.
 
-1. Run the smoke test from your Mac (`npm run smoke`). It is unaffected.
-2. Replace Bot Fight Mode with a WAF rate-limiting rule plus the AI crawler policy. These allow a
-   skip rule for the runner's user agent and path.
+If the project is renamed in Cloudflare, nothing needs changing: the name comes from the check run.
 
 `version.json` also answers "what's live?" at any time:
 `curl -s https://jayantgoswami.com/version.json`

@@ -2,6 +2,13 @@
 # Post-deploy smoke test against a live URL. Needs only bash, curl and openssl.
 #
 #   bash scripts/smoke.sh https://jayantgoswami.com
+#   SITE_HOST=jayantgoswami.com bash scripts/smoke.sh https://<id>.portfolio-jg.pages.dev
+#
+# The URL argument is where the HTTP checks go. SITE_HOST (default: the URL's host) is the public
+# domain: TLS, certificate and http→https checks run against it, and canonical links, the sitemap
+# and security.txt must name it. GitHub Actions uses the second form: Cloudflare Bot Fight Mode
+# challenges GitHub's runners on the domain, but not on the deploy's own pages.dev address, which
+# serves the same build from outside the zone.
 #
 # Exits non-zero if any check fails. Run automatically by .github/workflows/smoke.yml after every
 # production deploy and once a day.
@@ -12,9 +19,11 @@ set -u
 
 BASE="${1:-https://jayantgoswami.com}"
 HOST="${BASE#https://}"
-HOST="${HOST%%/*}"
+HOST="${SITE_HOST:-${HOST%%/*}}"
+[[ "$HOST" =~ ^[a-z0-9.-]+$ ]] || { echo "invalid SITE_HOST: $HOST" >&2; exit 2; }
 pass=0
 failed=0
+skipped=0
 
 ok()   { echo "  ✓ $1"; pass=$((pass + 1)); }
 okif() { if [[ "$1" == "0" ]]; then ok "$2"; else bad "$3"; fi; }  # okif <exit status> <pass msg> <fail msg>
@@ -24,6 +33,11 @@ bad()  {
   [[ "${GITHUB_ACTIONS:-}" == "true" ]] && echo "::error title=Smoke test::$1"
   return 0
 }
+skip() { # a check that couldn't run from this machine: a warning, not a failure
+  echo "  – $1 (skipped)"; skipped=$((skipped + 1))
+  [[ "${GITHUB_ACTIONS:-}" == "true" ]] && echo "::warning title=Smoke test::$1"
+  return 0
+}
 check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 
 # Every request times out, and retries twice on network errors (HTTP statuses are never retried).
@@ -31,7 +45,7 @@ CURL=(curl -sS --max-time 15 --retry 2 --retry-delay 1 --retry-connrefused)
 headers() { "${CURL[@]}" -I "$1" | tr -d '\r'; }
 status()  { "${CURL[@]}" -o /dev/null -w '%{http_code}' "$@"; }
 
-echo "Smoke test: $BASE"
+echo "Smoke test: $BASE (site: $HOST)"
 live=$(curl -sS --max-time 15 "$BASE/version.json" 2>/dev/null | grep -oE '"commit":"[^"]+"' | cut -d'"' -f4)
 echo "Live build: ${live:-unknown}"
 
@@ -65,7 +79,10 @@ check "no cookies are set" "! echo \"\$h\" | grep -qi '^set-cookie'"
 check "no X-Powered-By header" "! echo \"\$h\" | grep -qi '^x-powered-by'"
 
 echo "Redirects and errors"
-check "http redirects to https" "[[ \$(status -o /dev/null -w '%{redirect_url}' http://$HOST/) == https://* ]]"
+plain=$("${CURL[@]}" -o /dev/null -D - "http://$HOST/" 2>/dev/null | tr -d '\r')
+if echo "$plain" | grep -qiE "^location: https://$HOST/"; then ok "http://$HOST redirects to https"
+elif echo "$plain" | grep -qi '^cf-mitigated: challenge'; then skip "http://$HOST → https not checked: Cloudflare challenged this machine as a bot"
+else bad "http://$HOST does not redirect to https"; fi
 check "unknown page → 404" "[[ \$(status $BASE/smoke-test-missing-page) == 404 ]]"
 check "POST / → 405" "[[ \$(status -X POST $BASE/) == 405 ]]"
 check "/security.txt → 301" "[[ \$(status $BASE/security.txt) == 301 ]]"
@@ -97,7 +114,7 @@ tls() {
 tls13=$(tls -tls1_3)
 if grep -q 'TLSv1.3' <<< "$tls13"; then ok "TLS 1.3 supported"; else bad "TLS 1.3 supported"; fi
 # TLS 1.1 via curl (hard timeout): macOS openssl can hang ~15 min when a server refuses a protocol.
-if "${CURL[@]}" -o /dev/null --tlsv1.1 --tls-max 1.1 "$BASE/" 2>/dev/null; then bad "TLS 1.1 refused (server accepted TLS 1.1)"; else ok "TLS 1.1 refused"; fi
+if "${CURL[@]}" -o /dev/null --tlsv1.1 --tls-max 1.1 "https://$HOST/" 2>/dev/null; then bad "TLS 1.1 refused (server accepted TLS 1.1)"; else ok "TLS 1.1 refused"; fi
 expiry=$(tls | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
 if [[ -n "$expiry" ]]; then
   exp_s=$(date -j -f "%b %d %T %Y %Z" "$expiry" +%s 2>/dev/null || date -d "$expiry" +%s)
@@ -118,5 +135,5 @@ check "canonical link points at this host" "curl -sS --max-time 20 $BASE/ | grep
 check "sitemap uses this host" "curl -sS --max-time 20 $BASE/sitemap.xml | grep -q \"<loc>https://$HOST/\""
 
 echo
-echo "$pass passed, $failed failed"
+echo "$pass passed, $failed failed, $skipped skipped"
 (( failed == 0 ))

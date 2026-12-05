@@ -221,7 +221,7 @@ Then:
 2. Commit in GitHub Desktop; the pre-commit hook runs.
 3. Push.
 4. Check the run on GitHub's **Actions** tab.
-5. After the deploy, `npm run smoke` confirms the live site.
+5. After the deploy, GitHub runs the smoke test automatically; `npm run smoke` checks the domain itself from your Mac.
 
 ## Keeping tools up to date
 

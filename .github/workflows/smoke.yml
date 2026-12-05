@@ -1,6 +1,11 @@
-# Checks the live site after every push to main (once Cloudflare has deployed that exact commit),
-# and once a day to catch drift: expired certificates or security.txt, dashboard changes, and
-# Cloudflare-side regressions. Failures appear as annotations on the run.
+# Checks the deployed site after every push to main and once a day, to catch drift: expired
+# certificates or security.txt, dashboard changes, and Cloudflare-side regressions. Failures appear
+# as annotations on the run.
+#
+# Cloudflare Bot Fight Mode challenges GitHub's runners on jayantgoswami.com and can't be bypassed on
+# the free plan. So the HTTP checks run against this commit's own deployment address
+# (<id>.<project>.pages.dev): the same build, headers and functions, outside the challenged zone.
+# TLS, certificate and http→https checks still target the domain. See docs/OPERATIONS.md.
 name: Production smoke test
 
 on:
@@ -12,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  checks: read # read the Cloudflare Pages check run, which names this commit's deployment
 
 concurrency:
   group: smoke
@@ -23,20 +29,51 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Wait for Cloudflare to deploy this commit
-        if: github.event_name == 'push'
+      - name: Find this commit's Cloudflare deployment
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # The Cloudflare Pages GitHub app reports each build as a check run whose details URL ends in
+          # /pages/view/<project>/<deployment id>. The deployment's own address is
+          # https://<first 8 characters of the id>.<project>.pages.dev
           for i in $(seq 1 60); do
-            hdr=$(curl -sS -D - -o body.json --max-time 10 "https://jayantgoswami.com/version.json?nocache=$RANDOM" | tr -d '\r' || true)
-            if echo "$hdr" | grep -qi '^cf-mitigated: challenge'; then
-              echo "::error title=Smoke test::Cloudflare is challenging GitHub's runner as a bot (Bot Fight Mode), so live checks can't run from GitHub. See docs/OPERATIONS.md → Smoke test and bot protection."
+            run=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Cloudflare%20Pages" \
+              --jq '.check_runs[0] | [.status, (.conclusion // "-"), (.details_url // "-")] | @tsv' 2>/dev/null || true)
+            IFS=$'\t' read -r status conclusion details <<< "$run"
+            echo "attempt $i: Cloudflare Pages build ${status:-not reported yet} (${conclusion:--})"
+            if [[ "$status" == "completed" ]]; then
+              if [[ "$conclusion" != "success" ]]; then
+                echo "::error title=Smoke test::The Cloudflare Pages build for ${GITHUB_SHA} finished as '${conclusion}'. Check the build log in Cloudflare."
+                exit 1
+              fi
+              if [[ "$details" =~ /pages/view/([a-z0-9-]+)/([0-9a-f]{8})-[0-9a-f-]+$ ]]; then
+                url="https://${BASH_REMATCH[2]}.${BASH_REMATCH[1]}.pages.dev"
+                echo "Deployment: $url"
+                echo "url=$url" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "::error title=Smoke test::Couldn't read the deployment address from the Cloudflare Pages check run."
               exit 1
             fi
-            live=$(grep -oE '"commit":"[0-9a-f]+"' body.json 2>/dev/null | cut -d'"' -f4 || true)
-            echo "attempt $i: HTTP $(echo "$hdr" | head -1 | awk '{print $2}'), live commit=${live:-none}, waiting for ${GITHUB_SHA}"
-            [[ "$live" == "$GITHUB_SHA" ]] && exit 0
             sleep 15
           done
-          echo "::error title=Smoke test::Commit ${GITHUB_SHA} was not live after 15 minutes. Check the Cloudflare Pages build."
+          echo "::error title=Smoke test::Cloudflare Pages didn't finish building ${GITHUB_SHA} within 15 minutes."
           exit 1
-      - run: bash scripts/smoke.sh https://jayantgoswami.com
+      - name: Confirm the deployment serves this commit
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in $(seq 1 12); do
+            live=$(curl -sS --max-time 10 "$URL/version.json" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
+            echo "attempt $i: $URL serves ${live:-nothing yet}"
+            [[ "$live" == "$GITHUB_SHA" ]] && exit 0
+            sleep 10
+          done
+          echo "::error title=Smoke test::$URL doesn't serve ${GITHUB_SHA} (got '${live:-nothing}')."
+          exit 1
+      - name: Run the live checks
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          SITE_HOST: jayantgoswami.com
+        run: bash scripts/smoke.sh "$URL"

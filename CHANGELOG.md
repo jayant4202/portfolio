@@ -16,6 +16,16 @@ deploy.
 
 ## [Unreleased]
 
+### Fixed (monitoring only; no site changes)
+- **GitHub smoke test failed every run since 2026-11-30.** Cloudflare Bot Fight Mode challenges
+  GitHub's runners on jayantgoswami.com, and the free plan can't exempt them. The workflow now reads
+  the Cloudflare Pages check run for the commit, derives that deployment's own address
+  (`<id>.portfolio-jg.pages.dev`, the same build outside the challenged zone), confirms it serves the
+  commit, and runs the HTTP checks there. TLS, certificate and http→https checks still target the
+  domain; if Cloudflare challenges one of those, it shows as a warning instead of a failure.
+- `scripts/smoke.sh` takes `SITE_HOST` for the public domain, separate from the URL it tests, and
+  reports skipped checks.
+
 ## [1.4.2] - 2026-12-05
 
 Search Console clean-up: PDFs and the demo video each have one URL again.

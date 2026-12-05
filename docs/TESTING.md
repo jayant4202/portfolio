@@ -70,7 +70,7 @@ policy.
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | Every push to `main`, every pull request, manual | Build gate + ShellCheck + gitleaks · Semgrep · Unit · HTML · End-to-end · Lighthouse |
-| `smoke.yml` | After each successful production deploy, daily at 08:47 IST, manual | `scripts/smoke.sh` against jayantgoswami.com |
+| `smoke.yml` | After each push to main, daily at 08:47 IST, manual | `scripts/smoke.sh` against the commit's own `pages.dev` deployment (Bot Fight Mode challenges GitHub on the domain); TLS checks against jayantgoswami.com |
 | `dependabot.yml` | Weekly | Grouped update PRs for dev tools and Actions; CI must pass before merging |
 
 Reports (Playwright HTML, Lighthouse) are attached to each run as downloadable artifacts.
