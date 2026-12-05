@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-11-26 · Current version: 1.4.1_
+_Last reviewed: 2026-12-05 · Current version: 1.4.2_
 
 ## 1. Feature register (what's live)
 
@@ -153,3 +153,5 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 | 2026-11-26 | Keep the resume's email/phone public | Owner decision: it is a resume meant for recruiters, so the contact details stay public. Encrypting a public download would be meaningless |
 | 2026-11-26 | Allow `'self'` in `connect-src` | Cloudflare Web Analytics posts to `/cdn-cgi/rum` on the site's own origin |
 | 2026-11-24 | Keep Bot Fight Mode's inline JS check blocked | Allowing it would need nonces plus a Trusted Types exception; Bot Fight Mode works without it |
+| 2026-12-05 | Clean URLs plus canonical `Link` header for video and PDFs, no `?v=` | Each stamp created a URL Google treated as a duplicate. These files are linked from outside and indexed, so one stable URL beats cache-busting; a 1-day cache bounds staleness |
+| 2026-12-05 | No Turnstile widget yet | The site has no forms or endpoints a human submits. Add it with the v2.0 trial sign-up, where it is already planned |

@@ -5,7 +5,10 @@
 #
 # Exits non-zero if any check fails. Run automatically by .github/workflows/smoke.yml after every
 # production deploy and once a day.
-set -uo pipefail
+# No pipefail on purpose: checks are written as `producer | grep -q pattern`, and grep -q exits on the
+# first match. Under pipefail, the producer's resulting SIGPIPE (curl exit 23) would randomly fail a
+# passing check. Each check's result is the final grep's exit status, which is what we want.
+set -u
 
 BASE="${1:-https://jayantgoswami.com}"
 HOST="${BASE#https://}"
@@ -23,8 +26,10 @@ bad()  {
 }
 check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
 
-headers() { curl -sS -I --max-time 15 "$1" | tr -d '\r'; }
-status()  { curl -sS -o /dev/null --max-time 15 -w '%{http_code}' "$@"; }
+# Every request times out, and retries twice on network errors (HTTP statuses are never retried).
+CURL=(curl -sS --max-time 15 --retry 2 --retry-delay 1 --retry-connrefused)
+headers() { "${CURL[@]}" -I "$1" | tr -d '\r'; }
+status()  { "${CURL[@]}" -o /dev/null -w '%{http_code}' "$@"; }
 
 echo "Smoke test: $BASE"
 live=$(curl -sS --max-time 15 "$BASE/version.json" 2>/dev/null | grep -oE '"commit":"[^"]+"' | cut -d'"' -f4)
@@ -68,7 +73,8 @@ check "no open redirect via //evil.example" "[[ \$(status -o /dev/null -w '%{red
 
 echo "Private files are not served"
 for path in /build.sh /README.md /package.json /functions/_middleware.js /.env /.git/config /_headers; do
-  check "$path → 404" "[[ \$(status $BASE$path) == 404 ]]"
+  code=$(status "$BASE$path")
+  if [[ "$code" == 404 ]]; then ok "$path → 404"; else bad "$path → $code (expected 404)"; fi
 done
 
 echo "Report endpoint"
@@ -76,9 +82,23 @@ check "valid report → 204" "[[ \$(status -X POST -H 'content-type: application
 check "wrong content type → 415" "[[ \$(status -X POST -H 'content-type: text/plain' --data x $BASE/api/report) == 415 ]]"
 
 echo "TLS"
-check "TLS 1.3 supported" "echo | openssl s_client -tls1_3 -connect $HOST:443 -servername $HOST 2>/dev/null | grep -q 'TLSv1.3'"
-check "TLS 1.1 refused" "! (echo | openssl s_client -tls1_1 -connect $HOST:443 -servername $HOST 2>/dev/null | grep -q 'Cipher is [A-Z]')"
-expiry=$(echo | openssl s_client -connect "$HOST:443" -servername "$HOST" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+# openssl s_client has no timeout option and can occasionally hang (seen at ~15 min on macOS), so run
+# it with a 15-second watchdog. Prints the handshake output; empty if it timed out or failed.
+tls() {
+  local out; out=$(mktemp)
+  openssl s_client "$@" -connect "$HOST:443" -servername "$HOST" </dev/null >"$out" 2>/dev/null &
+  local pid=$!
+  ( sleep 15; kill "$pid" 2>/dev/null ) >/dev/null 2>&1 &   # own output, so nothing waits on it
+  local dog=$!
+  wait "$pid" 2>/dev/null
+  kill "$dog" 2>/dev/null; wait "$dog" 2>/dev/null
+  cat "$out"; rm -f "$out"
+}
+tls13=$(tls -tls1_3)
+if grep -q 'TLSv1.3' <<< "$tls13"; then ok "TLS 1.3 supported"; else bad "TLS 1.3 supported"; fi
+# TLS 1.1 via curl (hard timeout): macOS openssl can hang ~15 min when a server refuses a protocol.
+if "${CURL[@]}" -o /dev/null --tlsv1.1 --tls-max 1.1 "$BASE/" 2>/dev/null; then bad "TLS 1.1 refused (server accepted TLS 1.1)"; else ok "TLS 1.1 refused"; fi
+expiry=$(tls | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
 if [[ -n "$expiry" ]]; then
   exp_s=$(date -j -f "%b %d %T %Y %Z" "$expiry" +%s 2>/dev/null || date -d "$expiry" +%s)
   days=$(( (exp_s - $(date +%s)) / 86400 ))
@@ -93,8 +113,9 @@ check "security.txt canonical uses this host" "echo \"\$sec\" | grep -q \"^Canon
 exp=$(echo "$sec" | sed -n 's/^Expires: //p')
 exp_s=$(date -j -f "%Y-%m-%dT%H:%M:%S" "${exp%%.*}" +%s 2>/dev/null || date -d "$exp" +%s 2>/dev/null || echo 0)
 (( (exp_s - $(date +%s)) / 86400 > 30 )); okif $? "security.txt not near expiry" "security.txt expires within 30 days — renew it"
-check "canonical link points at this host" "curl -sS $BASE/ | grep -q \"rel=\\\"canonical\\\" href=\\\"https://$HOST\""
-check "sitemap uses this host" "curl -sS $BASE/sitemap.xml | grep -q \"<loc>https://$HOST/\""
+check "PDF names its clean URL as canonical" "headers $BASE/assets/Jayant-Goswami-Resume.pdf?v=1 | grep -qiE '^link: <https://$HOST/assets/Jayant-Goswami-Resume.pdf>; rel=.canonical.'"
+check "canonical link points at this host" "curl -sS --max-time 20 $BASE/ | grep -q \"rel=\\\"canonical\\\" href=\\\"https://$HOST\""
+check "sitemap uses this host" "curl -sS --max-time 20 $BASE/sitemap.xml | grep -q \"<loc>https://$HOST/\""
 
 echo
 echo "$pass passed, $failed failed"

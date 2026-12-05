@@ -128,6 +128,22 @@ test("original asset paths, video and PDFs keep a 1-day cache", async ({ request
   }
 });
 
+test("video and PDFs name one canonical URL, so old ?v= links don't count as duplicates", async ({ request }) => {
+  for (const path of ["/assets/video/campaigncrafter-demo.mp4", "/assets/docs/Jayant-Goswami-KoreFi-Payout-Auditor.pdf", "/assets/Jayant-Goswami-Resume.pdf"]) {
+    const link = (await request.head(path + "?v=123")).headers()["link"] || "";
+    expect(link, path).not.toContain("YOUR-DOMAIN");
+    expect(link.endsWith(`${path}>; rel="canonical"`) && /^<https?:\/\/[^/]+\//.test(link), `${path}: ${link}`).toBe(true);
+  }
+});
+
+test("pages link to video and PDFs by their clean URL", async ({ page }) => {
+  for (const url of ["/demos.html", "/assignments/korefi-payout-auditor.html", "/"]) {
+    await page.goto(url);
+    const links = await page.locator("a[href*='.pdf'], video[src], video source").evaluateAll((els) => els.map((e) => e.getAttribute("href") || e.getAttribute("src")));
+    for (const href of links) expect(href, url).not.toContain("?");
+  }
+});
+
 test("a hashed URL that doesn't exist yet is a 404 that is never cached", async ({ request }) => {
   const res = await request.get("/assets/h/style.000000000000.css");
   expect(res.status()).toBe(404);

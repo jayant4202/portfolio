@@ -61,8 +61,10 @@ HTML_FILES=$(find "$OUT" -name '*.html')
 #     the next load succeeds.
 #
 #     The hash also covers public/_headers: Cloudflare keeps the headers a file was first cached with,
-#     so a header change must produce new URLs. Video and PDFs are large and linked directly from
-#     elsewhere, so they keep their names and a ?v= stamp with a 1-day cache.
+#     so a header change must produce new URLs. Video and PDFs keep one stable, clean URL with a 1-day
+#     cache: they are linked from outside the site and indexed by search engines, and a ?v= stamp
+#     made Google see each version as a separate, duplicate page. _headers gives them a canonical
+#     Link header so old ?v= URLs fold into the clean one.
 HEADERS_SUM=$(cksum < public/_headers | cut -d' ' -f1)
 mkdir -p "$OUT/assets/h"
 fingerprint() { # fingerprint <asset path> <files to rewrite...>
@@ -76,28 +78,17 @@ fingerprint() { # fingerprint <asset path> <files to rewrite...>
     sed -i.bak -E "s#${asset//./\\.}([\" ),])#${target}\1#g" "$f" && rm -f "$f.bak"
   done
 }
-stamp() { # stamp <asset path> <files to rewrite...>  (query-string version, for video and PDFs)
-  local asset=$1; shift
-  [[ -f "$OUT$asset" ]] || return 0
-  local v; v=$( { cat "$OUT$asset"; echo "$HEADERS_SUM"; } | cksum | cut -d' ' -f1)
-  local f; for f in "$@"; do
-    sed -i.bak -E "s#${asset//./\\.}([\" )])#${asset}?v=${v}\1#g" "$f" && rm -f "$f.bak"
-  done
-}
 CSS_FILES=$(find "$OUT/assets/css" -name '*.css' 2>/dev/null || true)
 # Images first (CSS references them), then CSS/JS, so each hash covers the final file contents.
 for img in $(cd "$OUT" && find assets/img -type f | sed 's#^#/#'); do fingerprint "$img" $HTML_FILES $CSS_FILES; done
 for asset in $(cd "$OUT" && find assets/css assets/js -type f | sed 's#^#/#'); do fingerprint "$asset" $HTML_FILES; done
-for media in $(cd "$OUT" && find assets -type f \( -name '*.mp4' -o -name '*.webm' -o -name '*.pdf' \) | sed 's#^#/#'); do
-  stamp "$media" $HTML_FILES
-done
 unhashed=$(grep -hoE '(href|src|poster|content)="[^"]*/assets/(css|js|img)/[^"]*"' $HTML_FILES $CSS_FILES | sort -u || true)
 unhashed+=$(grep -hoE 'url\([^)]*/assets/(css|js|img)/[^)]*\)' $CSS_FILES | sort -u || true)
 [[ -z "$unhashed" ]] || fail "asset references not rewritten to /assets/h/ (file names with spaces or special characters?):
 $unhashed"
-unstamped=$(grep -hoE '(href|src|poster)="/assets/[^"]+"' $HTML_FILES | grep -vE '^[a-z]+="/assets/h/' | grep -v '?v=' | sort -u || true)
-[[ -z "$unstamped" ]] || fail "asset links without a cache fingerprint:
-$unstamped"
+queried=$(grep -hoE '(href|src|poster)="/assets/[^"]*\?[^"]*"' $HTML_FILES | sort -u || true)
+[[ -z "$queried" ]] || fail "asset links with a query string (use a hashed filename or a clean URL):
+$queried"
 
 # 2c. Subresource Integrity: browsers refuse a stylesheet or script whose bytes don't match the hash
 #     baked into the page, so a tampered or corrupted file can never run.

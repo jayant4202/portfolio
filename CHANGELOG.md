@@ -16,6 +16,37 @@ deploy.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-05
+
+Search Console clean-up: PDFs and the demo video each have one URL again.
+
+### Fixed
+- **Google Search Console: "Duplicate without user-selected canonical" (2 PDFs) and "Crawled – currently
+  not indexed" (a PDF and the demo video under two URLs).** The build added a `?v=` version stamp to
+  video and PDF links. Cloudflare Pages ignores query strings, so every stamp served the same file under
+  a new URL, and each new stamp looked like a duplicate page to Google.
+  - Video and PDF links now use their clean URL (`/assets/docs/<name>.pdf`). The build fails if any
+    asset link carries a query string.
+  - Video and PDFs send a `Link: <clean URL>; rel="canonical"` header, so the `?v=` URLs Google already
+    knows fold into the clean one.
+  - New e2e tests and a smoke check cover both.
+
+### Fixed (tests and monitoring)
+- CI: the "video downloads nothing until played" test is skipped on Playwright WebKit, whose Linux build
+  (no H.264) probes MP4 sources regardless of `preload="none"`. Real Safari is unaffected.
+- Smoke test: the post-deploy wait step now detects a Cloudflare bot challenge and says so, instead
+  of waiting 15 minutes and reporting the commit as "not live".
+- Smoke test reliability:
+  - Removed `pipefail`. With `grep -q`, it made a random passing check fail: curl got SIGPIPE when grep
+    stopped reading early.
+  - `openssl` TLS checks have a 15-second watchdog. One hung for about 15 minutes on macOS.
+  - Every request retries network errors twice.
+  - Private-file checks report the status they actually received.
+  - TLS 1.1 refusal is checked with curl, which has a hard timeout. macOS openssl could hang there.
+  - The watchdog no longer holds the output pipe, which added about 14 s per TLS check.
+  - A typical run now takes 13 s, down from occasionally 15+ minutes.
+- E2E: the six-width header-icon test has a 90 s budget, so it no longer times out on slow machines.
+
 ## [1.4.1] - 2026-11-26
 
 Hotfix: the site could render unstyled in a browser after the 1.4.0 deploy.

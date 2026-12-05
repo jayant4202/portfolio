@@ -97,7 +97,8 @@ test.describe("media and downloads", () => {
     expect(ready).toBe(true);
   });
 
-  test("demo video downloads nothing until played, and shows a poster", async ({ page }) => {
+  test("demo video downloads nothing until played, and shows a poster", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "Playwright WebKit (no H.264) probes MP4 sources regardless of preload; real Safari honours preload=\"none\"");
     const mp4 = [];
     page.on("request", (r) => { if (r.url().includes(".mp4")) mp4.push(r.url()); });
     await page.goto("/demos.html", { waitUntil: "load" });
@@ -178,6 +179,7 @@ test.describe("profile icons in the header", () => {
   });
 
   test("icons sit in the top-right corner, visible and clickable at every width", async ({ page }) => {
+    test.setTimeout(90_000); // six page loads, one per viewport width
     for (const width of [320, 375, 412, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");

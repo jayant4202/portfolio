@@ -87,7 +87,15 @@ If you later set up email on the domain, replace the SPF, DMARC and MX records w
 
 ### Accounts
 
-Use 2FA (security key or authenticator app) on Cloudflare, GitHub and the domain registrar. Enable
+Use 2FA (security key or authenticator app) on Cloudflare, GitHub and the domain registrar. On
+Cloudflare: profile icon → **Profile → Authentication → Two-Factor Authentication**; save the backup
+codes somewhere offline. This clears the "Users without MFA" Security Insight.
+
+### Turnstile
+
+Not needed yet: the site has no forms. The "No Turnstile enabled" insight can be archived (Security
+Center → Security Insights → the insight → Archive). Turnstile is planned for the v2.0 trial
+sign-up; see [ROADMAP.md](ROADMAP.md). Enable
 GitHub's secret scanning and Dependabot alerts on the repository (Settings → Code security).
 
 ## Smoke test and bot protection

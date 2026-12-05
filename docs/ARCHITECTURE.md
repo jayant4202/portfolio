@@ -112,6 +112,11 @@ return one version. A file that hasn't arrived yet is a 404 (`no-store`, never c
 one-time automatic reload in `main.js` recovers the page. Original paths stay available with a
 1-day cache for direct links.
 
+Video and PDFs are the exception: they keep one clean URL (no hash, no `?v=`) with a 1-day cache,
+because they are linked from outside the site and indexed by search engines. Each carries a
+`Link: <url>; rel="canonical"` header, so any old `?v=` variant Google knows counts as the same file
+(v1.4.2, after Search Console flagged the variants as duplicates).
+
 ## Extending
 
 - **Embedding a hosted prototype:** add its origin to `frame-src` in both header files, to

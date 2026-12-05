@@ -32,15 +32,20 @@
 /assets/img/*
   Cache-Control: public, max-age=86400
 
+# Video and PDFs are reachable under old ?v= URLs (Pages ignores query strings). The canonical Link
+# header tells search engines that every variant is the same file, so they index one clean URL.
 /assets/video/*
+  Link: <https://YOUR-DOMAIN.com/assets/video/:splat>; rel="canonical"
   Cache-Control: public, max-age=86400
 
 # PDFs open in the browser's built-in viewer; the page CSP isn't needed there and can break the viewer.
 /assets/docs/*
+  Link: <https://YOUR-DOMAIN.com/assets/docs/:splat>; rel="canonical"
   Cache-Control: public, max-age=86400
   ! Content-Security-Policy
 
 /assets/Jayant-Goswami-Resume.pdf
+  Link: <https://YOUR-DOMAIN.com/assets/Jayant-Goswami-Resume.pdf>; rel="canonical"
   Cache-Control: public, max-age=86400
   ! Content-Security-Policy
   Content-Disposition: attachment; filename="Jayant-Goswami-Resume.pdf"

@@ -27,8 +27,13 @@ jobs:
         if: github.event_name == 'push'
         run: |
           for i in $(seq 1 60); do
-            live=$(curl -fsS --max-time 10 "https://jayantgoswami.com/version.json?nocache=$RANDOM" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
-            echo "attempt $i: live commit=${live:-none}, waiting for ${GITHUB_SHA}"
+            hdr=$(curl -sS -D - -o body.json --max-time 10 "https://jayantgoswami.com/version.json?nocache=$RANDOM" | tr -d '\r' || true)
+            if echo "$hdr" | grep -qi '^cf-mitigated: challenge'; then
+              echo "::error title=Smoke test::Cloudflare is challenging GitHub's runner as a bot (Bot Fight Mode), so live checks can't run from GitHub. See docs/OPERATIONS.md → Smoke test and bot protection."
+              exit 1
+            fi
+            live=$(grep -oE '"commit":"[0-9a-f]+"' body.json 2>/dev/null | cut -d'"' -f4 || true)
+            echo "attempt $i: HTTP $(echo "$hdr" | head -1 | awk '{print $2}'), live commit=${live:-none}, waiting for ${GITHUB_SHA}"
             [[ "$live" == "$GITHUB_SHA" ]] && exit 0
             sleep 15
           done

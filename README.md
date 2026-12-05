@@ -80,8 +80,8 @@ openssl.
 
 `build.sh` copies `public/` to `dist/` and injects the real domain. It copies every CSS, JS and image
 file to a **content-hashed filename** (`/assets/h/style.<hash>.css`) and points every page at it. The
-hash also covers `_headers`, so header changes reach Cloudflare-cached files too. Video and PDFs get a
-`?v=` stamp instead. It adds Subresource Integrity hashes to every stylesheet and
+hash also covers `_headers`, so header changes reach Cloudflare-cached files too. Video and PDFs keep
+one clean URL (with a canonical `Link` header) so search engines index a single copy. It adds Subresource Integrity hashes to every stylesheet and
 script. It then **refuses to produce output** if any of these checks fail:
 
 | Check | Prevents |
