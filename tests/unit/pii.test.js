@@ -141,4 +141,27 @@ describe("encryption layer", () => {
     await expect(encryptPII(42, kr, "c")).rejects.toThrow(TypeError);
     await expect(encryptPII("x", kr, "")).rejects.toThrow(TypeError);
   });
+
+  it("requires a well-formed context on decrypt too", async () => {
+    const kr = await loadKeyring(keyringEnv({ k1: randomKey() }, "k1"));
+    const token = await encryptPII("x", kr, "trial:email");
+    await expect(decryptPII(token, kr)).rejects.toThrow(TypeError);
+    for (const bad of ["Trial", "a|b", "has space", "x".repeat(65)]) {
+      await expect(encryptPII("x", kr, bad)).rejects.toThrow(TypeError);
+    }
+  });
+
+  it.each(["pii.v1.k1.AAAAA.AAAAAAAAAAAAAAAAAAAAAA", "pii.v1.k1.AAAAAAAAAAAAAAAA.AAAA", "pii.v1.k1.AAAAAAAAAAAAAAAA."])(
+    "reports malformed base64 or a too-short ciphertext as PIIDecryptError: %j", async (bad) => {
+      const kr = await loadKeyring(keyringEnv({ k1: randomKey() }, "k1"));
+      await expect(decryptPII(bad, kr, "c")).rejects.toBeInstanceOf(PIIDecryptError);
+    });
+
+  it("authenticates the token header: changing the key id fails even if both ids hold the same key", async () => {
+    const same = randomKey();
+    const kr = await loadKeyring(keyringEnv({ k1: same, k2: same }, "k1"));
+    const parts = (await encryptPII("secret", kr, "c")).split(".");
+    parts[2] = "k2";
+    await expect(decryptPII(parts.join("."), kr, "c")).rejects.toBeInstanceOf(PIIDecryptError);
+  });
 });

@@ -44,7 +44,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/_middleware.js` | Tracing, header baseline, host canonicalisation | Fails open to the asset store; 10 s origin timeout returns 504 |
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
-| `theme.js` | Applies the saved theme before first paint | Storage blocked → dark default |
+| `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
 | `main.js` | Theme picker, menu, filters, media fallbacks | Each feature in its own `try/catch`; one failure never cascades |
 
 ## Request lifecycle
@@ -97,8 +97,15 @@ fails if the two definitions diverge.
 best-effort, the page is not. The security headers are still applied on the fallback path.
 
 **Dark theme by default.** The stylesheet treats a missing `data-theme` as dark, so the default
-holds even with JavaScript disabled. `theme.js` is render-blocking on purpose: it's tiny and it
-avoids a flash of the wrong theme. "System" defers to `prefers-color-scheme`.
+holds even with JavaScript disabled. The theme script runs before first paint on purpose, to avoid a
+flash of the wrong theme. Since v1.5.0 the build inlines it rather than loading it as a file (one
+fewer render-blocking request), and the CSP allows it by its exact SHA-256 hash, so no other inline
+script can run. The theme picker is shown by CSS whenever `data-theme` is set, so it never shifts
+the header.
+
+**Extensionless URLs.** Cloudflare Pages serves `/work.html` at `/work` and redirects the former.
+Canonicals, the sitemap and links all use the extensionless form, which the build enforces, so
+search engines never see a canonical that redirects. "System" defers to `prefers-color-scheme`.
 
 **Content-hashed asset filenames plus SRI.** Every CSS, JS and image file is served from
 `/assets/h/<name>.<sha256 of file + _headers>.<ext>` with a one-year `immutable` cache. SRI makes any

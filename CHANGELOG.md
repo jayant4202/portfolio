@@ -16,7 +16,55 @@ deploy.
 
 ## [Unreleased]
 
-### Fixed (monitoring only; no site changes)
+## [1.5.0] - 2026-12-05
+
+Google indexing fixed at the root, faster first paint, hardened encryption, and the site prepared
+for hosted prototypes.
+
+### Fixed
+- **Google Search Console: "Duplicate without user-selected canonical" (5), "Page with redirect" (3),
+  "Crawled – currently not indexed" (2).** Cloudflare serves pages at extensionless URLs (`/work`) and
+  308-redirects `/work.html` there, but every canonical tag, `og:url`, sitemap entry and internal link
+  pointed at the `.html` URL. Google found canonicals that redirect, ignored them, and treated the two
+  URLs as duplicates.
+  - All of them now use the extensionless URL. The home page canonical is `https://jayantgoswami.com/`.
+  - The build fails if any link, canonical or sitemap entry ends in `.html`, and its link checker
+    resolves extensionless URLs.
+  - Old `.html` URLs keep working: they redirect, and Google consolidates them over the next recrawls.
+- **The case-study authoring template was public** at `/case-studies/_template`, with a canonical
+  pointing to a page that doesn't exist. The build no longer publishes `_*.html` files.
+- **Encryption layer hardening** (`lib/edge/pii.js`; no data affected, since none has been stored yet):
+  - Malformed tokens (bad base64 length, too-short ciphertext) now always raise `PIIDecryptError`
+    instead of a raw browser `DOMException`.
+  - Decryption requires the purpose label, as encryption already did. Labels are restricted to
+    `[a-z0-9:._-]`, at most 64 characters, so the associated data can't be ambiguous.
+  - The token's version and key id are now authenticated with the ciphertext, so a token can't be
+    pointed at another key or relabelled without decryption failing.
+  - Five new unit tests cover these cases.
+- Flaky e2e test: the stylesheet-recovery test no longer fails when its check lands mid-reload.
+
+### Changed (PageSpeed Insights)
+- **Theme script inlined** into each page's `<head>` by the build. It was the slowest render-blocking
+  request (PageSpeed estimated 470 ms on mobile). The CSP allows exactly this script by its SHA-256
+  hash; `unsafe-inline` stays forbidden, and editing `theme.js` fails the build until the hash is
+  updated in both header sources.
+- **No layout shift from the theme picker:** CSS shows it from first paint once the theme script has
+  run, instead of `main.js` revealing it later. It stays hidden without JavaScript.
+- **HSTS `preload`** added (`max-age=63072000; includeSubDomains; preload`).
+- Not changed, by design: PageSpeed's "legacy JavaScript" and "cache lifetime" notes are about
+  Cloudflare's own analytics script, and its CSP note about host allow-lists refers to that same
+  single, exact host. Scores were already 100 in all four categories on mobile and desktop.
+
+### Added
+- **Ready to host prototypes:** [docs/PROTOTYPES.md](docs/PROTOTYPES.md) is the hosting contract for
+  prototypes built in separate Claude Code sessions: one Worker per prototype on
+  `<name>.apps.jayantgoswami.com`, required headers, secret handling, spend and rate limits, PII
+  encryption, embedding rules and a launch checklist. The build's link allow-list and the prototype
+  viewer now accept `*.apps.jayantgoswami.com`.
+- E2E tests: extensionless canonicals with no `.html` links on every page, a sitemap with
+  extensionless URLs only, templates not published, and the inline theme script matching its CSP hash.
+
+### Fixed (monitoring only)
 - **GitHub smoke test failed every run since 2026-11-30.** Cloudflare Bot Fight Mode challenges
   GitHub's runners on jayantgoswami.com, and the free plan can't exempt them. The workflow now reads
   the Cloudflare Pages check run for the commit, derives that deployment's own address

@@ -378,6 +378,9 @@ section { padding: 36px 0; }
 
 /* ---------- v5: theme picker (Dark default · Light · System) ---------- */
 .theme-picker { position: relative; }
+/* Shown from first paint when the inline theme script has run (it always sets data-theme), so the header
+   doesn't shift when main.js loads. Without JavaScript there is no data-theme, and no dead button. */
+html:not([data-theme]) [data-theme-picker] { display: none; }
 .theme-menu {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 160px; padding: 6px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);

@@ -70,6 +70,9 @@ when renewing.
 
 - Edge Certificates: **Always Use HTTPS** on, **Minimum TLS version 1.2**, **TLS 1.3** on,
   **Automatic HTTPS Rewrites** on.
+- HSTS preload: the header includes `preload`. To join browsers' built-in HTTPS list, submit the
+  domain at https://hstspreload.org. It applies to **every** subdomain (including future prototypes)
+  and takes months to undo, so submit only once you're sure everything will always be HTTPS.
 - Leave Cloudflare's HSTS setting off: the header comes from `_headers`, and two sources would
   conflict.
 

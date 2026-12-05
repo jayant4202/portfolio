@@ -86,7 +86,7 @@ if anything inside it errors, the visitor is served straight from the asset stor
 |---|---|---|
 | `redactPII` / `redactDeep` | Strips emails, phone numbers and IPv4/IPv6 addresses from text | Every log line (applied inside `log()`), as a last line of defence |
 | `pseudonymize` | One-way HMAC-SHA-256 with a random per-isolate key; not reversible, not linkable across isolates | Rate-limit keys |
-| `encryptPII` / `decryptPII` | AES-256-GCM authenticated encryption, random 96-bit IV per value, purpose-bound (associated data), versioned tokens `pii.v1.<kid>.<iv>.<ct>`, multi-key rotation, fails closed | **Required for any PII that is stored**, starting with trial accounts in roadmap v2.0 |
+| `encryptPII` / `decryptPII` | AES-256-GCM authenticated encryption, random 96-bit IV per value; the token version, key id and purpose label are authenticated as associated data, so a token can't be re-labelled, downgraded or pointed at another key; versioned tokens `pii.v1.<kid>.<iv>.<ct>`; multi-key rotation; fails closed, and every malformed token is a `PIIDecryptError` | **Required for any PII that is stored**, starting with trial accounts in roadmap v2.0 |
 
 The site stores no PII today, so no encryption key is configured yet. When a feature first needs
 to store personal data:

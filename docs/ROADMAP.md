@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-05 · Current version: 1.4.2_
+_Last reviewed: 2026-12-05 · Current version: 1.5.0_
 
 ## 1. Feature register (what's live)
 
@@ -83,6 +83,9 @@ All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-u
 
 ### Later: hosted prototypes with free trials (v2.0)
 
+The per-prototype hosting contract (what each prototype must do to go live) is in
+[PROTOTYPES.md](PROTOTYPES.md); the site is ready for the first one as of v1.5.0.
+
 Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs**, then a paid tier.
 
 **Architecture (proposed)**
@@ -155,3 +158,6 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 | 2026-11-24 | Keep Bot Fight Mode's inline JS check blocked | Allowing it would need nonces plus a Trusted Types exception; Bot Fight Mode works without it |
 | 2026-12-05 | Clean URLs plus canonical `Link` header for video and PDFs, no `?v=` | Each stamp created a URL Google treated as a duplicate. These files are linked from outside and indexed, so one stable URL beats cache-busting; a 1-day cache bounds staleness |
 | 2026-12-05 | No Turnstile widget yet | The site has no forms or endpoints a human submits. Add it with the v2.0 trial sign-up, where it is already planned |
+| 2026-12-05 | Extensionless canonical URLs, enforced by the build (v1.5.0) | Cloudflare serves `/work` and redirects `/work.html`; `.html` canonicals made Google report duplicates and redirects |
+| 2026-12-05 | Inline the theme script, allowed by CSP hash | Removes the slowest render-blocking request; a hash allows only that exact script, unlike `unsafe-inline` |
+| 2026-12-05 | Prototypes link out by default; embed only per exact host | Embedding needs `frame-src`, COEP/CORP changes on both sides; a link needs none |

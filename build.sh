@@ -33,6 +33,8 @@ rm -rf "${OUT:?}"
 mkdir -p "$OUT"
 cp -R public/. "$OUT/"
 find "$OUT" -name '.DS_Store' -delete
+# Authoring templates (public/**/_*.html) are starting points for new pages, not pages: never publish them.
+find "$OUT" -name '_*.html' -delete
 
 # 1b. Build stamp: which commit is live. The post-deploy smoke test waits for this to match the pushed
 #     commit before checking the site. (The repository is public, so the commit ID reveals nothing new.)
@@ -47,6 +49,29 @@ done < <(grep -rlI 'https://YOUR-DOMAIN.com' "$OUT" || true)
 if grep -rlI 'YOUR-DOMAIN' "$OUT"; then fail "placeholder domain still present in the files above"; fi
 
 HTML_FILES=$(find "$OUT" -name '*.html')
+
+# 2a. Inline the theme script. It must run before first paint, and as a separate file it was the
+#     page's slowest render-blocking request (PageSpeed: ~0.5 s on mobile). The CSP allows exactly
+#     this script by its SHA-256 hash, so any other inline script stays blocked. Editing theme.js
+#     changes the hash: the build then fails and prints the new value for _headers and
+#     lib/edge/security-headers.js.
+THEME_SRC=public/assets/js/theme.js
+theme_inline=$(grep -vE '^\s*//' "$THEME_SRC" | tr -d '\n' | sed -E 's/  +/ /g')
+theme_hash="sha256-$(printf '%s' "$theme_inline" | openssl dgst -sha256 -binary | openssl base64 -A)"
+for f in public/_headers lib/edge/security-headers.js; do
+  grep -qF "'$theme_hash'" "$f" || fail "the inline theme script's CSP hash is missing from $f.
+       Put '$theme_hash' in script-src (in both public/_headers and lib/edge/security-headers.js)."
+done
+THEME_INLINE="$theme_inline" perl -0pi -e 's#<script src="/assets/js/theme\.js"></script>#<script>$ENV{THEME_INLINE}</script>#g' $HTML_FILES
+if grep -l 'src="/assets/js/theme.js"' $HTML_FILES; then fail "theme.js still loaded as a file in the pages above"; fi
+
+# 2a'. Pages are served at extensionless URLs (/work); Cloudflare 308-redirects /work.html there.
+#      Linking or canonicalising to .html makes Google see redirects and duplicates, so forbid it.
+html_urls=$(grep -hoE '(href|content)="(https?://[^"/]+)?/[^"]*\.html(#[^"]*)?"' $HTML_FILES | grep -vE '="https?://' || true)
+html_urls+=$(grep -hoE "\"${SITE_URL}/[^\"]*\\.html[^\"]*\"" $HTML_FILES || true)
+html_urls+=$(grep -oE '<loc>[^<]*\.html</loc>' "$OUT/sitemap.xml" || true)
+[[ -z "$html_urls" ]] || fail "links, canonicals or sitemap entries ending in .html (use the extensionless URL):
+$html_urls"
 
 # 2b. Cache-busting with content-addressed filenames.
 #
@@ -107,6 +132,7 @@ bad=$(grep -hoE '(href|src|action|content|data-demo-url)="https?://[^"]+"' $HTML
   | sed -E 's/^[a-z-]+="//; s/"$//' \
   | grep -vE "^${SITE_URL}(/|$)" | grep -vE "$ALLOWED_EXTERNAL" \
   | grep -vE '^https://[a-z0-9-]+\.(vercel|streamlit|lovable|replit)\.app(/|$)|^https://[a-z0-9-]+\.pages\.dev(/|$)' \
+  | grep -vE '^https://[a-z0-9-]+\.apps\.jayantgoswami\.com(/|$)' \
   | sort -u || true)
 [[ -z "$bad" ]] || fail "links to sites not on the allow-list:
 $bad"
@@ -135,7 +161,8 @@ while IFS= read -r ref; do
   path="${ref%%[?#]*}"
   [[ -z "$path" ]] && continue
   [[ "$path" == */ ]] && path="${path}index.html"
-  [[ -e "$OUT$path" ]] || missing+="$ref"$'\n'
+  # Extensionless page URLs (/work) are served from /work.html or /work/index.html.
+  [[ -e "$OUT$path" || -e "$OUT$path.html" || -e "$OUT$path/index.html" ]] || missing+="$ref"$'\n'
 done < <(grep -hoE '(href|src|poster)="/[^"]*"' $HTML_FILES | sed -E 's/^[a-z]+="//; s/"$//' | sort -u)
 [[ -z "$missing" ]] || fail "broken internal links:
 $missing"

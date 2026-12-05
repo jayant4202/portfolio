@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { allPages } from "./helpers.js";
 
 // HTTP-level security checks against `wrangler pages dev`, which applies _headers, _routes.json and
 // the Functions middleware as Cloudflare does. These run once (Chromium project) — they test the
@@ -154,4 +156,40 @@ test("version.json identifies the deployed build", async ({ request }) => {
   const v = await (await request.get("/version.json")).json();
   expect(v.commit).toMatch(/^([0-9a-f]{7,40}|local|unknown)$/);
   expect(Date.parse(v.built_at)).not.toBeNaN();
+});
+
+test("pages are served at extensionless URLs and name those as canonical (no redirecting canonicals)", async ({ request }) => {
+  for (const path of allPages()) {
+    const clean = path.replace(/\.html$/, "").replace(/\/index$/, "/");
+    const res = await request.get(clean, { maxRedirects: 0 });
+    expect(res.status(), clean).toBe(200);
+    const html = await res.text();
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1] || "";
+    expect(new URL(canonical).pathname, clean).toBe(clean);
+    expect(html, `${clean} links to a .html URL`).not.toMatch(/href="\/[^"]*\.html[#"]/);
+  }
+});
+
+test("the sitemap lists only extensionless URLs", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(locs.length).toBeGreaterThan(10);
+  for (const loc of locs) expect(loc).not.toMatch(/\.html$/);
+});
+
+test("authoring templates are not published", async ({ request }) => {
+  for (const path of ["/case-studies/_template", "/case-studies/_template.html"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test("the theme script is inline and allowed only by its CSP hash", async ({ request }) => {
+  const res = await request.get("/");
+  const html = await res.text();
+  expect(html).not.toContain('src="/assets/js/theme.js"');
+  const inline = html.match(/<script>([^<]+)<\/script>/)?.[1];
+  expect(inline).toContain('setAttribute("data-theme"');
+  const hash = createHash("sha256").update(inline).digest("base64");
+  expect(res.headers()["content-security-policy"]).toContain(`'sha256-${hash}'`);
+  expect(res.headers()["content-security-policy"]).not.toMatch(/unsafe-inline/);
 });

@@ -25,6 +25,7 @@ attack surface and a build that fails before anything unsafe can ship.
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploy, rollback, Cloudflare configuration, recurring tasks, incident runbooks |
 | [docs/SETUP.md](docs/SETUP.md) | **Start here:** step-by-step Mac setup for development, testing, automation and maintenance, with links |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, Mac setup, everyday commands, CI pipelines, adding tests |
+| [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, roadmap (testing automation, hosted prototypes with trials), decision log |
 | [CHANGELOG.md](CHANGELOG.md) | Versioned release history; every deploy is tagged `vX.Y.Z` |
 
@@ -33,7 +34,7 @@ attack surface and a build that fails before anything unsafe can ship.
 ```
 public/                     Everything served to visitors (copied to dist/ by the build)
   *.html                    Top-level pages: home, work, demos, about, privacy, 404
-  case-studies/             One page per case study (_template.html is the starting point)
+  case-studies/             One page per case study (_template.html is the starting point; files starting with _ are never published)
   assignments/              One page per assignment; source PDFs live in assets/docs/
   assets/css/style.css      Single stylesheet; design tokens at the top, theme rules below
   assets/js/theme.js        Applies the saved theme before first paint (render-blocking by design)

@@ -216,7 +216,9 @@ test.describe("stylesheet recovery", () => {
       return r.continue();
     });
     await page.goto("/");
-    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor), { timeout: 10_000 })
+    // The page reloads itself mid-poll; an evaluate that lands during that navigation just retries.
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor).catch(() => "reloading");
+    await expect.poll(bg, { timeout: 10_000 })
       .toBe("rgb(11, 15, 23)");
     expect(failures).toBe(2);
   });

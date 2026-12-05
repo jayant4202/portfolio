@@ -7,7 +7,7 @@
 
   // Hosts allowed in the prototype viewer. Keep in sync with frame-src in _headers (currently 'none':
   // add hosts there too when you publish an embeddable prototype).
-  var DEMO_HOST_SUFFIXES = [".vercel.app", ".streamlit.app", ".lovable.app", ".replit.app", ".pages.dev"];
+  var DEMO_HOST_SUFFIXES = [".apps.jayantgoswami.com", ".vercel.app", ".streamlit.app", ".lovable.app", ".replit.app", ".pages.dev"];
   var EMBED_TIMEOUT_MS = 15000;
 
   function safely(name, fn) {
@@ -15,8 +15,8 @@
   }
 
   /* ---------- Theme toggle ---------- */
-  // Dark is the default; visitors can pick Light or System (follow the device). The picker is hidden
-  // in the HTML and only revealed here, so visitors without JavaScript never see a dead button.
+  // Dark is the default; visitors can pick Light or System (follow the device). The picker is shown by CSS
+  // once the inline theme script sets data-theme; without JavaScript it stays hidden (no dead button).
   safely("theme", function () {
     var picker = document.querySelector("[data-theme-picker]");
     if (!picker) return;
