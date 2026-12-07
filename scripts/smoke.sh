@@ -38,7 +38,30 @@ skip() { # a check that couldn't run from this machine: a warning, not a failure
   [[ "${GITHUB_ACTIONS:-}" == "true" ]] && echo "::warning title=Smoke test::$1"
   return 0
 }
-check() { if eval "$2" >/dev/null 2>&1; then ok "$1"; else bad "$1"; fi; }
+# A check that fails is retried once after RETRY_DELAY seconds: a brand-new deployment can answer
+# inconsistently for its first seconds while Cloudflare spreads it across the edge (OPS-007). A check
+# that passes only on the retry still passes, with a warning, so a real regression still fails.
+RETRY_DELAY=${RETRY_DELAY:-5}
+flaky() {
+  echo "  ✓ $1 (passed on retry)"; pass=$((pass + 1))
+  [[ "${GITHUB_ACTIONS:-}" == "true" ]] && echo "::warning title=Smoke test::$1 passed only on retry"
+  return 0
+}
+check() {
+  if eval "$2" >/dev/null 2>&1; then ok "$1"; return; fi
+  sleep "$RETRY_DELAY"
+  if eval "$2" >/dev/null 2>&1; then flaky "$1"; else bad "$1"; fi
+}
+# want <label> <expected status> <curl args…>: like check, but a failure names the status received.
+want() {
+  local label=$1 expected=$2; shift 2
+  local got; got=$(status "$@")
+  if [[ "$got" == "$expected" ]]; then ok "$label"; return; fi
+  sleep "$RETRY_DELAY"
+  local again; again=$(status "$@")
+  if [[ "$again" == "$expected" ]]; then flaky "$label (first try: $got)"
+  else bad "$label (got $got, then $again)"; fi
+}
 
 # Every request times out, and retries twice on network errors (HTTP statuses are never retried).
 CURL=(curl -sS --max-time 15 --retry 2 --retry-delay 1 --retry-connrefused)
@@ -83,9 +106,9 @@ plain=$("${CURL[@]}" -o /dev/null -D - "http://$HOST/" 2>/dev/null | tr -d '\r')
 if echo "$plain" | grep -qiE "^location: https://$HOST/"; then ok "http://$HOST redirects to https"
 elif echo "$plain" | grep -qi '^cf-mitigated: challenge'; then skip "http://$HOST → https not checked: Cloudflare challenged this machine as a bot"
 else bad "http://$HOST does not redirect to https"; fi
-check "unknown page → 404" "[[ \$(status $BASE/smoke-test-missing-page) == 404 ]]"
-check "POST / → 405" "[[ \$(status -X POST $BASE/) == 405 ]]"
-check "/security.txt → 301" "[[ \$(status $BASE/security.txt) == 301 ]]"
+want "unknown page → 404" 404 "$BASE/smoke-test-missing-page"
+want "POST / → 405" 405 -X POST "$BASE/"
+want "/security.txt → 301" 301 "$BASE/security.txt"
 check "no open redirect via //evil.example" "[[ \$(status -o /dev/null -w '%{redirect_url}' $BASE//evil.example) != *evil.example* ]]"
 
 echo "Private files are not served"
@@ -95,8 +118,9 @@ for path in /build.sh /README.md /package.json /functions/_middleware.js /.env /
 done
 
 echo "Report endpoint"
-check "valid report → 204" "[[ \$(status -X POST -H 'content-type: application/csp-report' --data '{\"csp-report\":{\"violated-directive\":\"smoke-test\"}}' $BASE/api/report) == 204 ]]"
-check "wrong content type → 415" "[[ \$(status -X POST -H 'content-type: text/plain' --data x $BASE/api/report) == 415 ]]"
+want "valid report → 204" 204 -X POST -H "content-type: application/csp-report" \
+  --data '{"csp-report":{"violated-directive":"smoke-test"}}' "$BASE/api/report"
+want "wrong content type → 415" 415 -X POST -H "content-type: text/plain" --data x "$BASE/api/report"
 
 echo "TLS"
 # openssl s_client has no timeout option and can occasionally hang (seen at ~15 min on macOS), so run
@@ -125,14 +149,14 @@ else
 fi
 
 echo "Content"
-sec=$(curl -sS --max-time 15 "$BASE/.well-known/security.txt")
+sec=$("${CURL[@]}" "$BASE/.well-known/security.txt")
 check "security.txt canonical uses this host" "echo \"\$sec\" | grep -q \"^Canonical: https://$HOST/\""
 exp=$(echo "$sec" | sed -n 's/^Expires: //p')
 exp_s=$(date -j -f "%Y-%m-%dT%H:%M:%S" "${exp%%.*}" +%s 2>/dev/null || date -d "$exp" +%s 2>/dev/null || echo 0)
 (( (exp_s - $(date +%s)) / 86400 > 30 )); okif $? "security.txt not near expiry" "security.txt expires within 30 days — renew it"
 check "PDF names its clean URL as canonical" "headers $BASE/assets/Jayant-Goswami-Resume.pdf?v=1 | grep -qiE '^link: <https://$HOST/assets/Jayant-Goswami-Resume.pdf>; rel=.canonical.'"
-check "canonical link points at this host" "curl -sS --max-time 20 $BASE/ | grep -q \"rel=\\\"canonical\\\" href=\\\"https://$HOST\""
-check "sitemap uses this host" "curl -sS --max-time 20 $BASE/sitemap.xml | grep -q \"<loc>https://$HOST/\""
+check "canonical link points at this host" "\${CURL[@]} $BASE/ | grep -q \"rel=\\\"canonical\\\" href=\\\"https://$HOST\""
+check "sitemap uses this host" "\${CURL[@]} $BASE/sitemap.xml | grep -q \"<loc>https://$HOST/\""
 
 echo
 echo "$pass passed, $failed failed, $skipped skipped"

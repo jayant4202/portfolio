@@ -60,18 +60,34 @@ jobs:
           done
           echo "::error title=Smoke test::Cloudflare Pages didn't finish building ${GITHUB_SHA} within 15 minutes."
           exit 1
-      - name: Confirm the deployment serves this commit
+      - name: Confirm the deployment serves this commit and its functions are ready
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           for i in $(seq 1 12); do
             live=$(curl -sS --max-time 10 "$URL/version.json" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
             echo "attempt $i: $URL serves ${live:-nothing yet}"
-            [[ "$live" == "$GITHUB_SHA" ]] && exit 0
+            [[ "$live" == "$GITHUB_SHA" ]] && break
             sleep 10
           done
-          echo "::error title=Smoke test::$URL doesn't serve ${GITHUB_SHA} (got '${live:-nothing}')."
-          exit 1
+          if [[ "$live" != "$GITHUB_SHA" ]]; then
+            echo "::error title=Smoke test::$URL doesn't serve ${GITHUB_SHA} (got '${live:-nothing}')."
+            exit 1
+          fi
+          # A new deployment's static files can be live a few seconds before its functions are
+          # everywhere (OPS-007, run 47861778886). Wait until three rounds in a row of
+          # function-backed requests answer correctly, up to two minutes.
+          good=0
+          for i in $(seq 1 24); do
+            a=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" -X POST "$URL/" || true)
+            b=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" "$URL/security.txt" || true)
+            c=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" -X POST -H "content-type: text/plain" --data x "$URL/api/report" || true)
+            echo "functions check $i: POST / $a, /security.txt $b, /api/report $c"
+            if [[ "$a $b $c" == "405 301 415" ]]; then good=$((good + 1)); else good=0; fi
+            (( good >= 3 )) && exit 0
+            sleep 5
+          done
+          echo "::warning title=Smoke test::The deployment's functions didn't answer consistently within two minutes; running the checks anyway."
       - name: Run the live checks
         env:
           URL: ${{ steps.deploy.outputs.url }}

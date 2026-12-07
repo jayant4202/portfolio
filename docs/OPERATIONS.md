@@ -117,8 +117,12 @@ rules. So the workflow:
    and confirms its `/version.json` reports the commit. It is the same build, headers and functions
    as production, but `pages.dev` isn't in your Cloudflare zone, so Bot Fight Mode doesn't apply.
    The middleware marks it `noindex`, so search engines ignore it.
+   It then waits (up to two minutes) until the functions answer correctly three times in a row:
+   a new deployment's static files can be live a few seconds before its functions are (OPS-007).
 3. Runs the HTTP checks against it with `SITE_HOST=jayantgoswami.com`, so canonical links, the
-   sitemap and security.txt must still name the real domain.
+   sitemap and security.txt must still name the real domain. A check that fails is retried
+   once after 5 seconds; passing only on the retry shows as a yellow warning. Status checks print the
+   codes received, for example `POST / â 405 (got 502, then 502)`.
 4. Runs TLS, certificate and http→https checks against jayantgoswami.com. If Cloudflare challenges
    one of these, it shows as a yellow warning, not a failure.
 

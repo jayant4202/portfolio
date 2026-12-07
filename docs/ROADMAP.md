@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-07 · Current version: 1.6.0 · Open issues and release plan: [ISSUES.md](ISSUES.md)_
+_Last reviewed: 2026-12-07 · Current version: 1.6.1 · Open issues and release plan: [ISSUES.md](ISSUES.md)_
 
 ## 1. Feature register (what's live)
 
@@ -163,3 +163,4 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 | 2026-12-05 | Prototypes link out by default; embed only per exact host | Embedding needs `frame-src`, COEP/CORP changes on both sides; a link needs none |
 | 2026-12-07 | Prefetch with speculation rules served by header, not inline | Instant navigation in Chromium browsers with no CSP exception; downloads and new-tab links excluded |
 | 2026-12-07 | Publish the issues register, withholding details of open account/DNS weaknesses | Transparency without handing attackers a to-do list |
+| 2026-12-07 | Smoke test waits for a new deployment's functions and retries a failed check once | A just-published deployment answered inconsistently for a few seconds (OPS-007); a check that fails twice still fails the run |

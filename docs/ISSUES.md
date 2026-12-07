@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-07 · Current release: 1.6.0_
+_Last updated: 2026-12-07 · Current release: 1.6.1_
 
 ## How to read it
 
@@ -46,6 +46,12 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 
+## Fixed in 1.6.1 (2026-12-07)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| OPS-007 | The smoke test failed on the 1.6.0 push: five function-backed checks failed seconds after the new deployment first served the commit, then passed minutes later. Visitors weren't affected. The failures also didn't say which status code came back | Low | The workflow waits until the deployment's functions answer correctly three times in a row; each failed check is retried once after 5 seconds (a pass on retry is a warning); status checks name the codes received |
+
 ## Fixed in 1.6.0 (2026-12-07)
 
 | ID | Issue | Severity | Fix |
@@ -81,7 +87,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.6.0** (this release) | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
+| **1.6.1** (this release) | Smoke test reliability | OPS-007 |
+| **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
 | **1.7.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |
 | **2.0** | Hosted prototypes | OPS-003 decided; SEC-007 closed; first prototype per [PROTOTYPES.md](PROTOTYPES.md) |
 | Owner, any time | Dashboard and account settings | OPS-004, OPS-005, OPS-006, SEC-006, SEO-003 validation |

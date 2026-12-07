@@ -16,6 +16,18 @@ deploy.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-07
+
+### Fixed
+- **Smoke test failed right after the 1.6.0 deploy (OPS-007, run 47861778886).** Five checks that need
+  Cloudflare's edge functions (POST / â 405, /security.txt â 301, both report-endpoint checks, the
+  home page canonical) failed about 5 seconds after the deployment first served the commit; the
+  same checks passed minutes later and the site itself was never affected. The workflow now waits
+  until the deployment's functions answer correctly three times in a row before testing.
+- `scripts/smoke.sh` retries a failed check once after 5 seconds (a pass on retry is a warning), and
+  status checks now report the codes received instead of only the check name. Content checks use the
+  same timeouts and network retries as the rest.
+
 ## [1.6.0] - 2026-12-07
 
 Experience, resilience and error handling, with a public issues register. Every change is tracked in
