@@ -20,6 +20,12 @@ const PATH_ALIASES = { "/security.txt": "/.well-known/security.txt" };
 // Search-engine ownership files (e.g. Google Search Console) must answer 200 at their exact .html URL.
 // Pages normally 308-redirects /x.html to /x, which verifiers may reject, so serve these directly.
 const VERIFICATION_FILE = /^\/google[0-9a-f]{16}\.html$/;
+// Never public, even if a stale copy is still in Cloudflare's cache: any path segment starting with "_"
+// (authoring templates, _headers, _routes.json) and the 404 page's own URL, which must not answer 200.
+const NOT_PUBLIC = /(^|\/)_[^/]*|^\/404(\.html)?$/;
+// Lets Chromium browsers fetch a page when a visitor starts to click or hovers a link, so navigation
+// feels instant. Rules are in a same-origin file (an inline <script> would need a CSP exception).
+const SPECULATION_RULES_PATH = "/speculation-rules.json";
 
 class TimeoutError extends Error {
   constructor(ms) { super(`origin did not respond within ${ms} ms`); this.name = "TimeoutError"; }
@@ -62,6 +68,49 @@ function plain(status, body, extra = {}) {
   });
 }
 
+/**
+ * An error response a person can act on. Browsers get a small HTML page in the site's style (the
+ * stylesheet's original path stays available) with a way back; other clients get plain text. All text
+ * is fixed here, never taken from the request.
+ */
+function errorResponse(request, status, title, message, extra = {}) {
+  const accept = (request.headers && request.headers.get("accept")) || "";
+  if (!accept.includes("text/html")) return plain(status, `${message}\n`, extra);
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>${title} | Jayant Goswami</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <main id="main" class="container section">
+    <h1>${title}</h1>
+    <p>${message}</p>
+    <p><a class="btn btn-primary" href="/">Go to the home page</a></p>
+  </main>
+</body>
+</html>
+`;
+  return new Response(html, {
+    status,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...extra },
+  });
+}
+
+/** The site's own 404 page with a real 404 status; plain text if the asset store can't provide it. */
+async function notFound(request, url, env) {
+  try {
+    const page = await withTimeout(env.ASSETS.fetch(new Request(new URL("/404", url.origin))), ORIGIN_TIMEOUT_MS);
+    if (page.ok) {
+      return new Response(page.body, { status: 404, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+  } catch { /* fall through to plain text */ }
+  return plain(404, "Not found\n");
+}
+
 export async function onRequest(context) {
   const { request, env, next } = context;
   const started = Date.now();
@@ -81,6 +130,9 @@ export async function onRequest(context) {
     } else if (!url.pathname.startsWith("/api/") && !READ_METHODS.has(request.method)) {
       outcome = "method_not_allowed";
       response = plain(405, "Method not allowed\n", { Allow: "GET, HEAD" });
+    } else if (NOT_PUBLIC.test(url.pathname)) {
+      outcome = "not_public";
+      response = await notFound(request, url, env);
     } else {
       const t = Date.now();
       if (VERIFICATION_FILE.test(url.pathname) && env && env.ASSETS) {
@@ -96,7 +148,8 @@ export async function onRequest(context) {
     error = { name: clean(e && e.name, 40), message: clean(e && e.message, 200) };
     if (e instanceof TimeoutError) {
       outcome = "timeout";
-      response = plain(504, "This page is taking too long to load. Please try again in a moment.\n", { "Retry-After": "10" });
+      response = errorResponse(request, 504, "This page is taking too long",
+        "The server didn't respond in time. Please reload the page in a moment.", { "Retry-After": "10" });
     } else {
       outcome = "fallback";
       try {
@@ -104,7 +157,8 @@ export async function onRequest(context) {
       } catch (e2) {
         outcome = "error";
         error.fallback = clean(e2 && e2.message, 200);
-        response = plain(503, "This site is temporarily unavailable. Please try again in a moment.\n", { "Retry-After": "30" });
+        response = errorResponse(request, 503, "Temporarily unavailable",
+          "The site is having a moment. Please reload the page in about 30 seconds.", { "Retry-After": "30" });
       }
     }
   }
@@ -119,6 +173,12 @@ export async function onRequest(context) {
     const total = Date.now() - started;
     h.set("Server-Timing", `edge;dur=${total}` + (originMs != null ? `, origin;dur=${originMs}` : "") + `, trace;desc="${trace.traceId}"`);
     if (fields.preview) h.set("X-Robots-Tag", "noindex, nofollow");
+    const type = h.get("content-type") || "";
+    if (url.pathname === SPECULATION_RULES_PATH) {
+      h.set("Content-Type", "application/speculationrules+json"); // the type browsers require
+    } else if (response.status === 200 && type.startsWith("text/html")) {
+      h.set("Speculation-Rules", `"${SPECULATION_RULES_PATH}"`);
+    }
   } catch (e) {
     // Header decoration is best-effort; the page itself is what matters.
     error = error || { name: clean(e && e.name, 40), message: clean(e && e.message, 200) };

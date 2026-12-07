@@ -71,7 +71,6 @@
     window.addEventListener("storage", function (e) { if (e.key === "theme" && THEMES[e.newValue]) { root.setAttribute("data-theme", e.newValue); render(); } });
 
     render();
-    picker.hidden = false;
   });
 
   /* ---------- Mobile menu ---------- */
@@ -79,13 +78,19 @@
     var btn = document.querySelector("[data-menu-toggle]");
     var links = document.querySelector(".nav-links");
     if (!btn || !links) return;
+    if (!links.id) links.id = "site-nav";
+    btn.setAttribute("aria-controls", links.id);
+    function isOpen() { return links.classList.contains("open"); }
     function set(open) {
       links.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", String(open));
       btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     }
-    btn.addEventListener("click", function () { set(!links.classList.contains("open")); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    btn.addEventListener("click", function () { set(!isOpen()); });
+    // Escape closes the menu and puts focus back on its button, so keyboard users aren't stranded.
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
+    // A tap or click anywhere outside the open menu closes it.
+    document.addEventListener("click", function (e) { if (isOpen() && !links.contains(e.target) && !btn.contains(e.target)) set(false); });
     links.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
   });
 
@@ -140,15 +145,23 @@
     var filters = document.querySelectorAll("[data-filter]");
     if (!filters.length) return;
     var cards = document.querySelectorAll("[data-kind]");
+    // Screen readers hear the result of each filter ("Showing 5 of 11"), since the list changes silently.
+    var status = document.createElement("p");
+    status.className = "visually-hidden";
+    status.setAttribute("role", "status");
+    filters[0].parentNode.insertAdjacentElement("afterend", status);
     function apply(f) {
+      var shown = 0;
       filters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-filter") === f)); });
       cards.forEach(function (card) {
         var on = f === "all" || card.getAttribute("data-kind") === f;
         card.hidden = !on;
+        if (on) shown++;
       });
       document.querySelectorAll("section[data-group]").forEach(function (section) {
         section.hidden = !(f === "all" || section.getAttribute("data-group") === f);
       });
+      status.textContent = "Showing " + shown + " of " + cards.length;
     }
     filters.forEach(function (btn) {
       btn.addEventListener("click", function () { apply(btn.getAttribute("data-filter")); });

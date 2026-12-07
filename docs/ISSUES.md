@@ -1,0 +1,97 @@
+# Issues register
+
+Every known bug, performance, accessibility, SEO, security and operations issue on jayantgoswami.com:
+its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
+commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
+
+_Last updated: 2026-12-07 · Current release: 1.6.0_
+
+## How to read it
+
+| Severity | Meaning |
+|---|---|
+| **Critical** | Site down or unusable for many visitors, or data exposed. Fix immediately, hotfix release |
+| **High** | A core journey broken for a group of visitors, or an exploitable weakness. Next release |
+| **Medium** | Degraded experience or defence-in-depth gap with a workaround. Planned release |
+| **Low** | Minor, cosmetic, or unlikely. Batched |
+| **Info** | Known behaviour, documented; no action planned |
+
+**Status:** `Open` · `In progress` · `Fixed` (with the release) · `Owner action` (needs a dashboard or
+account change by the site owner) · `Accepted` (risk understood and accepted, with the reason) ·
+`Monitoring` (fixed, waiting for an outside system such as Google to catch up).
+
+**IDs** are permanent and never reused: `BUG` defect · `PERF` speed · `UX` experience · `A11Y`
+accessibility · `SEO` search · `SEC` security · `OPS` operations and monitoring · `TEST` test suite · `DEP` third-party dependencies.
+
+**Security disclosure.** This repository is public. Open security weaknesses in account or DNS
+configuration are listed **without details** until they're fixed. Report a vulnerability privately as
+described in [SECURITY.md](../SECURITY.md).
+
+## Open and planned
+
+| ID | Issue | Severity | Status | Fix / plan | Target |
+|---|---|---|---|---|---|
+| SEC-007 | Account and DNS hardening items (details withheld until closed) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
+| OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve | Medium | Open | Decide before the first prototype: replace with Turnstile plus rate limits, or test from VPN and cloud networks ([PROTOTYPES.md](PROTOTYPES.md) §4) | 2.0 |
+| UX-005 | If `main.js` fails to load while JavaScript is on, the phone menu button does nothing. Rare: content-hashed files make a partial deploy a 404, never a broken file | Low | Open | Show the menu links whenever the menu script hasn't started within a few seconds | 1.7.0 |
+| OBS-001 | JavaScript errors in visitors' browsers are only logged to their console; we never see them | Low | Open | Send a small, PII-free error report to `/api/report` (same rate limits and redaction) | 1.7.0 |
+| PERF-003 | The stylesheet (8 KB compressed) blocks first paint; it isn't minified | Low | Open | Minify CSS and JS in `build.sh`; consider inlining above-the-fold CSS. Mobile LCP is already 0.9 s (lab) | 1.7.0 |
+| TEST-003 | Lighthouse CI's artifact upload warns that `.lighthouseci` doesn't exist | Low | Open | Write results to that folder, or drop the upload step | 1.7.0 |
+| OPS-004 | Cloudflare's build installs all dev tools on every deploy (`SKIP_DEPENDENCY_INSTALL` not set) | Low | Owner action | Pages project → Settings → Variables: `SKIP_DEPENDENCY_INSTALL=1` | Any time |
+| OPS-005 | Cloudflare's cache still holds copies of retired URLs (old `?v=` file URLs; the authoring template) | Low | Owner action | Mitigated: the template now always answers 404 (SEC-003), and the others carry a canonical header. To clear them: Caching → Purge Everything | Any time |
+| OPS-006 | The pre-commit hook (gitleaks secret scan + build gate) isn't enabled on the owner's Mac | Low | Owner action | `git config core.hooksPath .githooks` (needs the Xcode command line tools) | Any time |
+| SEC-006 | HSTS preload: the header has `preload`, but the domain isn't on browsers' built-in list | Low | Owner action | Submit at hstspreload.org once every current and future subdomain is HTTPS-only. Takes months to undo | Owner's call |
+| SEO-003 | Old `.html` and `?v=` URLs still appear in Search Console under "Page with redirect" and "Duplicate" | Low | Monitoring | Fixed in 1.4.2 and 1.5.0. Resubmit the sitemap and click Validate fix; Google rechecks within weeks | — |
+| DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | Accepted | Dev tool only; needs a file path containing braces to matter. npm's only offered fix downgrades Lighthouse CI by 16 versions. Re-check when Lighthouse CI updates | — |
+| SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
+| SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
+
+## Fixed in 1.6.0 (2026-12-07)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| UX-002 | On phones without JavaScript, the menu links were hidden behind a button that couldn't open, so those visitors couldn't navigate | Medium | Without JavaScript the links show as a second header row and the button is hidden |
+| UX-004 | When the site was down or slow, browsers got a bare text message with no way back | Medium | Browsers get a styled HTML error page (503, 504) with a link home and `noindex`; other clients still get plain text |
+| SEC-003 | A removed page could still be served from Cloudflare's cache (the authoring template, seen live after 1.5.0) | Low | The middleware answers 404 for any path segment starting with `_`, whatever the cache holds |
+| BUG-003 | The 404 page's own URL (`/404`) answered 200, a "soft 404" | Low | `/404` and `/404.html` answer 404 |
+| A11Y-001 | Phone menu: Escape didn't return focus to the button, a tap outside didn't close it, and the button didn't say what it controls | Low | All three fixed (`aria-controls` added) |
+| A11Y-002 | Work filters changed the list silently for screen-reader users | Low | A status message announces "Showing N of M" |
+| UX-003 | Without JavaScript, the work filter buttons were shown but did nothing | Low | Hidden without JavaScript; every card is already visible |
+| DEP-001 | `ws` memory-exhaustion bug (high, GHSA-37g9-w4hg-h9qr) in the local Cloudflare dev server (wrangler), plus a low `minimatch` advisory. Dev tools only, never shipped to visitors | Medium | `npm audit fix`: wrangler 4.171.1 with patched `ws`; no breaking changes. This also supersedes Dependabot PR #5, which can be closed |
+| PERF-002 | Every page navigation waited for a full network round trip | Enhancement | Speculation rules: Chromium browsers prefetch a page when the visitor hovers or starts to tap a link. Downloads, PDFs, video, the API and new-tab links are never prefetched |
+
+## Fixed earlier
+
+| ID | Issue | Severity | Fixed in |
+|---|---|---|---|
+| BUG-001 | Pages rendered unstyled in Safari after the 1.4.0 deploy: `?v=` stamps plus integrity checks plus a year-long cache pinned a refused stylesheet | Critical | 1.4.1: content-hashed file names, immutable cache only for them, one-time self-healing reload |
+| BUG-002 | Cloudflare Web Analytics was blocked by the CSP (`connect-src`) | Medium | 1.4.1 |
+| SEO-002 | Canonicals, sitemap and links pointed at `.html` URLs that redirect, so Google reported duplicates and "Page with redirect" | High | 1.5.0: extensionless URLs everywhere, enforced by the build |
+| SEC-001 | The case-study authoring template was publicly reachable, with a canonical to a page that doesn't exist | Low | 1.5.0 (not published) and 1.6.0 (SEC-003) |
+| SEC-002 | Encryption layer: malformed tokens raised the wrong error type; decryption didn't require a purpose label; token version and key id weren't authenticated | Medium | 1.5.0 (no data affected: none stored) |
+| PERF-001 | The theme script was the slowest render-blocking request (~0.47 s on mobile) | Medium | 1.5.0: inlined, allowed by its CSP hash |
+| UX-001 | The header shifted when the theme picker appeared (CLS 0.001) | Low | 1.5.0: shown by CSS from first paint |
+| SEO-001 | PDFs and the demo video were indexed under several `?v=` URLs ("Duplicate without user-selected canonical") | Medium | 1.4.2: clean URLs and a canonical `Link` header |
+| OPS-001 | The GitHub smoke test failed every run: Bot Fight Mode challenges GitHub's runners | Medium | After 1.4.2: tests each deploy's own `pages.dev` address |
+| OPS-002 | The smoke test was flaky and could hang for 15 minutes | Medium | After 1.4.1 |
+| TEST-001 | The stylesheet-recovery test failed when its check landed mid-reload | Low | 1.5.0 |
+| TEST-002 | WebKit video tests failed on Linux CI (no H.264 in Playwright's WebKit) | Low | 1.4.1: skipped on that engine; real Safari is unaffected |
+
+## Release plan
+
+| Release | Theme | Scope |
+|---|---|---|
+| **1.6.0** (this release) | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
+| **1.7.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |
+| **2.0** | Hosted prototypes | OPS-003 decided; SEC-007 closed; first prototype per [PROTOTYPES.md](PROTOTYPES.md) |
+| Owner, any time | Dashboard and account settings | OPS-004, OPS-005, OPS-006, SEC-006, SEO-003 validation |
+
+## Measured baseline (2026-12-05, PageSpeed Insights, home page)
+
+| | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Mobile | 100 | 100 | 100 | 100 | 0.9 s | 0.001 → 0 (1.5.0) | 0 ms |
+| Desktop | 100 | 100 | 100 | 100 | 0.2 s | 0 | 0 ms |
+
+Real-visitor Core Web Vitals (Search Console → Core Web Vitals) need more traffic before Google
+reports them; check there monthly.

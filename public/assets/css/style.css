@@ -72,7 +72,15 @@ a:hover { color: var(--accent); }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 12px; }
   .nav-actions .btn { display: none; }
+  /* Without JavaScript (no data-theme on <html>) the menu button can't open anything, so show the links
+     as a second row instead of hiding them behind a dead button. */
+  html:not([data-theme]) .nav { flex-wrap: wrap; height: auto; min-height: 64px; row-gap: 0; }
+  html:not([data-theme]) .menu-toggle { display: none; }
+  html:not([data-theme]) .nav-links { display: flex; position: static; order: 3; width: 100%; flex-direction: row; flex-wrap: wrap; background: none; border: 0; padding: 0 0 8px; }
+  html:not([data-theme]) .nav-links a { padding: 8px 10px; }
 }
+/* Filter buttons need JavaScript; without it every card is already shown, so hide the dead buttons. */
+html:not([data-theme]) .filters { display: none; }
 
 /* ---------- Buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .12s ease, background .12s ease; font-family: inherit; }

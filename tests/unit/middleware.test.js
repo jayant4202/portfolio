@@ -163,12 +163,59 @@ describe("host and path policy", () => {
     expect(res.status).toBe(200);
   });
 
-  it.each(["/__proto__", "/constructor", "/toString"])("does not treat %s as an alias", async (p) => {
-    expect((await run(req(`https://jayantgoswami.com${p}`))).status).toBe(200);
+  it.each([["/__proto__", 404], ["/constructor", 200], ["/toString", 200]])("does not treat %s as an alias", async (p, status) => {
+    const res = await run(req(`https://jayantgoswami.com${p}`));
+    expect(res.headers.has("location")).toBe(false);
+    expect(res.status).toBe(status); // /__proto__ starts with "_", so it is never public
   });
 
   it("never redirects a foreign host", async () => {
     expect((await run(req("https://evil.example/"))).status).toBe(200);
+  });
+});
+
+describe("paths that are never public", () => {
+  const notFoundPage = env({ ASSETS: { fetch: async (r) => new Response(new URL(r.url).pathname === "/404" ? "<h1>Not found</h1>" : "x", { headers: { "content-type": "text/html" } }) } });
+
+  it.each(["/case-studies/_template", "/case-studies/_template.html", "/_headers", "/_routes.json", "/404", "/404.html"])(
+    "%s answers 404 with the site's 404 page, even if a stale copy exists", async (path) => {
+      let nextCalled = false;
+      const res = await run(req(`https://jayantgoswami.com${path}`), async () => { nextCalled = true; return page(); }, notFoundPage);
+      expect(res.status).toBe(404);
+      expect(await res.text()).toBe("<h1>Not found</h1>");
+      expect(nextCalled).toBe(false);
+      expect(res.headers.has("speculation-rules")).toBe(false);
+      expect(lastLog()).toMatchObject({ outcome: "not_public", status: 404 });
+    });
+
+  it.each(["/work", "/case-studies/campaigncrafter", "/my_page", "/.well-known/security.txt"])("leaves %s alone", async (path) => {
+    expect((await run(req(`https://jayantgoswami.com${path}`))).status).toBe(200);
+  });
+
+  it("falls back to plain text if the 404 page itself can't be read", async () => {
+    const res = await run(req("https://jayantgoswami.com/_x"), undefined, env({ ASSETS: { fetch: async () => { throw new Error("down"); } } }));
+    expect(res.status).toBe(404);
+    expect(await res.text()).toBe("Not found\n");
+  });
+});
+
+describe("speculation rules (instant navigation)", () => {
+  it("points HTML pages at the rules file", async () => {
+    const res = await run(req("https://jayantgoswami.com/work"));
+    expect(res.headers.get("speculation-rules")).toBe('"/speculation-rules.json"');
+  });
+
+  it("serves the rules file with the content type browsers require", async () => {
+    const res = await run(req("https://jayantgoswami.com/speculation-rules.json"), async () => new Response("{}", { headers: { "content-type": "application/json" } }));
+    expect(res.headers.get("content-type")).toBe("application/speculationrules+json");
+    expect(res.headers.has("speculation-rules")).toBe(false);
+  });
+
+  it("is not added to non-HTML responses or errors", async () => {
+    const pdf = await run(req("https://jayantgoswami.com/assets/docs/a.pdf"), async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } }));
+    expect(pdf.headers.has("speculation-rules")).toBe(false);
+    const missing = await run(req("https://jayantgoswami.com/nope"), async () => new Response("nf", { status: 404, headers: { "content-type": "text/html" } }));
+    expect(missing.headers.has("speculation-rules")).toBe(false);
   });
 });
 
@@ -243,6 +290,29 @@ describe("failure handling", () => {
     );
     expect(res.headers.get("content-security-policy")).toBe("default-src 'none'");
     expect(lastLog().level).toBe("warn");
+  });
+
+  it("gives browsers an HTML error page with a way home, and other clients plain text", async () => {
+    const down = env({ ASSETS: { fetch: async () => { throw new Error("store down"); } } });
+    const boom = async () => { throw new Error("boom"); };
+    const html = await run(req("https://jayantgoswami.com/", { headers: { accept: "text/html,*/*" } }), boom, down);
+    expect(html.status).toBe(503);
+    expect(html.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    const body = await html.text();
+    expect(body).toContain("<title>Temporarily unavailable | Jayant Goswami</title>");
+    expect(body).toContain('href="/"');
+    expect(body).toContain('<meta name="robots" content="noindex">');
+    const text = await run(req("https://jayantgoswami.com/", { headers: { accept: "application/json" } }), boom, down);
+    expect(text.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+  });
+
+  it("returns an HTML 504 page to browsers on timeout", async () => {
+    vi.useFakeTimers();
+    const pending = run(req("https://jayantgoswami.com/", { headers: { accept: "text/html" } }), () => new Promise(() => {}));
+    await vi.advanceTimersByTimeAsync(10_000);
+    const res = await pending;
+    expect(res.status).toBe(504);
+    expect(await res.text()).toContain("This page is taking too long");
   });
 
   it("does not add the page CSP to PDFs", async () => {

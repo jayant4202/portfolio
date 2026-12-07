@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-05 · Current version: 1.5.0_
+_Last reviewed: 2026-12-07 · Current version: 1.6.0 · Open issues and release plan: [ISSUES.md](ISSUES.md)_
 
 ## 1. Feature register (what's live)
 
@@ -161,3 +161,5 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 | 2026-12-05 | Extensionless canonical URLs, enforced by the build (v1.5.0) | Cloudflare serves `/work` and redirects `/work.html`; `.html` canonicals made Google report duplicates and redirects |
 | 2026-12-05 | Inline the theme script, allowed by CSP hash | Removes the slowest render-blocking request; a hash allows only that exact script, unlike `unsafe-inline` |
 | 2026-12-05 | Prototypes link out by default; embed only per exact host | Embedding needs `frame-src`, COEP/CORP changes on both sides; a link needs none |
+| 2026-12-07 | Prefetch with speculation rules served by header, not inline | Instant navigation in Chromium browsers with no CSP exception; downloads and new-tab links excluded |
+| 2026-12-07 | Publish the issues register, withholding details of open account/DNS weaknesses | Transparency without handing attackers a to-do list |

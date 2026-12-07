@@ -17,9 +17,9 @@ on GitHub for every push and pull request.
 | Code security | Semgrep (CI) | No high-severity patterns in edge or browser JS | CI only |
 | Production | `scripts/smoke.sh` | 45 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry | `npm run smoke` |
 
-Current baseline (2026-11-26, v1.4.1): 114/114 unit, 172/172 end-to-end (intentional
-single-browser checks skipped elsewhere; v1.4.2 and v1.5.0 add canonical-URL, template, inline-script and encryption tests, run in CI), HTML valid, Lighthouse 100/100/100/100 on every page
-(21–32 KB per page), smoke 44/44, `npm audit` 0 vulnerabilities.
+Current baseline (2026-12-07, v1.6.0): 135/135 unit, 183/183 end-to-end (intentional
+single-browser checks skipped elsewhere), HTML valid, Lighthouse 100/100/100/100 on every page
+(21–32 KB per page), smoke 45/45, `npm audit`: 4 moderate in Lighthouse CI's dev-only dependencies (accepted, see ISSUES.md DEP-002).
 
 ## Setup on a Mac
 

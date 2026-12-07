@@ -193,3 +193,21 @@ test("the theme script is inline and allowed only by its CSP hash", async ({ req
   expect(res.headers()["content-security-policy"]).toContain(`'sha256-${hash}'`);
   expect(res.headers()["content-security-policy"]).not.toMatch(/unsafe-inline/);
 });
+
+test("the 404 page's own URL answers 404, not 200", async ({ request }) => {
+  for (const path of ["/404", "/404.html"]) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(404);
+    expect(await res.text(), path).toContain("<title>");
+  }
+});
+
+test("pages announce prefetch rules, served with the type browsers require", async ({ request }) => {
+  expect((await request.get("/work")).headers()["speculation-rules"]).toBe('"/speculation-rules.json"');
+  const rules = await request.get("/speculation-rules.json");
+  expect(rules.status()).toBe(200);
+  expect(rules.headers()["content-type"]).toBe("application/speculationrules+json");
+  const json = await rules.json();
+  expect(json.prefetch[0].eagerness).toBe("moderate");
+  expect(JSON.stringify(json)).toContain("/assets/*"); // never prefetch downloads
+});

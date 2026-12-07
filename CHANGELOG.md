@@ -16,6 +16,43 @@ deploy.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-07
+
+Experience, resilience and error handling, with a public issues register. Every change is tracked in
+[docs/ISSUES.md](docs/ISSUES.md) by ID.
+
+### Added
+- **Issues register** ([docs/ISSUES.md](docs/ISSUES.md)): every known bug, performance,
+  accessibility, SEO, security, operations and dependency issue, with severity, status, fix and
+  target release, plus the release plan for 1.7.0 and 2.0. Open account and DNS weaknesses are listed
+  without details until fixed.
+- **Instant navigation (PERF-002):** a `Speculation-Rules` header and `/speculation-rules.json` let
+  Chromium browsers prefetch a page when the visitor hovers or starts to tap a link. Downloads, PDFs,
+  video, the API and new-tab links are never prefetched. No CSP exception was needed.
+
+### Fixed
+- **UX-002:** on phones without JavaScript, the menu links were hidden behind a button that couldn't
+  open. They now show as a second header row.
+- **UX-004:** when the site is down or slow, browsers get a styled HTML error page (503, 504) with a link
+  home and `noindex`, instead of bare text. Other clients still get plain text.
+- **SEC-003:** a removed page could still be served from Cloudflare's cache (the authoring template,
+  seen live after 1.5.0). Any path segment starting with `_` now always answers 404.
+- **BUG-003:** `/404` and `/404.html` answered 200 (a "soft 404"); they now answer 404.
+- **A11Y-001:** phone menu: Escape returns focus to the menu button, a tap outside closes the menu, and
+  the button declares what it controls (`aria-controls`).
+- **A11Y-002:** work filters announce their result to screen readers ("Showing 5 of 11").
+- **UX-003:** filter buttons are hidden when JavaScript is off, since every card is already shown.
+- **DEP-001:** `npm audit fix` updates the local Cloudflare dev server (wrangler 4.171.1) to clear a
+  high-severity `ws` advisory and a low `minimatch` one. Dev tools only; this supersedes Dependabot PR #5.
+- Docs: the operations guide no longer hints at the state of the Cloudflare account's 2FA.
+
+### Tests
+- 135 unit tests (11 new: never-public paths, HTML error pages, speculation rules) and 183 browser
+  tests passing locally across Chromium, Firefox, WebKit, and Chrome and Safari on phones.
+- New browser tests: the phone menu without JavaScript, tap-outside and focus return, filter
+  announcements, `/404` status, and prefetch on hover verified through Chromium's own diagnostics
+  (which caught a pattern that would have silently disabled prefetching).
+
 ## [1.5.0] - 2026-12-05
 
 Google indexing fixed at the root, faster first paint, hardened encryption, and the site prepared

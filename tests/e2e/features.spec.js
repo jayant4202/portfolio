@@ -56,6 +56,8 @@ test.describe("work filters", () => {
     await expect(assignments.first()).toBeHidden();
     await expect(caseStudies.first()).toBeVisible();
     await expect(page.locator('[data-filter="case-study"]')).toHaveAttribute("aria-pressed", "true");
+    // The result is announced to screen readers.
+    await expect(page.locator('.filters + [role="status"]')).toHaveText(`Showing ${await caseStudies.count()} of ${total}`);
 
     await page.locator('[data-filter="assignment"]').click();
     await expect(caseStudies.first()).toBeHidden();
@@ -77,9 +79,23 @@ test.describe("mobile menu", () => {
     await expect(page.locator(".nav-links")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(btn).toHaveAttribute("aria-expanded", "false");
+    await expect(btn).toBeFocused(); // focus returns to the button
     await btn.click();
     await page.locator(".nav-links a", { hasText: "Work" }).click();
     await expect(page).toHaveURL(/\/work/);
+  });
+
+  test("closes when tapping outside it", async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("mobile"), "menu is mobile-only");
+    await page.goto("/");
+    const btn = page.locator("[data-menu-toggle]");
+    await btn.click();
+    await expect(btn).toHaveAttribute("aria-expanded", "true");
+    await expect(btn).toHaveAttribute("aria-controls", /.+/);
+    const { height } = page.viewportSize();
+    await page.mouse.click(20, height - 20); // well below the open menu
+    await expect(btn).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".nav-links")).toBeHidden();
   });
 });
 
@@ -158,6 +174,16 @@ test.describe("without JavaScript", () => {
     await expect(page.locator('[data-kind="assignment"]').first()).toBeVisible();
     await expect(page.locator('[data-kind="case-study"]').first()).toBeVisible();
     await expect(page.locator("[data-theme-picker]")).toBeHidden();
+    await expect(page.locator(".filters")).toBeHidden(); // dead without JavaScript, so not shown
+  });
+
+  test("on a phone the menu links are shown, not hidden behind a button that can't open", async ({ page }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith("mobile"), "phone layout only");
+    await page.goto("/");
+    await expect(page.locator("[data-menu-toggle]")).toBeHidden();
+    for (const name of ["Work", "Demos", "About"]) await expect(page.locator(".nav-links a", { hasText: name }).first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 
@@ -231,5 +257,24 @@ test.describe("stylesheet recovery", () => {
     await page.waitForTimeout(5_000);
     expect(loads).toBe(2);
     await expect(page.locator("main")).toBeVisible();
+  });
+});
+
+test.describe("instant navigation (speculation rules)", () => {
+  test("hovering a page link prefetches it; downloads and new-tab links are never prefetched", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "chromium", "speculation rules are Chromium-only; diagnostics via CDP");
+    const client = await page.context().newCDPSession(page);
+    const prefetched = new Set();
+    const ruleErrors = [];
+    client.on("Preload.prefetchStatusUpdated", (e) => { if (e.status === "Ready") prefetched.add(new URL(e.prefetchUrl).pathname); });
+    client.on("Preload.ruleSetUpdated", (e) => { if (e.ruleSet.errorType) ruleErrors.push(e.ruleSet.errorMessage); });
+    await client.send("Preload.enable");
+    await page.goto("/");
+    await page.locator('a[href*=".pdf"]:visible').first().hover();
+    await page.locator('a[target="_blank"]:visible').first().hover();
+    await page.locator('.nav-links a[href="/work"]').first().hover();
+    await expect.poll(() => prefetched.has("/work"), { timeout: 5_000 }).toBe(true);
+    expect([...prefetched].filter((p) => p.startsWith("/assets/") || p.endsWith(".pdf"))).toEqual([]);
+    expect(ruleErrors).toEqual([]);
   });
 });

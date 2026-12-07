@@ -42,6 +42,7 @@ One JSON object per line. Request log (`event: "request"`):
 | `ok` | Served normally | info (warn for 4xx, error for 5xx) |
 | `redirect` | Non-canonical host sent a 301 to `SITE_URL` | info |
 | `method_not_allowed` | Non-GET/HEAD to a page, so a 405 | warn |
+| `not_public` | A never-public path (`/_…`, `/404`) answered 404 with the site's 404 page | warn |
 | `fallback` | `next()` threw; served from the asset store instead | warn |
 | `timeout` | Origin exceeded 10 s; a 504 was returned | error |
 | `error` | Both origin and fallback failed; a 503 was returned | error |

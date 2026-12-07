@@ -27,10 +27,11 @@ _routes.json ──── /assets/* ──────────────�
   ▼
 functions/_middleware.js
   1. trace context (W3C traceparent)
-  2. guard: canonical-host 301, method allow-list
+  2. guard: canonical-host 301, method allow-list, 404 for never-public paths (`/_…`, `/404`)
   3. next() ─────────────────────────────────────────────▶ Static asset store, or functions/api/report.js
-  4. on error: env.ASSETS.fetch → plain 503 (504 on timeout)
-  5. headers: security baseline, X-Request-Id, Server-Timing, Reporting-Endpoints?trace=…
+  4. on error: env.ASSETS.fetch → 503 (504 on timeout): an HTML page for browsers, text otherwise
+  5. headers: security baseline, X-Request-Id, Server-Timing, Reporting-Endpoints?trace=…,
+     Speculation-Rules on HTML pages (prefetch on hover or tap; rules in /speculation-rules.json)
   6. one JSON log line ──────────────────────────────────▶ Real-time logs / wrangler tail
   │
   ▼
@@ -45,7 +46,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
-| `main.js` | Theme picker, menu, filters, media fallbacks | Each feature in its own `try/catch`; one failure never cascades |
+| `main.js` | Theme picker, menu, filters, media fallbacks | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts |
 
 ## Request lifecycle
 

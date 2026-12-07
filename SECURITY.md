@@ -13,6 +13,12 @@ automated scanners without a demonstrated impact.
 
 The machine-readable contact is published at `/.well-known/security.txt` (RFC 9116).
 
+## Known issues
+
+Open and fixed issues, with severity, status and target release, are tracked in
+[docs/ISSUES.md](docs/ISSUES.md). Open weaknesses in account or DNS configuration are listed there
+without details until they're fixed.
+
 ## Threat model
 
 The site has no accounts, forms, database, cookies or secrets, so the main risks are about integrity
