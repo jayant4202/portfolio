@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-09 · Current version: 1.7.2 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-09 · Current version: 1.7.3 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 

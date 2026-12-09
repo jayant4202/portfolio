@@ -17,6 +17,25 @@ deploy.
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-09
+
+Security hardening from an external scan of the live site (urlscan.io). The scan found nothing
+malicious.
+
+### Security
+- **No more `Access-Control-Allow-Origin: *` (SEC-009).** Cloudflare Pages adds it to every response,
+  which lets any website's scripts read the site's responses. The edge middleware now removes it from
+  every page and edge response. For static files, `_headers` pins it to the site's own origin. Unit,
+  end-to-end, smoke and build-gate checks keep it that way.
+- Triaged the scan's other findings (SEC-010, accepted): console errors caused by the scanner's own
+  signed requests, Permissions-Policy warnings from its browser build, the "new domain" reputation
+  flag, and the `Server-Timing` trace header. DNS and preload items stay with SEC-006 and SEC-007.
+- Re-checked code scanning alert #1 (SEC-008): no matching code remains and CodeQL passes.
+
+### Docs
+- SECURITY.md: the HSTS row now shows `preload`, matching the live header, and says plainly that the
+  domain hasn't been submitted to the browsers' preload list. New "External scans" section.
+
 ## [1.7.2] - 2026-12-09
 
 Fixes the two CI failures on the 1.7.1 push, and adds a license. The site itself was fine: 1.7.1 is

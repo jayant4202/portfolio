@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.7.3](#173--findings-from-an-external-security-scan) | 2026-12-09 | Findings from an external security scan | Patch | 1.7.2 |
 | [1.7.2](#172--ci-fixes-after-171-and-a-license) | 2026-12-09 | CI fixes after 1.7.1; license | Patch | 1.7.1 |
 | [1.7.1](#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system) | 2026-12-09 | One identity in every tab, a calmer background, one card system; reliable post-deploy tests | Patch | 1.7.0 |
 | [1.7.0](#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers) | 2026-12-09 | OAuth Atlas goes live; every deploy tested in real browsers | Minor | 1.6.1 |
@@ -34,6 +35,36 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.7.3 — Findings from an external security scan
+
+**Why this release.** An external scan of jayantgoswami.com (urlscan.io) rated the site not
+malicious, but showed that every response carried `Access-Control-Allow-Origin: *`. Cloudflare Pages
+adds that header by default. It lets any website's scripts read the site's responses. The site has
+no cookies or private data, so nothing sensitive was exposed, but nothing needs that permission.
+
+**What changed for visitors.** Nothing visible.
+
+**What changed for the owner**
+- **Pages, `version.json` and `security.txt`:** the edge middleware removes the header.
+- **Static files:** `_headers` replaces `*` with the site's own origin. Cloudflare documents
+  overriding its default headers but not removing them. If it ever sent both values, browsers would
+  reject the header, so it fails closed.
+- **Checks:** the build gate fails if the two places drift apart. The production smoke test checks
+  pages strictly, and reports what static files actually send.
+- **Other scan findings** were triaged (SEC-010) as scanner artefacts or already-tracked owner items.
+- **Code scanning alert #1** re-checked: no matching code remains.
+
+**Known limit.** The local Cloudflare emulator adds its `*` to static files regardless of `_headers`,
+so the static-file override can only be confirmed in production. The first smoke run after this
+deploy records the result.
+
+**Quality.** See [TESTING.md → v1.7.3](TESTING.md#v173-2026-12-09).
+
+**Rollback.** Return to **1.7.2** (Pages → Deployments → Rollback). Every response goes back to
+sending `Access-Control-Allow-Origin: *`. No data, secrets or dashboard settings are involved.
 
 ---
 

@@ -21,7 +21,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-09, v1.7.1): 135/135 unit, 239 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-09, v1.7.3): 151/151 unit, 241 end-to-end passed and 0 failed (intentional
 single-browser checks skipped elsewhere), HTML valid, Lighthouse 100 in every category on all 6 audited
 pages, live suite 122 passed and 0 failed against the release build. Results for every release are in
 [Test results by release](#test-results-by-release).
@@ -63,6 +63,11 @@ policy.
 
 ## Known test-environment limits
 
+- **Cloudflare's injections only happen on Cloudflare's hosts.** Web Analytics, bot detection and Page
+  Shield are not present on the local server, so a live-suite run against `localhost` can't prove the
+  console filters for them. Those filters are unit-tested against recorded real messages
+  (`tests/unit/console-filters.test.js`); after changing them, also run the live suite against a
+  `pages.dev` deployment (TEST-007).
 - **Playwright's WebKit can't play H.264 MP4.** The "video plays" test is skipped on WebKit projects;
   real Safari is unaffected. The broken-video fallback test still runs everywhere.
 - **The local emulator differs from Cloudflare** for `/_headers` (502 locally) and `/_routes.json`
@@ -107,6 +112,36 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.7.3 (2026-12-09)
+
+**Scope:** CORS header removal (SEC-009), external scan triage (SEC-010), code scanning re-check.
+**Environment:** as v1.7.1.
+
+| Layer | Result |
+|---|---|
+| Unit (Vitest) | **151 / 151 passed**, including the new middleware test that removes the wildcard CORS header, and the `_headers` parity test that now also covers the pinned header |
+| End-to-end (Playwright, 5 projects) | **241 passed, 0 failed** (2 new: pages and edge responses carry no `Access-Control-Allow-Origin`; the deployed `_headers` pins it to the site's origin) |
+| Live suite, local release build | **122 passed, 0 failed** |
+| Build gate | Pass. Negative test: deleting the `_headers` line fails the build with a clear message |
+| HTML validation | Pass |
+| Smoke against production **before** deploy (1.7.2) | The new page check **fails as intended** (`access-control-allow-origin: *` on `/`), proving it detects the issue; the static-file check reports `*` as a warning. 50 other checks passed |
+| Not verifiable locally | Whether Cloudflare honours the static-file override: the local emulator adds `*` after `_headers`. The first production smoke run after the 1.7.3 deploy records it |
+
+### v1.7.2 (2026-12-09)
+
+**Scope:** live-suite console filters (TEST-007), the mobile Safari card-click test (TEST-008), touch
+hover behaviour, LICENSE. **Environment:** as v1.7.1.
+
+| Layer | Result |
+|---|---|
+| Unit (Vitest) | **150 / 150 passed**, including 15 new console-filter tests built from the real Chromium, Firefox and WebKit messages and from look-alike hosts. The 1.7.1 pattern fails the Chromium and Firefox cases, so these tests would have caught TEST-007 |
+| End-to-end (Playwright, 5 projects) | **239 passed, 0 failed** |
+| Card-click test, repeated | **20 / 20 passed** (10 × WebKit, 10 × mobile Safari) |
+| Live suite: the failing 1.7.1 deployment (`8d1cf403.portfolio-jg.pages.dev`) | **122 passed, 0 failed** (45 failed in CI before the fix); the analytics noise was recognised and recorded 126 times |
+| Live suite: release build (local) | **122 passed, 0 failed** |
+| HTML validation, build gate | Pass |
+| 1.7.1 smoke test in CI | Passed on its first real run: production build found, ready in 25 s, every check green |
 
 ### v1.7.1 (2026-12-09)
 

@@ -198,10 +198,15 @@ if [[ -d functions ]]; then
   n=0
   while IFS= read -r line; do
     name="${line%%: *}"; value="${line#*: }"; value="${value//\"/\\\"}"
+    grep -qE "REMOVED_HEADERS = \[.*\"${name}\"" "$HEADERS_JS" && continue # pinned in _headers, removed at the edge
     grep -qF "\"${name}\": \"${value}\"" "$HEADERS_JS" \
       || fail "security header '${name}' differs between public/_headers and ${HEADERS_JS}"
     n=$((n+1))
   done < <(awk '/^\/\*$/{on=1;next} on&&/^[^ ]/{on=0} on&&/^  [A-Za-z-]+: /{sub(/^  /,"");print}' public/_headers)
+  for removed in $(grep -oE 'REMOVED_HEADERS = \[[^]]*\]' "$HEADERS_JS" | grep -oE '"[A-Za-z-]+"' | tr -d '"'); do
+    awk '/^\/\*$/{on=1;next} on&&/^[^ ]/{on=0} on' public/_headers | grep -qxF "  ${removed}: https://YOUR-DOMAIN.com" \
+      || fail "${HEADERS_JS} removes ${removed} but the /* block in public/_headers does not pin it to 'https://YOUR-DOMAIN.com'"
+  done
   js_n=$(grep -cE '^  "[A-Za-z-]+": ' "$HEADERS_JS" || true)
   [[ "$n" -gt 0 && "$n" == "$js_n" ]] || fail "public/_headers has ${n} global headers but ${HEADERS_JS} has ${js_n}"
   if grep -rnE '(^|[^A-Za-z_.])fetch\(' functions lib | grep -v 'env\.ASSETS\.fetch('; then

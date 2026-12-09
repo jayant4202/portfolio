@@ -51,7 +51,8 @@ responses, so the middleware adds any missing header. The build fails if the two
 | Header | Value (abridged) | Purpose |
 |---|---|---|
 | `Content-Security-Policy` | `default-src 'self'`; no inline script or style; scripts only from the site and `static.cloudflareinsights.com`; analytics beacons only to the site itself (`/cdn-cgi/rum`) and `cloudflareinsights.com`; `frame-src`, `worker-src`, `object-src`, `form-action` are `'none'`; `require-trusted-types-for 'script'`; `trusted-types 'none'` | Only the site's own files can run or load; DOM XSS sinks are locked |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` | Forces HTTPS for 2 years |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | Forces HTTPS for 2 years |
+| `Access-Control-Allow-Origin` | Removed from pages and edge responses; pinned to the site's own origin for static files | Other sites' scripts can't read responses (SEC-009). Cloudflare Pages adds `*` by default |
 | `Cross-Origin-Opener-Policy` / `-Embedder-Policy` / `-Resource-Policy` | `same-origin` / `require-corp` / `same-origin` | Cross-origin isolation |
 | `Permissions-Policy` | Every powerful feature disabled except fullscreen and autoplay for the site itself | Least privilege |
 | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `X-Permitted-Cross-Domain-Policies`, `Origin-Agent-Cluster` | Standard hardening | Defence in depth for older browsers |
@@ -64,8 +65,9 @@ works. The resume is served with `Content-Disposition: attachment`.
 cached. The build therefore includes `_headers` in every content hash (`/assets/h/<name>.<hash>.<ext>`),
 so changing a header changes every asset URL and no stale headers survive a deploy.
 
-HSTS `preload` is intentionally not set. Preload-list inclusion is hard to reverse and commits
-every future subdomain to HTTPS. Revisit once the domain setup is final.
+The HSTS header carries `preload`, but the domain has deliberately not been submitted to the
+browsers' preload list (SEC-006): inclusion is hard to reverse and commits every future subdomain
+to HTTPS. Revisit once the domain setup is final.
 
 ### Edge code
 
@@ -120,6 +122,13 @@ helpers, alongside Semgrep and gitleaks in CI. Each alert is triaged into
 code is affected, so the alert list stays at zero and a new alert stands out. The first alert
 (SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
 parsed scheme, exact host and path.
+
+### External scans
+
+After a release that changes headers, scan the live site with an external scanner (for example
+urlscan.io, Mozilla Observatory or securityheaders.com) and triage every finding into
+[docs/ISSUES.md](docs/ISSUES.md): fixed, accepted with a reason, or owner action. The 2026-12-09
+urlscan.io scan led to SEC-009 (fixed in 1.7.3) and SEC-010 (accepted; scanner artefacts).
 
 ## Cloudflare account settings
 

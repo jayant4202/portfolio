@@ -1,6 +1,11 @@
 # Security headers for static files (Cloudflare Pages).
 # Pages Functions responses (HTML pages routed through functions/_middleware.js) get the same baseline
 # from lib/edge/security-headers.js — build.sh fails if the two ever drift apart.
+# Access-Control-Allow-Origin replaces the "*" that Cloudflare Pages adds by default with the site's own
+# origin (build.sh fills it in), so other sites' scripts can't read responses (SEC-009). Overriding is
+# documented for default headers; a "! Name" removal is not. If the platform ever sent both values,
+# browsers reject a multi-valued header, so it fails closed. Functions responses drop the header entirely
+# (lib/edge/security-headers.js). It is the one /* header not mirrored there; build.sh knows this.
 # To embed a hosted prototype later, change frame-src 'none' to that host in BOTH files.
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
@@ -15,6 +20,7 @@
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
   Origin-Agent-Cluster: ?1
+  Access-Control-Allow-Origin: https://YOUR-DOMAIN.com
 
 # Caching. build.sh copies every CSS, JS and image file to /assets/h/<name>.<content-hash>.<ext> and
 # points all pages there. A hashed URL always means exactly one version of a file, so browsers may

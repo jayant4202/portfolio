@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-09 · Current release: 1.7.2_
+_Last updated: 2026-12-09 · Current release: 1.7.3_
 
 ## How to read it
 
@@ -45,9 +45,17 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-006 | HSTS preload: the header has `preload`, but the domain isn't on browsers' built-in list | Low | Owner action | Submit at hstspreload.org once every current and future subdomain is HTTPS-only. Takes months to undo | Owner's call |
 | SEO-003 | Old `.html` and `?v=` URLs still appear in Search Console under "Page with redirect" and "Duplicate" | Low | Monitoring | Fixed in 1.4.2 and 1.5.0. Resubmit the sitemap and click Validate fix; Google rechecks within weeks | — |
 | DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | Accepted | Dev tool only; needs a file path containing braces to matter. npm's only offered fix downgrades Lighthouse CI by 16 versions. Re-check when Lighthouse CI updates | — |
+| SEC-010 | Findings from an external scan of jayantgoswami.com (urlscan.io, 2026-12-09) that need no code change. **(a)** Console CORS errors for Cloudflare's analytics script, citing a `signature-input` request header: the scanner signs its own requests (HTTP message signatures for bots), and Cloudflare's analytics host rejects that header. Real browsers don't send it; the live suite in six browsers shows no such error on the custom domain. **(b)** "Unrecognized feature: 'usb' / 'xr-spatial-tracking'" Permissions-Policy warnings: that browser build lacks those features; browsers that have them need them switched off. **(c)** "New / newly seen domain" risk category: reputation by domain age; the verdict was not malicious. **(d)** `Server-Timing` shows edge duration and the trace ID: intended for support, and without `Timing-Allow-Origin` other sites can't read it. Related scan findings are tracked as SEC-004 (analytics script host), SEC-006 (preload list) and SEC-007 (DNS hardening) | Info | Accepted | Re-scan after each release that changes headers; record new findings here | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.7.3 (2026-12-09)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| SEC-009 | Every response carried `Access-Control-Allow-Origin: *`, which Cloudflare Pages adds by default (found by an external urlscan.io scan). Any website's scripts could read the site's responses. No cookies or private data exist, so nothing sensitive was exposed, but nothing needs cross-origin reads either | Low | The middleware removes it from every page and edge response. For static files, `_headers` pins it to the site's own origin (Cloudflare documents overriding its defaults, not removing them). The local emulator ignores that override, so the production smoke test reports what static files actually send. Unit, end-to-end, smoke and build-gate checks |
+| SEC-008 (follow-up) | Code scanning alert #1 was re-checked for 1.7.3. The alert page needs a GitHub sign-in, so it was checked through the code: no URL check by substring and no unescaped host pattern remains, the workflows use least-privilege permissions with no untrusted code checkout, and CodeQL passed on 1.7.2. The owner confirms the alert shows *Fixed* | — | No code change |
 
 ## Fixed in 1.7.2 (2026-12-09)
 
@@ -118,7 +126,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.7.2** (this release) | CI fixes after 1.7.1; license | TEST-007, TEST-008 |
+| **1.7.3** (this release) | External scan findings | SEC-009; SEC-010 accepted |
+| **1.7.2** | CI fixes after 1.7.1; license | TEST-007, TEST-008 |
 | **1.7.1** | Brand polish and post-deploy test reliability | SEC-008, TEST-005, TEST-006, OPS-013, UX-006, UX-007, UX-008; SEO-004 accepted |
 | **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |

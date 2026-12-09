@@ -15,6 +15,7 @@ const expected = {};
   const lines = readFileSync("public/_headers", "utf8").split("\n");
   for (const line of lines.slice(lines.indexOf("/*") + 1)) {
     if (!line.startsWith("  ")) break;
+    if (line.startsWith("  Access-Control-Allow-Origin:")) continue; // tested separately (SEC-009)
     const i = line.indexOf(": ");
     expected[line.slice(2, i).toLowerCase()] = line.slice(i + 2);
   }
@@ -211,4 +212,20 @@ test("pages announce prefetch rules, served with the type browsers require", asy
   const json = await rules.json();
   expect(json.prefetch[0].eagerness).toBe("moderate");
   expect(JSON.stringify(json)).toContain("/assets/*"); // never prefetch downloads
+});
+
+test("pages and edge responses never invite cross-origin reads (SEC-009)", async ({ request }) => {
+  // These pass through the middleware, which removes the platform's "Access-Control-Allow-Origin: *".
+  for (const path of ["/", "/work", "/demos", "/version.json", "/.well-known/security.txt", "/this-is-a-404"]) {
+    const res = await request.get(path, { headers: { Origin: "https://evil.example" } });
+    expect(res.headers()["access-control-allow-origin"], path).toBeUndefined();
+  }
+});
+
+test("static files pin CORS to the site's own origin in _headers (SEC-009)", async () => {
+  // Static files bypass the middleware. The local emulator adds its "*" default after _headers, so this
+  // checks the deployed rule; scripts/smoke.sh reports what production actually sends.
+  const rules = readFileSync("dist/_headers", "utf8");
+  expect(rules).toMatch(/^\/\*\n(?:  .*\n)*  Access-Control-Allow-Origin: https?:\/\/[a-z0-9.:-]+\n/m);
+  expect(rules).not.toMatch(/Access-Control-Allow-Origin: \*/);
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { startTrace, clean, urlWithoutQuery, originOnly, clientClass } from "../../lib/edge/trace.js";
-import { SECURITY_HEADERS, applySecurityHeaders } from "../../lib/edge/security-headers.js";
+import { SECURITY_HEADERS, REMOVED_HEADERS, applySecurityHeaders } from "../../lib/edge/security-headers.js";
 import { readFileSync } from "node:fs";
 
 describe("trace helpers", () => {
@@ -52,12 +52,15 @@ describe("security header baseline", () => {
     const lines = readFileSync("public/_headers", "utf8").split("\n");
     const start = lines.indexOf("/*");
     const block = {};
+    const removed = [];
     for (const line of lines.slice(start + 1)) {
       if (!line.startsWith("  ")) break;
       const i = line.indexOf(": ");
+      if (line.slice(i + 2) === "https://YOUR-DOMAIN.com") { removed.push(line.slice(2, i)); continue; } // pinned to own origin
       block[line.slice(2, i)] = line.slice(i + 2);
     }
     expect(SECURITY_HEADERS).toEqual(block);
+    expect(removed).toEqual(REMOVED_HEADERS);
   });
 
   it("only fills in missing headers", () => {
@@ -65,6 +68,12 @@ describe("security header baseline", () => {
     applySecurityHeaders(h, "/");
     expect(h.get("x-frame-options")).toBe("SAMEORIGIN");
     expect(h.get("content-security-policy")).toBe(SECURITY_HEADERS["Content-Security-Policy"]);
+  });
+
+  it("removes the platform's wildcard CORS header (SEC-009)", () => {
+    const h = new Headers({ "Access-Control-Allow-Origin": "*" });
+    applySecurityHeaders(h, "/");
+    expect(h.has("access-control-allow-origin")).toBe(false);
   });
 
   it("keeps the CSP off PDFs", () => {

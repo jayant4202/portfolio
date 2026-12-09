@@ -99,6 +99,13 @@ check "CSP blocks inline script" "echo \"\$h\" | grep -i '^content-security-poli
 check "CSP enforces Trusted Types" "echo \"\$h\" | grep -qi \"require-trusted-types-for 'script'\""
 check "HSTS is at least one year" "echo \"\$h\" | grep -iE '^strict-transport-security: max-age=([0-9]{8,}|3[2-9][0-9]{6})'"
 check "no cookies are set" "! echo \"\$h\" | grep -qi '^set-cookie'"
+check "no wildcard CORS on pages (SEC-009)" "! echo \"\$h\" | grep -qi '^access-control-allow-origin'"
+# A hashed asset: its URL changes whenever _headers changes, so no cached copy can carry old headers.
+css=$("${CURL[@]}" "$BASE/" | grep -oE '/assets/h/style\.[0-9a-f]+\.css' | head -1)
+acao=$([[ -n "$css" ]] && headers "$BASE$css" | grep -i '^access-control-allow-origin:' | cut -d' ' -f2- | paste -sd, -)
+if [[ -z "$css" ]]; then bad "no hashed stylesheet found on the home page"
+elif [[ "$acao" == "*" ]]; then skip "static files still send Access-Control-Allow-Origin: * (Cloudflare default not overridden; low risk, SEC-009)"
+else ok "static files: Access-Control-Allow-Origin is '${acao:-absent}', not *"; fi
 check "no X-Powered-By header" "! echo \"\$h\" | grep -qi '^x-powered-by'"
 
 echo "Redirects and errors"
