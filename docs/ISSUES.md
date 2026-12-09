@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-07 · Current release: 1.6.1_
+_Last updated: 2026-12-09 · Current release: 1.7.0_
 
 ## How to read it
 
@@ -32,11 +32,14 @@ described in [SECURITY.md](../SECURITY.md).
 | ID | Issue | Severity | Status | Fix / plan | Target |
 |---|---|---|---|---|---|
 | SEC-007 | Account and DNS hardening items (details withheld until closed) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
-| OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve | Medium | Open | Decide before the first prototype: replace with Turnstile plus rate limits, or test from VPN and cloud networks ([PROTOTYPES.md](PROTOTYPES.md) §4) | 2.0 |
-| UX-005 | If `main.js` fails to load while JavaScript is on, the phone menu button does nothing. Rare: content-hashed files make a partial deploy a 404, never a broken file | Low | Open | Show the menu links whenever the menu script hasn't started within a few seconds | 1.7.0 |
-| OBS-001 | JavaScript errors in visitors' browsers are only logged to their console; we never see them | Low | Open | Send a small, PII-free error report to `/api/report` (same rate limits and redaction) | 1.7.0 |
-| PERF-003 | The stylesheet (8 KB compressed) blocks first paint; it isn't minified | Low | Open | Minify CSS and JS in `build.sh`; consider inlining above-the-fold CSS. Mobile LCP is already 0.9 s (lab) | 1.7.0 |
-| TEST-003 | Lighthouse CI's artifact upload warns that `.lighthouseci` doesn't exist | Low | Open | Write results to that folder, or drop the upload step | 1.7.0 |
+| OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
+| OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
+| TEST-005 | The scheduled smoke test tests the newest Cloudflare build of the commit, which can be a **preview** build of the same commit (built with the Preview `SITE_URL`), not the production deployment. On 2026-12-09 this failed the 4 canonical-host checks while production was correct ([run 48353606999](https://github.com/jayant4202/portfolio/actions/runs/48353606999)) | Low (test) | Open | Pick the deployment whose environment is production (Cloudflare API or the production alias), or test jayantgoswami.com directly when Bot Fight Mode allows it | 1.7.1 |
+| OPS-008 | On the custom domain, Cloudflare injects a per-request bot-detection inline script (Bot Fight Mode JavaScript detections); the strict CSP blocks it and browsers log a CSP error. No visible effect | Low | Accepted | Can't be allowed by hash (content changes per request); `unsafe-inline` would weaken the CSP. The live suite tolerates exactly this and records it. Goes away if Bot Fight Mode is turned off (OPS-003) | — |
+| UX-005 | If `main.js` fails to load while JavaScript is on, the phone menu button does nothing. Rare: content-hashed files make a partial deploy a 404, never a broken file | Low | Open | Show the menu links whenever the menu script hasn't started within a few seconds | 1.8.0 |
+| OBS-001 | JavaScript errors in visitors' browsers are only logged to their console; we never see them | Low | Open | Send a small, PII-free error report to `/api/report` (same rate limits and redaction) | 1.8.0 |
+| PERF-003 | The stylesheet (8 KB compressed) blocks first paint; it isn't minified | Low | Open | Minify CSS and JS in `build.sh`; consider inlining above-the-fold CSS. Mobile LCP is already 0.9 s (lab) | 1.8.0 |
+| TEST-003 | Lighthouse CI's artifact upload warns that `.lighthouseci` doesn't exist | Low | Open | Write results to that folder, or drop the upload step | 1.8.0 |
 | OPS-004 | Cloudflare's build installs all dev tools on every deploy (`SKIP_DEPENDENCY_INSTALL` not set) | Low | Owner action | Pages project → Settings → Variables: `SKIP_DEPENDENCY_INSTALL=1` | Any time |
 | OPS-005 | Cloudflare's cache still holds copies of retired URLs (old `?v=` file URLs; the authoring template) | Low | Owner action | Mitigated: the template now always answers 404 (SEC-003), and the others carry a canonical header. To clear them: Caching → Purge Everything | Any time |
 | OPS-006 | The pre-commit hook (gitleaks secret scan + build gate) isn't enabled on the owner's Mac | Low | Owner action | `git config core.hooksPath .githooks` (needs the Xcode command line tools) | Any time |
@@ -45,6 +48,15 @@ described in [SECURITY.md](../SECURITY.md).
 | DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | Accepted | Dev tool only; needs a file path containing braces to matter. npm's only offered fix downgrades Lighthouse CI by 16 versions. Re-check when Lighthouse CI updates | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
+
+## Fixed in 1.7.0 (2026-12-09)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| OPS-012 | Cloudflare Pages' **production branch was still `main`** after the GitHub branch was renamed to `portfolio-main`, so pushes to `portfolio-main` built only previews and production stayed on 1.6.1 (built 2026-12-07). Merging 1.7.0 would not have reached jayantgoswami.com. Found while tracing TEST-005 | High | Owner: Pages project → Settings → Build → Branch control → Production branch = `portfolio-main`, before merging 1.7.0. Release steps now include checking this setting |
+| OPS-009 | CI (`ci.yml`) and the post-deploy smoke test (`smoke.yml`) listened to pushes on `main`, but the default branch is `portfolio-main`, so neither ran on the last pushes (only the daily smoke run did) | Medium | Both now trigger on `portfolio-main`; the new `preview.yml` tests pull requests on their Cloudflare preview |
+| OPS-010 | The first CI run of the live suite (PR preview) failed 89 tests: Cloudflare Web Analytics, registered for jayantgoswami.com only, still injects its beacon on every `pages.dev` deployment, and its endpoint rejects reports from those hosts (404, no CORS header), so every browser logged errors. On the real domain the endpoint answers 204. The post-merge run against the commit's `pages.dev` deployment would have failed the same way | Medium (test) | The live suite tolerates exactly the analytics request's errors, only on a `pages.dev` host and only when that request was rejected, and records an annotation |
+| TEST-004 | Nothing tested the deployed site in real browsers: the smoke test is HTTP-only, and Playwright ran only against the local server, so edge-only problems (Cloudflare injections, cache, real headers) were invisible | Medium | Live browser suite after every deploy and on previews: 6 browser/device profiles plus a slow network, cross-site prototype checks |
 
 ## Fixed in 1.6.1 (2026-12-07)
 
@@ -87,10 +99,12 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.6.1** (this release) | Smoke test reliability | OPS-007 |
+| **1.7.0** (this release) | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
+| **1.7.1** | Smoke test targets the production deployment | TEST-005 |
+| **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
-| **1.7.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |
-| **2.0** | Hosted prototypes | OPS-003 decided; SEC-007 closed; first prototype per [PROTOTYPES.md](PROTOTYPES.md) |
+| **1.8.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |
+| **2.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](ROADMAP.md) |
 | Owner, any time | Dashboard and account settings | OPS-004, OPS-005, OPS-006, SEC-006, SEO-003 validation |
 
 ## Measured baseline (2026-12-05, PageSpeed Insights, home page)

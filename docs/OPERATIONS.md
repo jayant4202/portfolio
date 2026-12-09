@@ -2,8 +2,9 @@
 
 ## Deploy
 
-Push to `main`. Cloudflare Pages runs `bash build.sh` and publishes `dist/` along with
-`functions/`. A failed build publishes nothing.
+Merge or push to `portfolio-main` (the production branch). Cloudflare Pages runs `bash build.sh` and
+publishes `dist/` along with `functions/`. A failed build publishes nothing. Releases that change what
+visitors see go through a release branch and pull request first (see **Release** below).
 
 | Pages setting | Value |
 |---|---|
@@ -31,11 +32,23 @@ curl -sI https://www.jayantgoswami.com/ | grep -i location    # expect 301 → h
 Then check [securityheaders.com](https://securityheaders.com) (target A+) and
 [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory).
 
+## Release
+
+0. Once per project, and after any branch rename: Pages → Settings → Build → Branch control → **Production branch** must be `portfolio-main` (OPS-012).
+1. Branch: `release/vX.Y.Z-<topic>` from `portfolio-main`; run `npm run check` and `npm run lighthouse`.
+2. In GitHub Desktop: commit, **Publish branch**, **Create Pull Request**. CI runs; Cloudflare builds a
+   preview (Settings → Builds → Branch control must allow preview branches, and the **Preview**
+   environment needs `SITE_URL` = `https://jayantgoswami.com`, like Production); `preview.yml` runs
+   the smoke test and the live suite against it.
+3. Merge when green. Cloudflare deploys; `smoke.yml` runs the smoke test and the live suite on production.
+4. Tag `vX.Y.Z` on the merge commit; record the post-deploy results in TESTING.md.
+
 ## Rollback
 
-Workers & Pages → project → **Deployments** → pick the last good deployment → **⋯ → Rollback to
-this deployment**. This is instant and needs no rebuild. Then revert the offending commit on `main`
-so the next push doesn't redeploy it.
+The full procedure is in [ROLLBACK.md](ROLLBACK.md), and each release's plan is in
+[VERSION-HISTORY.md](VERSION-HISTORY.md). Quick version: Workers & Pages → project → **Deployments** →
+the last good deployment → **⋯ → Rollback to this deployment** (instant, no rebuild). Then revert the
+offending commit on `portfolio-main` so the next push doesn't redeploy it.
 
 ## Testing
 

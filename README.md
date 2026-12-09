@@ -28,6 +28,8 @@ attack surface and a build that fails before anything unsafe can ship.
 | [docs/ISSUES.md](docs/ISSUES.md) | **Issues register:** every known bug, performance, accessibility, SEO, security and operations issue, with severity, status, fix and target release |
 | [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, roadmap (testing automation, hosted prototypes with trials), decision log |
+| [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md) | Release notes per version: why, what changed, quality evidence, known issues, rollback |
+| [docs/ROLLBACK.md](docs/ROLLBACK.md) | Rollback plan: when to roll back, how, what it doesn't undo, verification |
 | [CHANGELOG.md](CHANGELOG.md) | Versioned release history; every deploy is tagged `vX.Y.Z` |
 
 ## Repository layout
@@ -58,8 +60,9 @@ assets-src/                 Image sources that are not published (social preview
 .githooks/pre-commit        Blocks commits containing secrets or failing the release gate
 scripts/smoke.sh            Live-site smoke test (run after every deploy and daily by CI)
 tests/unit/                 Vitest unit tests for the edge code
-tests/e2e/                  Playwright end-to-end, accessibility and server-security tests
-.github/                    CI, post-deploy smoke test, Dependabot
+tests/e2e/                  Playwright end-to-end, accessibility and server-security tests (local server)
+tests/live/                 Post-deploy live suite: the deployed site in 6 browser/device profiles + slow network
+.github/                    CI, PR preview tests, post-deploy smoke + live suite, Dependabot
 package.json                Dev tooling only (tests, linters, local server); nothing ships to visitors
 docs/                       Engineering documentation
 ```

@@ -85,7 +85,7 @@ echo "Pages and security headers"
 required=(strict-transport-security content-security-policy reporting-endpoints x-content-type-options
   x-frame-options referrer-policy permissions-policy cross-origin-opener-policy cross-origin-embedder-policy
   cross-origin-resource-policy x-permitted-cross-domain-policies origin-agent-cluster)
-for path in / /work /about /demos /privacy /.well-known/security.txt; do
+for path in / /work /about /demos /privacy /case-studies/oauth-atlas /.well-known/security.txt; do
   h=$(headers "$BASE$path")
   code=$(echo "$h" | head -1 | awk '{print $2}')
   if [[ "$code" == "200" ]]; then ok "$path → 200"; else bad "$path → $code"; fi
@@ -149,6 +149,8 @@ else
 fi
 
 echo "Content"
+check "demos page links to the OAuth Atlas prototype" "\${CURL[@]} $BASE/demos | grep -q \"href=\\\"https://oauth-atlas.apps.jayantgoswami.com/\\\"\""
+check "home page features OAuth Atlas" "\${CURL[@]} $BASE/ | grep -q \"/demos#oa-h\""
 sec=$("${CURL[@]}" "$BASE/.well-known/security.txt")
 check "security.txt canonical uses this host" "echo \"\$sec\" | grep -q \"^Canonical: https://$HOST/\""
 exp=$(echo "$sec" | sed -n 's/^Expires: //p')

@@ -10,7 +10,7 @@ name: Production smoke test
 
 on:
   push:
-    branches: [main]
+    branches: [portfolio-main]
   schedule:
     - cron: "17 3 * * *" # daily, 08:47 IST
   workflow_dispatch:
@@ -27,6 +27,8 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v7
       - name: Find this commit's Cloudflare deployment
@@ -93,3 +95,32 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
           SITE_HOST: jayantgoswami.com
         run: bash scripts/smoke.sh "$URL"
+
+  # Post-deploy browser suite (tests/live/): every page in six browser/device profiles and on a slow
+  # network, security headers and CSP, links to hosted prototypes and the prototypes' own health.
+  # Targets the same pages.dev deployment as the smoke test (Bot Fight Mode challenges the runner on
+  # the custom domain), and checks OAuth Atlas through its workers.dev address for the same reason.
+  live-e2e:
+    name: Live browser suite (post-deploy)
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Run the live suite
+        env:
+          LIVE_BASE_URL: ${{ needs.smoke.outputs.url }}
+          PROTOTYPE_PROBE_URL: ${{ vars.OAUTH_ATLAS_PROBE_URL || 'https://oauth-atlas.jayantg341.workers.dev' }}
+        run: npm run test:live
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-live
+          path: playwright-report-live
+          retention-days: 14

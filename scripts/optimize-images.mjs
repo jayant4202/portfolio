@@ -13,6 +13,7 @@
 //   jayant-goswami-avatar.{avif,webp,jpg}  160 px avatar: header logo and small mobile photo
 //   og-image.jpg                           1200×630 link-preview image (LinkedIn, WhatsApp, etc.)
 //   campaigncrafter-poster.webp            1280×720 poster frame for the demo video
+//   oauth-atlas-preview.webp               1280×720 screenshot of the OAuth Atlas prototype
 import sharp from "sharp";
 import { statSync, existsSync } from "node:fs";
 
@@ -47,4 +48,13 @@ if (existsSync(POSTER_SOURCE)) {
   await sharp(POSTER_SOURCE).resize(1280, 720, { fit: "cover" }).webp({ quality: 72, effort: 6 })
     .toFile(`${DIR}/campaigncrafter-poster.webp`);
   done(`${DIR}/campaigncrafter-poster.webp`);
+}
+
+// OAuth Atlas preview: a screenshot of the live prototype's home page (1280×720 at 2× pixel density,
+// dark theme), used on the demos page, the home page prototype card and the case study.
+const OAUTH_ATLAS_SOURCE = "assets-src/oauth-atlas-source.png";
+if (existsSync(OAUTH_ATLAS_SOURCE)) {
+  await sharp(OAUTH_ATLAS_SOURCE).resize(1280, 720, { fit: "cover", position: "top" }).webp({ quality: 74, effort: 6 })
+    .toFile(`${DIR}/oauth-atlas-preview.webp`);
+  done(`${DIR}/oauth-atlas-preview.webp`);
 }

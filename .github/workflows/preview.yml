@@ -1,0 +1,95 @@
+# Tests a pull request on a real deployment before it is merged. Cloudflare Pages builds a preview of
+# every branch it is allowed to (Settings → Builds → Branch control → Preview branches) and reports it
+# as the "Cloudflare Pages" check run. This workflow waits for that preview, then runs the post-deploy
+# smoke test and the live browser suite against it, so a release branch is exercised on Cloudflare's
+# edge (headers, Functions, routing) and not only on the local server.
+#
+# If preview builds are switched off, the workflow says so and skips instead of failing.
+name: Preview deployment tests
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: read
+
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  find-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Find this commit's Cloudflare Pages preview
+        id: deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          for i in $(seq 1 60); do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=Cloudflare%20Pages" \
+              --jq '.check_runs[0] | [.status, (.conclusion // "-"), (.details_url // "-")] | @tsv' 2>/dev/null || true)
+            IFS=$'\t' read -r status conclusion details <<< "$run"
+            echo "attempt $i: Cloudflare Pages preview ${status:-not reported} (${conclusion:--})"
+            if [[ -z "$status" && $i -ge 8 ]]; then
+              echo "::notice title=Preview tests::Cloudflare Pages hasn't reported a preview for this commit after 2 minutes. Preview builds may be off for this branch; skipping. See docs/OPERATIONS.md → Release."
+              exit 0
+            fi
+            if [[ "$status" == "completed" ]]; then
+              [[ "$conclusion" == "success" ]] || { echo "::error title=Preview tests::The preview build finished as '$conclusion'."; exit 1; }
+              if [[ "$details" =~ /pages/view/([a-z0-9-]+)/([0-9a-f]{8})-[0-9a-f-]+$ ]]; then
+                echo "url=https://${BASH_REMATCH[2]}.${BASH_REMATCH[1]}.pages.dev" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "::error title=Preview tests::Couldn't read the preview address from the check run."; exit 1
+            fi
+            sleep 15
+          done
+          echo "::error title=Preview tests::The preview didn't finish within 15 minutes."; exit 1
+
+  smoke:
+    needs: find-preview
+    if: needs.find-preview.outputs.url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Smoke test the preview
+        env:
+          SITE_HOST: jayantgoswami.com
+        run: bash scripts/smoke.sh "${{ needs.find-preview.outputs.url }}"
+
+  live-e2e:
+    needs: find-preview
+    if: needs.find-preview.outputs.url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Live browser suite against the preview
+        env:
+          LIVE_BASE_URL: ${{ needs.find-preview.outputs.url }}
+          PROTOTYPE_PROBE_URL: ${{ vars.OAUTH_ATLAS_PROBE_URL || 'https://oauth-atlas.jayantg341.workers.dev' }}
+        run: npm run test:live
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-live-preview
+          path: playwright-report-live
+          retention-days: 14
