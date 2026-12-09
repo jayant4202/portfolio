@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.8.1](#181--ci-build-gate-installs-dependencies) | 2026-12-10 | CI build gate installs dependencies | Patch | 1.8.0 |
 | [1.8.0](#180--polish-visibility-and-performance) | 2026-12-10 | Polish, visibility and performance | Minor | 1.7.3 |
 | [1.7.3](#173--findings-from-an-external-security-scan) | 2026-12-09 | Findings from an external security scan | Patch | 1.7.2 |
 | [1.7.2](#172--ci-fixes-after-171-and-a-license) | 2026-12-09 | CI fixes after 1.7.1; license | Patch | 1.7.1 |
@@ -36,6 +37,24 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.8.1 — CI build gate installs dependencies
+
+**Why this release.** After the 1.8.0 push, one CI job ("Build gate and static checks") failed.
+That job ran the build without installing dependencies, and 1.8.0's build needs esbuild. The site
+itself was fine: Cloudflare installs dependencies, so 1.8.0 deployed, and its smoke test and
+post-deploy browser suite passed.
+
+**What changed.** The job installs dependencies (`npm ci`) before building. No site changes.
+
+**What we learned.** When the build gains a dependency, check every place that runs it: CI jobs,
+the pre-commit hook and Cloudflare. A clean-copy build (no `node_modules`) is now part of the check
+for build changes.
+
+**Rollback.** Not needed for the site (it's unchanged). To undo, revert `.github/workflows/ci.yml`;
+the build gate would fail again.
 
 ---
 

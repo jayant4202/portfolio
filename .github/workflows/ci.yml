@@ -24,6 +24,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # full history for secret scanning
+      # The build minifies CSS and JS with esbuild (a dev dependency, PERF-003), so install first.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Build (release gate)
         run: SITE_URL=https://jayantgoswami.com bash build.sh
       - name: ShellCheck

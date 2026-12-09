@@ -17,6 +17,14 @@ deploy.
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-10
+
+### Fixed
+- **CI "Build gate" job failed on the 1.8.0 push (TEST-009, [run 48390122476](https://github.com/jayant4202/portfolio/actions/runs/48390122476)).**
+  The job ran `build.sh` without installing dependencies, and since 1.8.0 the build needs esbuild to
+  minify CSS and JS. It now installs with `npm ci` first. The site was not affected: Cloudflare
+  installs dependencies, so 1.8.0 deployed and passed its smoke and live-browser checks.
+
 ## [1.8.0] - 2026-12-10
 
 ### Changed

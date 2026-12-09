@@ -113,6 +113,14 @@ bad release:
 
 ## Test results by release
 
+### v1.8.1 (2026-12-10)
+
+| Check | Result |
+|---|---|
+| Clean copy without `node_modules` | `build.sh` fails with "esbuild is missing", the same as CI run 48390122476 |
+| Same copy after `npm ci` | Build OK (46,797 → 32,196 bytes minified); the lockfile includes esbuild's Linux binary |
+| 1.8.0 in production (`e1ce513`) | Cloudflare build, smoke test, post-deploy live suite, CodeQL, unit, end-to-end, Lighthouse and HTML checks all green. Checked by hand: no hero label on Home or About, CSS served minified, error reporter in the live script, `/api/report` accepts a `js-error` report (204; one test report sent) |
+
 ### v1.8.0 (2026-12-10)
 
 **Scope:** UX-005, OBS-001, PERF-003, TEST-003, UX-009 (label removed), UX-010 (background), SEC-011
