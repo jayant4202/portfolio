@@ -91,7 +91,7 @@ profiles plus a slow network; against current production it passes every existin
 on the content this release adds, as expected. Details: [TESTING.md → v1.7.0](TESTING.md#v170-2026-12-09).
 
 **Known issues at release.** OPS-003 (Bot Fight Mode may challenge some visitors of the prototype; owner
-decision), OPS-008 (accepted), and the open items carried to 1.8.0 (UX-005, OBS-001, PERF-003,
+decision), OPS-008 (accepted), OPS-011 (Preview environment `SITE_URL`, owner action), and the open items carried to 1.8.0 (UX-005, OBS-001, PERF-003,
 TEST-003).
 
 **Rollback.** Return to **1.6.1** (Pages → Deployments → the 1.6.1 production deployment → Rollback),

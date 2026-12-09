@@ -123,6 +123,7 @@ Mini, Pixel 7, iPhone 14), wrangler pages dev (HTTPS), Lighthouse CI 0.16.1. Bra
 | Live suite: release build | **122 passed, 0 failed** (29 once-per-run checks skipped in other profiles) across 6 profiles + slow network, including the cross-site probe of OAuth Atlas and the new-tab `window.opener` check |
 | Live suite: current production (1.6.1) | Every existing page passes in Chromium and WebKit; fails only on what 1.7.0 adds (the new case study, the prototype links), as expected before deploy |
 | Visual | Home, Demos, Work and the case study checked at 1280 px and 390 px: two prototype cards side by side / stacked, equal heights, demo media the same width as the video |
+| PR preview, first CI run ([run 48348831552](https://github.com/jayant4202/portfolio/actions/runs/48348831552)) | **Failed, fixed before merge.** Live suite: 89 failures, all the analytics beacon rejected on the `pages.dev` host (OPS-010, test fixed; then 122 passed, 0 failed, twice with retries off, against the same preview from macOS). Smoke: 46/50; the 4 canonical-host checks failed because the Preview environment's `SITE_URL` is wrong (OPS-011, owner action) |
 | Post-deploy | To be recorded after merge: smoke test (50 checks) and live suite in `smoke.yml` |
 
 Defects found this cycle: OPS-009 (workflows listening to the old branch name, fixed), OPS-008 (Cloudflare's

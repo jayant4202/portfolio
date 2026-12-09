@@ -29,21 +29,46 @@ async function edgeFiltered(page, errors, violations) {
   return { errors: e, violations: v };
 }
 
+// Cloudflare Web Analytics is registered for the custom domain only. Cloudflare still injects its beacon
+// on every pages.dev deployment (the ones CI tests), and the analytics endpoint rejects reports from
+// those hosts (404 without a CORS header), so each browser logs CORS/network errors. Visitors on the
+// real domain are unaffected (the endpoint answers 204 there). These errors are tolerated only on a
+// pages.dev host, only when the analytics request really was rejected, and only the messages that
+// belong to that request; each tolerated case is recorded as an annotation (docs/ISSUES.md OPS-010).
+const RUM = "https://cloudflareinsights.com/cdn-cgi/rum";
+function analyticsFiltered(pageUrl, entries, rumRejected) {
+  const onPreviewHost = /\.pages\.dev$/.test(new URL(pageUrl).hostname);
+  // Match host + path: WebKit prints the URL as "https: /cloudflareinsights.com/..." in some messages.
+  const fromRum = (e) => e.text.includes("cloudflareinsights.com/cdn-cgi/rum") || e.loc.startsWith(RUM);
+  // The browser's own error for the analytics request is evidence too (it can arrive before the network event).
+  if (!onPreviewHost || !(rumRejected || entries.some(fromRum))) return entries.map((e) => e.text);
+  const kept = entries.filter((e) => !(fromRum(e) ||
+    (e.loc === "" && /^Origin https:\/\/[a-z0-9.-]+\.pages\.dev is not allowed by Access-Control-Allow-Origin/.test(e.text))));
+  if (kept.length !== entries.length) test.info().annotations.push({ type: "analytics-on-pages-dev", description: "Cloudflare Web Analytics rejected a beacon from a pages.dev host (expected, OPS-010)" });
+  return kept.map((e) => e.text);
+}
+
 async function watch(page) {
-  const errors = [];
+  const entries = [];
+  let rumRejected = false;
   page.on("console", (m) => {
     if (m.type() !== "error") return;
     if (m.text().startsWith("Button failed to load, iconName")) return; // WebKit media-control noise
     // Report-only policies (Cloudflare Page Shield samples script activity this way) block nothing.
     if (m.text().startsWith("[Report Only]")) { test.info().annotations.push({ type: "report-only", description: m.text().slice(0, 160) }); return; }
-    errors.push(m.text());
+    entries.push({ text: m.text(), loc: m.location().url || "" });
   });
-  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("pageerror", (e) => entries.push({ text: String(e), loc: "" }));
+  page.on("requestfailed", (r) => { if (r.url().startsWith(RUM)) rumRejected = true; });
+  page.on("response", (r) => { if (r.url().startsWith(RUM) && r.status() >= 400) rumRejected = true; });
   await page.addInitScript(() => {
     window.__violations = [];
     document.addEventListener("securitypolicyviolation", (e) => { if (e.disposition === "enforce") window.__violations.push(`${e.effectiveDirective} ${e.blockedURI}`); });
   });
-  return { errors, violations: () => page.evaluate(() => window.__violations) };
+  return {
+    errors: () => analyticsFiltered(page.url(), entries, rumRejected),
+    violations: () => page.evaluate(() => window.__violations),
+  };
 }
 
 test.describe("every page, every browser", () => {
@@ -55,7 +80,7 @@ test.describe("every page, every browser", () => {
       await expect(page.locator("main")).toBeVisible();
       await expect(page.locator(".site-header")).toBeVisible();
       await expect(page.locator(".site-footer")).toBeVisible();
-      const { errors, violations } = await edgeFiltered(page, w.errors, await w.violations());
+      const { errors, violations } = await edgeFiltered(page, w.errors(), await w.violations());
       expect(violations, "CSP violations").toEqual([]);
       expect(errors, "console errors").toEqual([]);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
