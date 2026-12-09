@@ -16,7 +16,7 @@ SITE_URL="${SITE_URL:-}"
 OUT="${OUT:-dist}"
 MAX_FILE_MB=25
 # The only outside addresses the site may point to. Add one here deliberately if you ever need it.
-ALLOWED_EXTERNAL='^(https://www\.linkedin\.com/in/jayant-goswami/|https://github\.com/jayant4202|https://schema\.org)$'
+ALLOWED_EXTERNAL='^(https://www\.linkedin\.com/in/jayant-goswami/|https://github\.com/jayant4202|https://github\.com/jayant4202/oauth-atlas|https://schema\.org)$'
 
 fail() { echo "BUILD FAILED: $*" >&2; exit 1; }
 

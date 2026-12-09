@@ -15,11 +15,14 @@ on GitHub for every push and pull request.
 | Scripts | ShellCheck | `build.sh` and `scripts/*.sh` are clean | `npm run lint:sh` |
 | Secrets | gitleaks (CI) | No credentials anywhere in git history | CI only |
 | Code security | Semgrep (CI) | No high-severity patterns in edge or browser JS | CI only |
-| Production | `scripts/smoke.sh` | 45 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry | `npm run smoke` |
+| Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
+| Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
+| Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
 
-Current baseline (2026-12-07, v1.6.0): 135/135 unit, 183/183 end-to-end (intentional
-single-browser checks skipped elsewhere), HTML valid, Lighthouse 100/100/100/100 on every page
-(21–32 KB per page), smoke 45/45, `npm audit`: 4 moderate in Lighthouse CI's dev-only dependencies (accepted, see ISSUES.md DEP-002).
+Current baseline (2026-12-09, v1.7.0): 135/135 unit, 224 end-to-end passed and 0 failed (intentional
+single-browser checks skipped elsewhere), HTML valid, Lighthouse 100 in every category on all 6 audited
+pages, live suite 122 passed and 0 failed against the release build. Results for every release are in
+[Test results by release](#test-results-by-release).
 
 ## Setup on a Mac
 
@@ -69,8 +72,9 @@ policy.
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
-| `ci.yml` | Every push to `main`, every pull request, manual | Build gate + ShellCheck + gitleaks · Semgrep · Unit · HTML · End-to-end · Lighthouse |
-| `smoke.yml` | After each push to main, daily at 08:47 IST, manual | `scripts/smoke.sh` against the commit's own `pages.dev` deployment (Bot Fight Mode challenges GitHub on the domain); TLS checks against jayantgoswami.com |
+| `ci.yml` | Every push to `portfolio-main`, every pull request, manual | Build gate + ShellCheck + gitleaks · Semgrep · Unit · HTML · End-to-end · Lighthouse |
+| `smoke.yml` | After each push to `portfolio-main`, daily at 08:47 IST, manual | `scripts/smoke.sh` against the commit's own `pages.dev` deployment (Bot Fight Mode challenges GitHub on the domain); TLS checks against jayantgoswami.com. Then the **live browser suite** against the same deployment, with OAuth Atlas probed via its workers.dev address |
+| `preview.yml` | Every pull request, manual | Waits for the branch's Cloudflare Pages preview, then runs the smoke test and the live suite against it. Skips with a notice if previews are off |
 | `dependabot.yml` | Weekly | Grouped update PRs for dev tools and Actions; CI must pass before merging |
 
 Reports (Playwright HTML, Lighthouse) are attached to each run as downloadable artifacts.
@@ -81,16 +85,60 @@ Cloudflare Pages deploys `main` on its own, independently of GitHub Actions. For
 bad release:
 
 1. Work on a branch and open a pull request. In GitHub Desktop: **Branch → New branch**, commit,
-   **Publish branch**, then **Create Pull Request**. Cloudflare builds a preview URL for the branch.
-2. On GitHub: **Settings → Branches → Add branch ruleset** for `main`. Turn on **Require status
+   **Publish branch**, then **Create Pull Request**. Cloudflare builds a preview URL for the branch,
+   and `preview.yml` tests it.
+2. On GitHub: **Settings → Branches → Add branch ruleset** for `portfolio-main`. Turn on **Require status
    checks to pass** and select the CI jobs.
 3. Merge only when CI is green. The merge deploys to production, and `smoke.yml` then verifies the
    live site.
 
+## Release testing policy
+
+1. **Before merge:** the full local suite (`npm run check`, `npm run lighthouse`) and, for anything
+   visitors see, the live suite against the local server (`LIVE_BASE_URL=https://localhost:8788 npm run test:live`
+   with `npm run dev` running).
+2. **On the pull request:** CI, plus the smoke test and live suite against the Cloudflare preview.
+3. **After deploy:** the smoke test and the live suite against the production deployment (`smoke.yml`).
+   The release isn't done until both are green. A failure caused by the release → [ROLLBACK.md](ROLLBACK.md).
+4. **Cross-site:** a change that links to a prototype must keep both sites green: the portfolio's live
+   suite probes every linked prototype, and the prototype's own live suite runs after its deploys.
+5. **Record the results** below, newest first, with every release.
+
+## Test results by release
+
+### v1.7.0 (2026-12-09)
+
+**Scope:** OAuth Atlas case study, demo card and home card; live browser suite; preview testing; workflow
+trigger fix; rollback plan and version history.
+**Environment:** macOS (darwin arm64), Node 26.14.0, Playwright 1.65 (Chromium, Firefox, WebKit, iPad
+Mini, Pixel 7, iPhone 14), wrangler pages dev (HTTPS), Lighthouse CI 0.16.1. Branch `release/v1.7.0-oauth-atlas`.
+
+| Layer | Result |
+|---|---|
+| Release gate (`build.sh`) | Passes: 67 files; new outbound link on the allow-list; tag balance, SRI and links checked |
+| Unit (Vitest) | **135 / 135 passed** (no edge code changed) |
+| End-to-end (Playwright, 5 projects) | **224 passed, 0 failed**, including the 35 new prototype regression runs (7 tests × 5 projects). 186 skips are the existing intentional single-browser checks |
+| HTML validation | Clean on every page, including the new case study |
+| Lighthouse (desktop) | 100 in every category on `/`, `/work`, `/about`, `/demos`, `/case-studies/campaigncrafter` and `/case-studies/oauth-atlas`; CLS 0; LCP 0.2–0.3 s |
+| Live suite: release build | **122 passed, 0 failed** (29 once-per-run checks skipped in other profiles) across 6 profiles + slow network, including the cross-site probe of OAuth Atlas and the new-tab `window.opener` check |
+| Live suite: current production (1.6.1) | Every existing page passes in Chromium and WebKit; fails only on what 1.7.0 adds (the new case study, the prototype links), as expected before deploy |
+| Visual | Home, Demos, Work and the case study checked at 1280 px and 390 px: two prototype cards side by side / stacked, equal heights, demo media the same width as the video |
+| Post-deploy | To be recorded after merge: smoke test (50 checks) and live suite in `smoke.yml` |
+
+Defects found this cycle: OPS-009 (workflows listening to the old branch name, fixed), OPS-008 (Cloudflare's
+bot-detection inline script blocked by the CSP on the custom domain; accepted, and tolerated only in that
+exact form by the live suite). Test fixes during development: a card-click test clicked through the
+stretched link overlay (now clicks by position); the live image check tried to scroll to an image hidden at
+that screen size (now checks visible images only) and trusted Firefox's `complete` flag for lazy images
+(now polls until loaded).
+
 ## Adding tests for new work
 
-- **New page:** nothing to do. `pages.spec.js` discovers every page in `dist/` and runs the full
-  page checks and accessibility scan on it.
+- **New page:** nothing to do. `pages.spec.js` discovers every page in `dist/`, and the live suite
+  reads `public/sitemap.xml`, so both run their full page checks on it (add it to the sitemap).
+- **New hosted prototype:** extend `tests/e2e/prototypes.spec.js` for its cards and links; the live
+  suite finds its links and probes it automatically (set `PROTOTYPE_PROBE_URL` in CI if Bot Fight Mode
+  challenges the runner).
 - **New interactive feature:** add a `test.describe` block to `tests/e2e/features.spec.js`.
 - **New edge endpoint (for example, prototype trials):** add `tests/unit/<name>.test.js` with mocked
   `context` objects, following `report.test.js`, plus request-level checks in `security.spec.js`.

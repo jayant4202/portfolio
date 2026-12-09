@@ -48,6 +48,19 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
 | `main.js` | Theme picker, menu, filters, media fallbacks | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts |
 
+### Hosted prototypes
+
+Prototypes run on their own Cloudflare Workers at `<name>.apps.jayantgoswami.com`, deployed from their
+own repositories ([PROTOTYPES.md](PROTOTYPES.md)). The portfolio only links to them (new tab,
+`noopener noreferrer`); it never embeds or calls them, so its CSP (`frame-src 'none'`, COEP) is
+unchanged and a prototype failure can't break the portfolio. The coupling is tested, not assumed: the
+build allow-lists `*.apps.jayantgoswami.com`, `tests/e2e/prototypes.spec.js` checks every link, and the
+post-deploy live suite probes each linked prototype's health and headers.
+
+| Prototype | Host | Shown on |
+|---|---|---|
+| OAuth Atlas | `oauth-atlas.apps.jayantgoswami.com` | Home (See a prototype), Demos, Work → case study |
+
 ## Request lifecycle
 
 For a page request such as `GET /work.html`:

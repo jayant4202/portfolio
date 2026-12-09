@@ -230,6 +230,12 @@ figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 
 
 /* Demos page */
 .demo-card { max-width: 860px; gap: 14px; }
+.demo-section + .demo-section { margin-top: 28px; }
+.demo-shot, .case-shot { display: block; border-radius: 10px; }
+.demo-shot img, .case-shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.demo-shot:focus-visible, .case-shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.grid-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) { .grid-pair { grid-template-columns: minmax(0, 1fr); } }
 .demo-title { font-size: 1.4rem; margin: 0; letter-spacing: -.01em; }
 .demo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 0; }
 .demo-facts div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }

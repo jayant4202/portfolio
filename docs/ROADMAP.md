@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-07 · Current version: 1.6.1 · Open issues and release plan: [ISSUES.md](ISSUES.md)_
+_Last reviewed: 2026-12-09 · Current version: 1.7.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -14,6 +14,9 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | Home: intro, KPIs, featured work, recent assignments | ✅ | 1.0.0 | `public/index.html` |
 | Content | Work: case studies and assignments with filters | ✅ | 1.0.0 | `public/work.html` |
 | Content | Demos: CampaignCrafter video + summary | ✅ | 1.0.0 | `public/demos.html` |
+| Content | Demos + home + case study: OAuth Atlas, the first hosted prototype (link-out) | ✅ | 1.7.0 | `demos.html`, `index.html`, `case-studies/oauth-atlas.html` |
+| Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
+| Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
@@ -45,6 +48,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Case study | Credit Line on UPI and credit cards | `case-studies/credit-line-on-upi.html` |
 | Case study | Change requests as a revenue line | `case-studies/change-request-platform.html` |
 | Case study | CampaignCrafter AI agent | `case-studies/campaigncrafter.html` |
+| Case study | OAuth Atlas multi-agent prototype | `case-studies/oauth-atlas.html` |
 | Case study | RAG chatbot | `case-studies/rag-chatbot.html` |
 | Highlight | Onboarding redesign | `work.html` (card only) |
 | Assignment | KoreFi: Payout Auditor | `assignments/korefi-payout-auditor.html` |
@@ -54,6 +58,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Assignment | AxionRay: AI support ROI | `assignments/axionray-support-ai.html` |
 | Research | IFC in least-developed countries | `work.html` (card) |
 | Demo | CampaignCrafter video | `demos.html` |
+| Demo | OAuth Atlas, live at `oauth-atlas.apps.jayantgoswami.com` | `demos.html`, home |
 
 ## 2. Roadmap
 

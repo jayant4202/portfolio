@@ -8,13 +8,47 @@ and the project uses [Semantic Versioning](https://semver.org/) adapted for a we
 - **PATCH:** content edits, fixes, copy changes, dependency or configuration tweaks.
 
 Every release is tagged in git as `vX.Y.Z` on the commit that was deployed. To tag in GitHub Desktop:
-**History → right-click the commit → Create Tag…**, then **Push origin**. Rollback steps are in
-[docs/OPERATIONS.md](docs/OPERATIONS.md#rollback).
+**History → right-click the commit → Create Tag…**, then **Push origin**. Every release has a rollback
+plan: the standing procedure is [docs/ROLLBACK.md](docs/ROLLBACK.md), and each version's plan is in
+[docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md), the narrative release notes.
 
 Add new entries under **Unreleased** as you work; rename the heading to a version and date when you
 deploy.
 
 ## [Unreleased]
+
+## [1.7.0] - 2026-12-09
+
+OAuth Atlas, the first hosted prototype, goes live on the site, and every deploy is now tested in real
+browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers).
+
+### Added
+- **OAuth Atlas case study** (`/case-studies/oauth-atlas`) on the Work tab (6 case studies, 12 items),
+  with a screenshot, *Try it live ↗* and the source on GitHub.
+- **OAuth Atlas demo card** on the Demos tab, structured like CampaignCrafter's (Problem / Solution /
+  Impact, media, links); the screenshot opens the live prototype.
+- **Home → See a prototype** shows OAuth Atlas and CampaignCrafter side by side, with *All demos*.
+- `oauth-atlas-preview.webp` (1280×720, 42 KB) from `assets-src/oauth-atlas-source.png` via `npm run images`.
+- **Post-deploy live browser suite** (`tests/live/`, `playwright.live.config.js`, `npm run test:live`):
+  every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a throttled
+  slow-mobile network; header/footer consistency, light theme, card alignment, security headers,
+  private files, outbound-link allow-list, axe, and cross-site checks that every linked prototype is up
+  with secure headers and opens without `window.opener`. Runs in `smoke.yml` after the smoke test.
+- **`preview.yml`**: on every pull request, waits for the Cloudflare Pages preview and runs the smoke
+  test and the live suite against it (skips with a notice if previews are off).
+- **Regression tests** `tests/e2e/prototypes.spec.js`: the OAuth Atlas cards, links (new tab,
+  `noopener noreferrer`), image, filter counts, sitemap and card alignment on every page that features it.
+- **[docs/ROLLBACK.md](docs/ROLLBACK.md)** and **[docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md)**.
+- Smoke test: `/case-studies/oauth-atlas` (status, headers, trace ID) and two content checks (50 checks).
+
+### Changed
+- Build allow-list adds `https://github.com/jayant4202/oauth-atlas`.
+- Lighthouse budgets also cover the OAuth Atlas case study.
+- Demos and Work page descriptions mention OAuth Atlas.
+
+### Fixed
+- **CI and the post-deploy smoke test didn't run on pushes (OPS-009).** Both workflows listened to
+  `main`, but the default branch is `portfolio-main`; only the daily scheduled smoke run still ran.
 
 ## [1.6.1] - 2026-12-07
 

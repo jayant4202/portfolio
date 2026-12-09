@@ -5,6 +5,10 @@ session that builds the prototype. The longer-term plan (accounts, free-trial me
 in [ROADMAP.md → hosted prototypes](ROADMAP.md); this file covers what has to be true for **one
 prototype** to go live safely.
 
+**Live prototypes:** [OAuth Atlas](https://oauth-atlas.apps.jayantgoswami.com/) (since portfolio 1.7.0;
+source: [jayant4202/oauth-atlas](https://github.com/jayant4202/oauth-atlas)). Shown by link-out (§3) on the
+home page, the Demos tab and its case study. The portfolio's live suite probes it after every deploy.
+
 ## 1. Where it runs
 
 | Piece | Where | Why |
@@ -105,3 +109,5 @@ isolated (COEP `require-corp`, `frame-src 'none'`):
 - [ ] Card added to `public/demos.html`; `bash build.sh` passes
 - [ ] CHANGELOG.md and ROADMAP.md updated
 - [ ] Tried from a phone, and from a VPN or cloud machine (Bot Fight Mode check)
+- [ ] Regression tests for its cards added to `tests/e2e/prototypes.spec.js`; the live suite finds and probes its links
+- [ ] Rollback plan for both sites in VERSION-HISTORY (portfolio and prototype)

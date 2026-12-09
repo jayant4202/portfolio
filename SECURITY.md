@@ -31,6 +31,7 @@ and reputation, not data theft:
 | Clickjacking, framing | `frame-ancestors 'none'`, `X-Frame-Options: DENY` |
 | Cross-origin leaks (Spectre-class) | COOP `same-origin`, COEP `require-corp`, CORP `same-origin`, `Origin-Agent-Cluster` |
 | Visitors redirected to a malicious site | Build-time outbound-link allow-list; no meta refresh; `form-action 'none'`; `rel="noopener"` enforced |
+| A linked prototype abused to reach back into the portfolio tab (reverse tabnabbing) | Prototype links open in a new tab with `noopener noreferrer`; prototypes run on separate Workers and are linked, never embedded (`frame-src 'none'`); checked by `prototypes.spec.js` and the live suite (`window.opener` is null) |
 | Malicious downloads | Build rejects PDFs with JavaScript, launch actions, embedded files, XFA or unsafe link schemes |
 | Downgrade / MITM | HSTS (2 years, subdomains); `upgrade-insecure-requests`; Cloudflare-managed TLS |
 | Supply-chain compromise | Zero runtime or build dependencies; the only third-party origins allowed are Cloudflare Web Analytics (Cloudflare is already the host) |
