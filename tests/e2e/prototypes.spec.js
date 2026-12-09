@@ -40,9 +40,20 @@ test.describe("OAuth Atlas on the portfolio", () => {
     await page.goto("/");
     const card = page.locator("section", { hasText: "See a prototype" }).locator("article.card").first();
     // The title link is stretched over the whole card, so a click anywhere on it (here: the summary) navigates.
+    // The site scrolls smoothly, so wait until the card has stopped moving before reading its position
+    // (on slow CI WebKit the box was read mid-scroll and the click missed the card), then wait for the
+    // navigation the click starts.
     await card.scrollIntoViewIfNeeded();
-    const box = await card.locator("p").first().boundingBox();
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const summary = card.locator("p").first();
+    let box = await summary.boundingBox();
+    await expect.poll(async () => {
+      const prev = box; box = await summary.boundingBox();
+      return prev.y === box.y && prev.x === box.x;
+    }, { intervals: [100, 100, 200, 400] }).toBe(true);
+    await Promise.all([
+      page.waitForURL(/\/demos#oa-h$/),
+      page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
+    ]);
     await expect(page).toHaveURL(/\/demos#oa-h$/);
     await expect(page.locator("#oa-h")).toBeVisible();
   });

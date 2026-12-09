@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-09 · Current release: 1.7.1_
+_Last updated: 2026-12-09 · Current release: 1.7.2_
 
 ## How to read it
 
@@ -48,6 +48,13 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.7.2 (2026-12-09)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| TEST-007 | After the 1.7.1 deploy the live suite failed 45 tests on the `pages.dev` deployment ([run 48366660023](https://github.com/jayant4202/portfolio/actions/runs/48366660023)). The SEC-008 change required a space or `/` after `…/cdn-cgi/rum`, but Chromium prints a quote and Firefox a full stop there, so known analytics noise (OPS-010) wasn't recognised. Caused by 1.7.1; local runs can't catch it because Cloudflare injects analytics only on its own hosts. Visitors weren't affected; the smoke test passed | Medium (test) | The match ends at any character that can't continue a path. Filters moved to `tests/live/console-filters.js` with unit tests built from each browser's exact messages and from look-alike hosts |
+| TEST-008 | The mobile Safari "home page card is fully clickable" test failed on CI, twice in a row ([run 48366659949](https://github.com/jayant4202/portfolio/actions/runs/48366659949)); it passes locally. Smooth scrolling plus slow CI WebKit: the card's position was read mid-scroll and the click missed | Low (test) | The test waits for the card to stop moving, then for the navigation. Cards also lift on hover only with a mouse, so nothing moves under a finger |
 
 ## Fixed in 1.7.1 (2026-12-09)
 
@@ -111,7 +118,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.7.1** (this release) | Brand polish and post-deploy test reliability | SEC-008, TEST-005, TEST-006, OPS-013, UX-006, UX-007, UX-008; SEO-004 accepted |
+| **1.7.2** (this release) | CI fixes after 1.7.1; license | TEST-007, TEST-008 |
+| **1.7.1** | Brand polish and post-deploy test reliability | SEC-008, TEST-005, TEST-006, OPS-013, UX-006, UX-007, UX-008; SEO-004 accepted |
 | **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |

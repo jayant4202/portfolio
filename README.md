@@ -67,6 +67,7 @@ tests/unit/                 Vitest unit tests for the edge code
 tests/e2e/                  Playwright end-to-end, accessibility and server-security tests (local server); identity.spec.js guards the tab title and icons
 tests/live/                 Post-deploy live suite: the deployed site in 6 browser/device profiles + slow network
 .github/                    CI, PR preview tests, post-deploy smoke + live suite, Dependabot
+LICENSE                     MIT for code; all rights reserved for content
 package.json                Dev tooling only (tests, linters, local server); nothing ships to visitors
 docs/                       Engineering documentation
 ```
@@ -138,5 +139,11 @@ A failed build deploys nothing, so the last good version stays live.
 Record every change under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) and keep
 [docs/ROADMAP.md](docs/ROADMAP.md) in step.
 
-Deploys: push to `main`, and Cloudflare Pages builds and publishes in about a minute. See
+Deploys: push to `portfolio-main`, and Cloudflare Pages builds and publishes in about a minute. See
 [docs/OPERATIONS.md](docs/OPERATIONS.md) for settings, rollback and recurring maintenance.
+
+## License
+
+Code (build, edge functions, scripts, tests, CSS, JavaScript and page structure) is [MIT](LICENSE).
+Content (the words, resume, documents, photos, video and personal details) is all rights reserved:
+read it, link to it and quote it with attribution, but ask before reusing it. Details in [LICENSE](LICENSE).

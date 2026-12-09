@@ -86,6 +86,16 @@ tiles share one surface (gradient, border, radius, shadow).
 **Why:** Recruiters scan cards for outcome and context; a fixed order puts the result in the same
 place on every card and keeps rows aligned. The live suite's card-alignment check guards it.
 
+### D11. MIT for code, all rights reserved for content (1.7.2)
+**Context:** The repository is public, and it holds both reusable engineering (build gate, edge
+middleware, test suites) and personal material (resume, photos, case studies, documents written for
+named companies).
+**Decision:** The code is MIT, the same as the prototype repositories. The content stays all rights
+reserved: anyone may read, link and quote with attribution, but republishing, adapting or using it to
+train models needs permission. The boundary is listed file by file in [LICENSE](../LICENSE).
+**Why:** Sharing the engineering is useful and costs nothing; licensing a person's resume, photo and
+client-facing work for reuse would be a mistake that can't be undone once copies exist.
+
 ## Decision log (all dated decisions)
 
 Moved here from ROADMAP.md in 1.7.1. Newest last.
@@ -118,3 +128,5 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-09 | Tolerate Page Shield report errors on the custom domain by exact host (D3) | iOS Safari cancels them under COEP/CORP; no visible effect (OPS-013) |
 | 2026-12-09 | One tab title and a photo favicon on every page (D7, D8) | Owner's brand decision; per-page wording kept in link previews |
 | 2026-12-09 | Neural-network background and one card system (D9, D10) | A calmer, more professional look; the result sits in the same place on every card |
+| 2026-12-09 | MIT for code, all rights reserved for content (D11) | Share the engineering without licensing personal and client-facing material |
+| 2026-12-09 | Unit-test the live suite's console filters with real browser messages | A stricter matcher silently stopped recognising Chromium's and Firefox's wording (TEST-007) |

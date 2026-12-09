@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.7.2](#172--ci-fixes-after-171-and-a-license) | 2026-12-09 | CI fixes after 1.7.1; license | Patch | 1.7.1 |
 | [1.7.1](#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system) | 2026-12-09 | One identity in every tab, a calmer background, one card system; reliable post-deploy tests | Patch | 1.7.0 |
 | [1.7.0](#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers) | 2026-12-09 | OAuth Atlas goes live; every deploy tested in real browsers | Minor | 1.6.1 |
 | 1.6.1 | 2026-12-07 | Smoke test reliability | Patch | 1.6.0 |
@@ -33,6 +34,38 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.7.2 — CI fixes after 1.7.1, and a license
+
+**Why this release.** 1.7.1 deployed correctly and its smoke test passed, but two test jobs failed on
+the push, so the release wasn't verified end to end. Both failures were in the tests, not the site:
+1. The post-deploy live suite stopped recognising a known, harmless analytics error. That was a
+   regression introduced by 1.7.1's own code-scanning fix (TEST-007).
+2. A mobile Safari test clicked a card while the page was still scrolling smoothly (TEST-008).
+
+The repository also had no license, so its terms of reuse were unclear.
+
+**What changed for visitors.** On phones and tablets, a card no longer shifts after it's tapped: the
+hover lift now applies only with a mouse. Nothing else changes.
+
+**What changed for the owner**
+- The live suite's console filters are now a small module with unit tests built from the exact
+  messages Chromium, Firefox and WebKit print, plus look-alike hosts that must never be hidden. A
+  future change that breaks them fails in seconds on every push, instead of after a deploy.
+- **[LICENSE](../LICENSE)**: MIT for the code; all rights reserved for the resume, photos, documents,
+  case-study text and personal details ([DECISIONS.md](DECISIONS.md) D11).
+
+**What we learned.** A security hardening change to test code (SEC-008) was checked only against
+synthetic messages, and the local live run can't see Cloudflare's analytics injection, which only
+happens on Cloudflare's hosts. Matchers for third-party console output are now tested against
+recorded real messages.
+
+**Quality.** See [TESTING.md → v1.7.2](TESTING.md#v172-2026-12-09).
+
+**Rollback.** Return to **1.7.1** (Pages → Deployments → Rollback). The site would be unchanged apart
+from the hover behaviour on touch screens; the post-deploy live suite would fail again (TEST-007).
 
 ---
 

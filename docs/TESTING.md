@@ -126,7 +126,7 @@ Mini, Pixel 7, iPhone 14), wrangler pages dev (HTTPS). Tested against OAuth Atla
 | Visual | Home and Work checked at 1280 px (dark and light) and 390 px: the background stays at the edges, cards line up with the call to action on one baseline, the KPI panel is legible in both themes. Icons checked at 32 px (face recognisable) and 180 px |
 | Smoke workflow | Production filter checked against real check runs: commit `020b320` selects its production build; `a7d547c` (preview only) selects nothing. Readiness loop passed 3/3 rounds against production deployment `98550fc8` |
 | Code-scanning fix | The new URL matchers accept real analytics and Page Shield messages, including WebKit's `https: /host` form, and reject look-alike hosts (`cloudflareinsights.com.evil.com`, a host name inside a query string) |
-| Lighthouse | Not re-run: no change to scripts, fonts or layout dimensions above the fold; the background is one CSS layer and a 3 KB (compressed) SVG. Re-run after deploy with PageSpeed Insights |
+| Lighthouse (desktop) | **100 in every category** on `/`, `/work`, `/about`, `/demos` and both prototype case studies; LCP 0.2–0.3 s, CLS 0, TBT 0 ms: the new background and card styles cost nothing measurable |
 
 **Still to verify after deploy:** the post-deploy smoke test and live suite in `smoke.yml` (they exercise
 the new production-build selection for real), and the tab icon in Safari on iOS and macOS on the

@@ -17,6 +17,31 @@ deploy.
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-09
+
+Fixes the two CI failures on the 1.7.1 push, and adds a license. The site itself was fine: 1.7.1 is
+live and its smoke test passed.
+
+### Fixed
+- **Live browser suite failed 45 tests after the 1.7.1 deploy (TEST-007, [run 48366660023](https://github.com/jayant4202/portfolio/actions/runs/48366660023)).**
+  The stricter URL matching added for code scanning (SEC-008) expected a space or `/` after
+  `…/cdn-cgi/rum`, but Chromium follows it with a quote and Firefox with a full stop, so the known
+  analytics noise on `pages.dev` was no longer recognised. The match now ends at any character that
+  can't continue a path. The filters moved to `tests/live/console-filters.js` with 15 unit tests built
+  from the exact messages each browser prints, including look-alike hosts that must never be hidden.
+- **Mobile Safari card-click test failed on CI (TEST-008, [run 48366659949](https://github.com/jayant4202/portfolio/actions/runs/48366659949)).**
+  With smooth scrolling, slow CI WebKit read the card's position mid-scroll and the click missed. The
+  test now waits until the card has stopped moving and waits for the navigation it starts.
+
+### Changed
+- Cards lift on hover only on devices with a mouse (`hover: hover` and `pointer: fine`); on touch
+  screens a sticky hover after a tap no longer moves the card under the finger.
+
+### Added
+- **[LICENSE](LICENSE):** MIT for the code; all rights reserved for the content (text, resume,
+  documents, photos, video, personal details). `package.json` points to it; README has a License section.
+- [docs/DECISIONS.md](docs/DECISIONS.md) D11 (licensing).
+
 ## [1.7.1] - 2026-12-09
 
 Brand polish across every page, the first code-scanning alert fixed, and the post-deploy tests made
