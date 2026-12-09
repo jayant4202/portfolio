@@ -17,6 +17,39 @@ deploy.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-10
+
+### Changed
+- **Link preview (UX-011):** new image rendered from HTML (`scripts/make-og-image.mjs`, `npm run og-image`)
+  with the current headline and background; home `og:title` is now "Jayant Goswami — Product Manager".
+- **Background (UX-013):** three layers: drifting colour glows (`body::after`), an animated network
+  (travelling signals, firing nodes, turning hubs, flowing streams), and a pointer glow on desktop
+  (`.bg-spot`, `main.js`). Still image with reduced motion; hidden in print.
+- **Demos (UX-012):** full-width cards; media and links on the left, Problem / Solution / Impact on the right.
+- **Work (UX-014):** removed "Each card opens the full write-up." from the introduction.
+
+### Added
+- **About (UX-015):** Growth Jockey (Aug–Dec 2023) and WakeInvestor (May–Dec 2021) in Experience; new
+  Volunteering & extracurriculars section (NSS BITS Pilani, Oct 2022).
+- `docs/ERRORS.md`: every visitor-facing status, browser fallback, build error, CI check and log event.
+- Charts: tests per release (README, TESTING), issues fixed per release (ROADMAP).
+- `tests/e2e/release-1-9.spec.js` (35 runs across 5 projects) and one unit test for SEC-012.
+
+### Security
+- **SEC-012:** `/api/report` counts a `js-error` report as the site's own only with a same-origin `Origin` header.
+- **SEC-013:** CI actions pinned to commit SHAs, Semgrep image pinned by digest, gitleaks verified by
+  SHA-256, `persist-credentials: false` on every checkout, the preview URL passed as an environment variable.
+- **DEP-002:** npm override gives `@lhci/cli` the patched `chrome-launcher` 1.2.3; `npm audit` 0 vulnerabilities.
+- **DEP-003:** applied Dependabot PR 6 (axe 4.14.1, Playwright 1.65.2, html-validate 11.27.0, sharp 0.35.6,
+  Vitest 5.1.2) plus Wrangler 4.172.1; dev tools pinned exactly.
+
+### Docs
+- **DOC-001:** removed duplicated setup, rollback and testing text; ARCHITECTURE's decisions condensed
+  into a map of D-records; ROADMAP restructured into now / next / later, risks and shipped.
+- **DOC-002:** DNS record values and test-infrastructure details replaced with required control states.
+- Decisions D14–D16; rule 17 (optimise with every release) added to the working rules.
+
+
 ## [1.8.1] - 2026-12-10
 
 ### Fixed
@@ -278,10 +311,10 @@ for hosted prototypes.
   extensionless URLs only, templates not published, and the inline theme script matching its CSP hash.
 
 ### Fixed (monitoring only)
-- **GitHub smoke test failed every run since 2026-11-30.** Cloudflare Bot Fight Mode challenges
-  GitHub's runners on jayantgoswami.com, and the free plan can't exempt them. The workflow now reads
+- **GitHub smoke test failed every run since 2026-11-30.** The domain's bot protection challenged
+  GitHub's runners. The workflow now reads
   the Cloudflare Pages check run for the commit, derives that deployment's own address
-  (`<id>.portfolio-jg.pages.dev`, the same build outside the challenged zone), confirms it serves the
+  (the same build at its own deployment address), confirms it serves the
   commit, and runs the HTTP checks there. TLS, certificate and http→https checks still target the
   domain; if Cloudflare challenges one of those, it shows as a warning instead of a failure.
 - `scripts/smoke.sh` takes `SITE_HOST` for the public domain, separate from the URL it tests, and

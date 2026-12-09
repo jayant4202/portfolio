@@ -166,6 +166,27 @@
     if (document.readyState === "complete") check(); else window.addEventListener("load", check);
   });
 
+  /* ---------- Background glow that follows the pointer ---------- */
+  // Desktop only (a fine pointer that can hover), and never with reduced motion. One element moved with
+  // transform inside requestAnimationFrame, so it costs no layout or paint per mouse move.
+  safely("spotlight", function () {
+    if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var spot = document.createElement("div");
+    spot.className = "bg-spot";
+    spot.setAttribute("aria-hidden", "true");
+    document.body.appendChild(spot);
+    var x = 0, y = 0, queued = false;
+    function paint() { queued = false; spot.style.transform = "translate3d(" + x + "px," + y + "px,0)"; }
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      x = e.clientX; y = e.clientY;
+      if (!spot.classList.contains("on")) spot.classList.add("on");
+      if (!queued) { queued = true; requestAnimationFrame(paint); }
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", function () { spot.classList.remove("on"); });
+  });
+
   /* ---------- Footer year ---------- */
   safely("year", function () {
     document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });

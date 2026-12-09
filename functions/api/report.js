@@ -137,11 +137,14 @@ export async function onRequestPost({ request }) {
   let payload;
   try { payload = JSON.parse(text); } catch { return reject(400); }
 
-  const reports = normalise(payload);
+const reports = normalise(payload);
+// A report counts as the site's own only if the browser says it was sent from this origin (the
+// Origin header, which pages cannot forge) and every URL in it is on the site. A forged report from a
+// script can still arrive, but it is logged at info, so it cannot raise a false warning (SEC-012).
+const fromSite = request.headers.get("origin") === url.origin;
 for (const r of reports) {
   if (r.format === "js-error") {
-    // Only errors from this site's own pages and scripts are worth a warning.
-    const own = [r.document, r.source].every((u) => u == null || u.startsWith(url.origin + "/"));
+    const own = fromSite && [r.document, r.source].every((u) => u == null || u.startsWith(url.origin + "/"));
     log(own ? "warn" : "info", "js.error", { page_trace_id: pageTrace, origin: own ? "site" : "other", ...r });
     continue;
   }

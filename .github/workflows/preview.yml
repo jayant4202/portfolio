@@ -59,13 +59,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Smoke test the preview
         env:
           SITE_HOST: jayantgoswami.com
-        run: bash scripts/smoke.sh "${{ needs.find-preview.outputs.url }}"
+          PREVIEW_URL: ${{ needs.find-preview.outputs.url }} # passed as data, never expanded into the script
+        run: bash scripts/smoke.sh "$PREVIEW_URL"
 
   live-e2e:
     needs: find-preview
@@ -73,10 +75,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -87,7 +90,7 @@ jobs:
           LIVE_BASE_URL: ${{ needs.find-preview.outputs.url }}
           PROTOTYPE_PROBE_URL: ${{ vars.OAUTH_ATLAS_PROBE_URL || 'https://oauth-atlas.jayantg341.workers.dev' }}
         run: npm run test:live
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: playwright-report-live-preview

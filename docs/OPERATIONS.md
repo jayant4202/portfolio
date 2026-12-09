@@ -52,107 +52,49 @@ offending commit on `portfolio-main` so the next push doesn't redeploy it.
 
 ## Testing
 
-See [TESTING.md](TESTING.md). In short: run `npm run check` before pushing; GitHub Actions runs
-the same suite on every push, and `smoke.yml` checks the live site after each deploy.
-
-After deploying, use a **preview deployment** (any non-`main` branch) to confirm headers and
-Functions behaviour on real Cloudflare infrastructure. Preview hosts are automatically `noindex`.
+See [TESTING.md](TESTING.md): run `npm run check` before pushing; CI repeats it on every push. Errors and what they mean: [ERRORS.md](ERRORS.md).
 
 ## Cloudflare configuration
 
-Dashboard settings that complement the code. Paths are as of November 2026; Cloudflare reorganises
-menus periodically.
+Some protections live in the Cloudflare dashboard rather than in code. This repository is public, so
+it records **which** controls must be in place, not their exact values or how they interact with the
+test setup. The owner keeps the values in the dashboard and reviews them monthly
+(Security Center → Security Insights).
 
-### Bots and AI crawlers (Security → Settings, filter "Bot traffic")
-
-| Setting | Value | Notes |
+| Area | Required state | Why |
 |---|---|---|
-| Bot Fight Mode | **On** | Can't be bypassed with WAF skip rules. Its JavaScript Detections inline script is blocked by our CSP, which is expected and harmless |
-| AI Labyrinth | **On** | Serves decoy pages to crawlers that ignore `robots.txt`. It never blocks or challenges real visitors |
-| AI Crawler and Agent access policies | Search: **Allow** · Agents: **Allow** · Training: **Disallow** (+ Bot Preference Sync) | Matches `robots.txt`: be findable in AI search, not used for model training |
+| Bot protection | On, with the AI crawler policy matching `robots.txt` (search and agents allowed, training disallowed) | Blocks scrapers and abusive automation |
+| HTTPS | Always Use HTTPS, minimum TLS 1.2, TLS 1.3 on, Automatic HTTPS Rewrites on. Cloudflare's own HSTS setting **off** (the header comes from `_headers`; two sources conflict) | Encrypted transport everywhere |
+| HSTS preload | Header includes `preload`. Submit at hstspreload.org only when every current and future subdomain will always be HTTPS; it takes months to undo | Browsers refuse plain HTTP even on the first visit |
+| DNS | DNSSEC on; certificate-authority (CAA) records limited to Cloudflare's issuers; email anti-spoofing records while the domain sends no mail | Prevents DNS spoofing, rogue certificates and spoofed email |
+| security.txt | If Cloudflare's Security.txt feature is used, enter the same values as `public/.well-known/security.txt` and renew both together | One contact point for researchers |
+| Accounts | Hardware-key or authenticator-app 2FA on Cloudflare, GitHub and the registrar; backup codes stored offline | Account takeover is the main remaining risk for a static site |
+| GitHub | Secret scanning, push protection, Dependabot alerts and code scanning on (Settings → Code security) | Catches leaked secrets and vulnerable dependencies |
+| Turnstile | Not needed until the site has forms; planned for the v2.0 trial sign-up ([ROADMAP.md](ROADMAP.md)) | Bot protection on the first paid action |
 
-### Security.txt (Security → Settings, filter "Web application exploits")
+## Smoke test
 
-The site already serves `/.well-known/security.txt` from the repository, which is version-controlled
-and fingerprinted into the build. Cloudflare's insight checks its own dashboard feature. To clear it,
-enter the same values there: Contact = the LinkedIn URL, Expires = the date in the file, Preferred
-languages = `en`, Canonical = `https://jayantgoswami.com/.well-known/security.txt`. Keep both in sync
-when renewing.
+`.github/workflows/smoke.yml` runs after every push to `portfolio-main`, daily at 08:47 IST, and on
+demand (Actions → Production smoke test → Run workflow):
 
-### SSL/TLS
+1. **Find the deployment.** Reads Cloudflare's check runs for the commit and picks the production
+   build (not a preview build of the same commit, TEST-005). A failed production build fails here.
+2. **Confirm it's the right build.** The deployment's `/version.json` must report the pushed commit
+   and `"site":"https://jayantgoswami.com"`. It then waits (up to three minutes) until pages and
+   functions answer correctly three rounds in a row, because a new deployment can report its commit
+   before it is live everywhere (OPS-007, TEST-006).
+3. **HTTP checks** (`scripts/smoke.sh`) against the deployment's own address, which serves the same
+   build, headers and functions as production and is marked `noindex`. Canonical links, the sitemap
+   and security.txt must still name the real domain. A failed check is retried once; passing only on
+   the retry shows as a yellow warning.
+4. **TLS, certificate and HTTP→HTTPS checks** against the domain itself.
+5. **Live browser suite** (`tests/live/`) in real browsers.
 
-- Edge Certificates: **Always Use HTTPS** on, **Minimum TLS version 1.2**, **TLS 1.3** on,
-  **Automatic HTTPS Rewrites** on.
-- HSTS preload: the header includes `preload`. To join browsers' built-in HTTPS list, submit the
-  domain at https://hstspreload.org. It applies to **every** subdomain (including future prototypes)
-  and takes months to undo, so submit only once you're sure everything will always be HTTPS.
-- Leave Cloudflare's HSTS setting off: the header comes from `_headers`, and two sources would
-  conflict.
+Dashboard rules that only affect the domain (for example a WAF rule) are outside what CI can see:
+run `npm run smoke` from your own machine after changing one. After a rollback in Cloudflare, the
+daily run still tests the latest `portfolio-main` commit, not the rolled-back version.
 
-### DNS (DNS → Records / Settings)
-
-| Record | Value | Why |
-|---|---|---|
-| DNSSEC | **Enable**, then add the DS record at the registrar (automatic if the registrar is Cloudflare) | Prevents DNS spoofing |
-| `CAA` `jayantgoswami.com` | `0 issue "letsencrypt.org"`, `0 issue "pki.goog"`, `0 issue "ssl.com"`, `0 iodef "mailto:…"` optional | Only Cloudflare's certificate authorities may issue certificates |
-| `TXT` `jayantgoswami.com` | `v=spf1 -all` | **Only if no email is sent from this domain:** blocks spoofed mail |
-| `TXT` `_dmarc` | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s` | Same condition |
-| `MX` `jayantgoswami.com` | `0 .` (null MX) | Same condition |
-
-If you later set up email on the domain, replace the SPF, DMARC and MX records with your provider's.
-
-### Accounts
-
-Use 2FA (security key or authenticator app) on Cloudflare, GitHub and the domain registrar. On
-Cloudflare: profile icon → **Profile → Authentication → Two-Factor Authentication**; save the backup
-codes somewhere offline. Review Security Center → Security Insights monthly.
-
-### Turnstile
-
-Not needed yet: the site has no forms. The "No Turnstile enabled" insight can be archived (Security
-Center → Security Insights → the insight → Archive). Turnstile is planned for the v2.0 trial
-sign-up; see [ROADMAP.md](ROADMAP.md). Enable
-GitHub's secret scanning and Dependabot alerts on the repository (Settings → Code security).
-
-## Smoke test and bot protection
-
-`.github/workflows/smoke.yml` runs `scripts/smoke.sh` after every push to `portfolio-main`, daily at
-08:47 IST, and on demand (Actions → Production smoke test → Run workflow). Each failed check appears as
-an annotation on the run. The live browser suite runs after it.
-
-**Why it doesn't test jayantgoswami.com directly.** Cloudflare Bot Fight Mode challenges GitHub's
-runners as bots (confirmed 2026-12-05), and on the free plan it can't be bypassed with WAF skip
-rules. `portfolio-jg.pages.dev` redirects to the domain, so it can't be used either. So the workflow:
-
-1. Reads the commit's **Cloudflare Pages** check runs (posted by Cloudflare's GitHub app) and picks the
-   **production** build. A commit merged from a release branch also has a preview build, and only
-   preview check runs list a "Branch Preview URL" (TEST-005). The link ends in
-   `/pages/view/<project>/<deployment id>`. If the production build failed, the run fails here.
-2. Derives that deployment's own address, `https://<first 8 characters of the id>.portfolio-jg.pages.dev`,
-   and confirms its `/version.json` reports the commit **and** `"site":"https://jayantgoswami.com"`
-   (a preview build reports the Preview `SITE_URL` and fails with a clear message). It is the same
-   build, headers and functions as production, but `pages.dev` isn't in your Cloudflare zone, so Bot
-   Fight Mode doesn't apply. The middleware marks it `noindex`, so search engines ignore it.
-   It then waits (up to three minutes) until `/`, a case study, security.txt and the three
-   function-backed endpoints answer correctly three rounds in a row. A new deployment can report its
-   commit before its functions (seconds, OPS-007) and its pages (about a minute, TEST-006) are live
-   everywhere.
-3. Runs the HTTP checks against it with `SITE_HOST=jayantgoswami.com`, so canonical links, the
-   sitemap and security.txt must still name the real domain. A check that fails is retried
-   once after 5 seconds; passing only on the retry shows as a yellow warning. Status checks print the
-   codes received, for example `POST / → 405 (got 502, then 502)`.
-4. Runs TLS, certificate and http→https checks against jayantgoswami.com. If Cloudflare challenges
-   one of these, it shows as a yellow warning, not a failure.
-
-What it can't see: domain-level dashboard settings reached over HTTP (for example a WAF rule that
-breaks pages). For those, run `npm run smoke` from your Mac, which tests the domain itself. The
-daily run tests the latest `portfolio-main` commit's deployment, so after a rollback in Cloudflare it
-tests `portfolio-main`, not the rolled-back version.
-
-If the project is renamed in Cloudflare, nothing needs changing: the name comes from the check run.
-
-`version.json` also answers "what's live?" at any time:
-`curl -s https://jayantgoswami.com/version.json`
+`curl -s https://jayantgoswami.com/version.json` answers "what's live?" at any time.
 
 ## Recurring tasks
 
@@ -161,6 +103,7 @@ If the project is renamed in Cloudflare, nothing needs changing: the name comes 
 | Every November | Renew `Expires` in `public/.well-known/security.txt` (and in Cloudflare's Security.txt if used) |
 | Quarterly | Re-run securityheaders.com / Observatory; review Security → Events and a sample of CSP reports |
 | On each resume update | Replace the PDF and keep the filename; the build re-scans it |
+| On each wording or design change to the home hero | `npm run og-image`, then `npm run images`; check the result in `public/assets/img/og-image.jpg`. To refresh LinkedIn's cached preview, use its Post Inspector |
 | On each photo update | Replace the master JPEG, run `npm run images` (photos, link preview and the tab icons), check the face crop in `scripts/make-icons.mjs` still fits, commit the outputs |
 | Yearly (if PII is stored) | Rotate `PII_KEYRING` (SECURITY.md → Personal data) |
 | Yearly | Review the `robots.txt` AI crawler list against Cloudflare's AI crawler directory |
@@ -183,4 +126,4 @@ recent commits and the GitHub audit log.
 commits and Cloudflare for unknown deployments or API tokens.
 
 **Functions quota exhausted:** with fail-open configured, pages keep serving without tracing. Check
-Security → Events for a bot flood and tighten bot settings or add a rate-limiting rule.
+Security → Events for a flood and add a rate-limiting rule.

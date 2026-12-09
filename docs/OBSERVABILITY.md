@@ -54,7 +54,8 @@ CSP report log (`event: "csp.violation"`): `page_trace_id`, `origin` (`browser-e
 
 Browser error log (`event: "js.error"`, since 1.8.0, OBS-001): sent by `main.js` for errors in the
 site's own scripts and for features that switched themselves off. Fields: `page_trace_id`, `origin`
-(`site` at `warn` when the page and script are on this domain; otherwise `other` at `info`), `kind`
+(`site` at `warn` when the browser's `Origin` header is this site and the page and script are on this
+domain; otherwise `other` at `info`, so a forged report can't raise a warning, SEC-012), `kind`
 (`error`, `rejection` or `feature`), `document`, `source` (both without query strings), `line`,
 `column`, `message` (200 characters, personal data redacted) and `feature`. At most 3 per page view.
 The tunable is `MAX_ERROR_REPORTS` in `main.js`. Find them with

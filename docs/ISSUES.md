@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-09 · Current release: 1.8.1_
+_Last updated: 2026-12-10 · Current release: 1.9.0_
 
 ## How to read it
 
@@ -21,7 +21,7 @@ account change by the site owner) · `Accepted` (risk understood and accepted, w
 `Monitoring` (fixed, waiting for an outside system such as Google to catch up).
 
 **IDs** are permanent and never reused: `BUG` defect · `PERF` speed · `UX` experience · `A11Y`
-accessibility · `SEO` search · `SEC` security · `OPS` operations and monitoring · `TEST` test suite · `DEP` third-party dependencies.
+accessibility · `SEO` search · `SEC` security · `OPS` operations and monitoring · `TEST` test suite · `DEP` third-party dependencies · `DOC` documentation.
 
 **Security disclosure.** This repository is public. Open security weaknesses in account or DNS
 configuration are listed **without details** until they're fixed. Report a vulnerability privately as
@@ -39,11 +39,26 @@ described in [SECURITY.md](../SECURITY.md).
 | OPS-006 | The pre-commit hook (gitleaks secret scan + build gate) isn't enabled on the owner's Mac | Low | Owner action | `git config core.hooksPath .githooks` (needs the Xcode command line tools) | Any time |
 | SEC-006 | HSTS preload: the header has `preload`, but the domain isn't on browsers' built-in list | Low | Owner action | Submit at hstspreload.org once every current and future subdomain is HTTPS-only. Takes months to undo | Owner's call |
 | SEO-003 | Old `.html` and `?v=` URLs still appear in Search Console under "Page with redirect" and "Duplicate" | Low | Monitoring | Fixed in 1.4.2 and 1.5.0. Resubmit the sitemap and click Validate fix; Google rechecks within weeks | — |
-| DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | Accepted | Dev tool only; needs a file path containing braces to matter. npm's only offered fix downgrades Lighthouse CI by 16 versions. Re-check when Lighthouse CI updates | — |
 | SEC-010 | Findings from an external scan of jayantgoswami.com (urlscan.io, 2026-12-09) that need no code change. **(a)** Console CORS errors for Cloudflare's analytics script, citing a `signature-input` request header: the scanner signs its own requests (HTTP message signatures for bots), and Cloudflare's analytics host rejects that header. Real browsers don't send it; the live suite in six browsers shows no such error on the custom domain. **(b)** "Unrecognized feature: 'usb' / 'xr-spatial-tracking'" Permissions-Policy warnings: that browser build lacks those features; browsers that have them need them switched off. **(c)** "New / newly seen domain" risk category: reputation by domain age; the verdict was not malicious. **(d)** `Server-Timing` shows edge duration and the trace ID: intended for support, and without `Timing-Allow-Origin` other sites can't read it. Related scan findings are tracked as SEC-004 (analytics script host), SEC-006 (preload list) and SEC-007 (DNS hardening) | Info | Accepted | Re-scan after each release that changes headers; record new findings here | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.9.0 (2026-12-10)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| UX-011 | Sharing the site still showed the old link preview: the preview image carried the removed "Product Manager · AI-native" line, and the home page's preview title still said "AI-native Product Leader" | Medium | New preview image rendered from HTML by `scripts/make-og-image.mjs` (same background, colours and wording as the site), and a shorter preview title. The build gives the image a content-hashed URL, so apps fetch the new picture the next time they read the page. Apps that cache previews per link (WhatsApp, LinkedIn) can take days to refresh on their own |
+| UX-012 | Demos cards left the right half of the card empty and put the links below Problem / Solution / Impact | Low | Cards now use the full width: media with its links on the left, Problem / Solution / Impact stacked on the right. On phones: media, links, then the three tiles |
+| UX-013 | The background felt static | Low | Three layers: drifting colour glows, an animated neural network (travelling signals, firing nodes, turning hubs, flowing data streams), and a soft glow that follows the pointer on desktop. Reduced motion keeps a still image |
+| UX-014 | The Work page introduction ended with "Each card opens the full write-up." | Low | Removed |
+| UX-015 | About was missing two roles and extracurricular work | Low | Added Growth Jockey and WakeInvestor to Experience, and a Volunteering & extracurriculars section (NSS BITS Pilani) |
+| SEC-012 | A forged JavaScript-error report could claim to come from the site's pages and raise a warning in the logs | Low | Reports count as the site's own only when the browser's `Origin` header matches the site; others are logged at info |
+| SEC-013 | CI supply chain: actions referenced by movable tags, the gitleaks binary run without a checksum check, the Semgrep image unpinned, the job token left in `.git/config`, and one workflow value expanded directly into a shell command | Medium | Actions pinned to commit SHAs (Dependabot keeps them current), gitleaks verified against its published SHA-256, Semgrep pinned by digest, `persist-credentials: false` on every checkout, the value passed as an environment variable |
+| DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | An npm override gives Lighthouse CI the same patched `chrome-launcher` Lighthouse already uses. `npm audit`: 0 vulnerabilities |
+| DEP-003 | Open Dependabot update (PR 6): patch releases of axe, Playwright, html-validate, sharp and Vitest | Low | Applied, plus Wrangler; dev-tool versions now pinned exactly |
+| DOC-001 | Documentation overlapped (setup steps in two places, rollback and testing summaries repeated) and had no guide to error messages | Low | Duplicates replaced with links; new [ERRORS.md](ERRORS.md) explains every visitor-facing status, browser fallback, build error, CI check and log event; charts added for tests per release and issues fixed per release |
+| DOC-002 | Public docs listed DNS record values and explained how CI tests avoid the domain's bot protection | Medium | Replaced with the required state of each control; values stay in the dashboard |
 
 ## Fixed in 1.8.1 (2026-12-10)
 
@@ -131,7 +146,7 @@ described in [SECURITY.md](../SECURITY.md).
 | PERF-001 | The theme script was the slowest render-blocking request (~0.47 s on mobile) | Medium | 1.5.0: inlined, allowed by its CSP hash |
 | UX-001 | The header shifted when the theme picker appeared (CLS 0.001) | Low | 1.5.0: shown by CSS from first paint |
 | SEO-001 | PDFs and the demo video were indexed under several `?v=` URLs ("Duplicate without user-selected canonical") | Medium | 1.4.2: clean URLs and a canonical `Link` header |
-| OPS-001 | The GitHub smoke test failed every run: Bot Fight Mode challenges GitHub's runners | Medium | After 1.4.2: tests each deploy's own `pages.dev` address |
+| OPS-001 | The GitHub smoke test failed every run: the domain's bot protection challenged CI runners | Medium | After 1.4.2: tests each deploy's own `pages.dev` address |
 | OPS-002 | The smoke test was flaky and could hang for 15 minutes | Medium | After 1.4.1 |
 | TEST-001 | The stylesheet-recovery test failed when its check landed mid-reload | Low | 1.5.0 |
 | TEST-002 | WebKit video tests failed on Linux CI (no H.264 in Playwright's WebKit) | Low | 1.4.1: skipped on that engine; real Safari is unaffected |
@@ -140,7 +155,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.8.1** (this release) | CI fix after 1.8.0 | TEST-009 |
+| **1.9.0** (this release) | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
+| **1.8.1** | CI fix after 1.8.0 | TEST-009 |
 | **1.8.0** | Polish, visibility and performance | UX-005, OBS-001, PERF-003, TEST-003, UX-009, UX-010, SEC-011 |
 | **1.7.3** | External scan findings | SEC-009; SEC-010 accepted |
 | **1.7.2** | CI fixes after 1.7.1; license | TEST-007, TEST-008 |

@@ -4,8 +4,9 @@
 
 1. **Fast and always available.** Pages are static files on a global CDN, with no origin server to
    fail.
-2. **Minimal attack surface.** No dependencies, no state, no secrets; the only third-party code is
-   Cloudflare Web Analytics, from the same provider that already hosts the site.
+2. **Minimal attack surface.** No runtime dependencies, no state, no secrets. One pinned build tool
+   (esbuild) and the only third-party code in the browser is Cloudflare Web Analytics, from the same
+   provider that already hosts the site.
 3. **Robust by default.** Every enhancement degrades gracefully: no JavaScript, no CSS, a missing
    image or a failed video still leaves a usable page.
 4. **Unsafe changes can't ship.** Correctness and security rules are enforced by the build, not by
@@ -46,7 +47,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
-| `main.js` | Theme picker, menu, filters, media fallbacks, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
+| `main.js` | Theme picker, menu, filters, media fallbacks, the pointer glow, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
 
 ### Hosted prototypes
 
@@ -89,61 +90,41 @@ no trace.
 
 ## Key decisions
 
-The reasoning below explains how the parts fit together. Each decision, with its trade-off and when to
-revisit it, is recorded in [DECISIONS.md](DECISIONS.md).
+Each decision, with its context, trade-off and when to revisit it, is recorded once in
+[DECISIONS.md](DECISIONS.md). How they shape this architecture:
 
-**Static HTML rather than a framework or static-site generator.** About 15 pages don't justify a
-toolchain. Plain files remove the dependency supply chain, make the CSP trivially strict, and keep
-the site maintainable by a non-engineer. The trade-off is that shared markup (header, footer) is
-duplicated; the build's structural checks keep that safe.
+| Area | Decision | Record |
+|---|---|---|
+| Platform | Static HTML on Cloudflare Pages; Functions run on documents only, never on assets | D1 |
+| Quality | `build.sh` is the release gate: the rules that matter are executable and block deploys | D2 |
+| Security | Strict CSP with Trusted Types; the one inline script is allowed by its hash | D3 |
+| Caching | Content-hashed asset filenames with SRI and a one-year cache; never `?v=` | D4 |
+| Prototypes | Separate Workers on `*.apps.jayantgoswami.com`, linked rather than embedded | D5 |
+| Testing | Post-deploy tests run against the deployment's own address and wait until it's ready | D6 |
+| Brand | One tab title, photo icons, one card system | D7, D8, D10 |
+| Performance | Minify with esbuild, then hash, so SRI covers the exact bytes served | D12 |
+| Background | Three decorative layers, all transform- or SVG-animated, none taking clicks | D14 |
+| Link previews | Preview image rendered from HTML with the site's own design | D15 |
+| Supply chain | CI actions pinned to commit SHAs; downloaded tools verified by checksum | D16 |
 
-**The build script as the policy engine.** Rules that matter (outbound links, SRI, PDF safety,
-header parity) are executable and block deploys. Documentation alone drifts; a failing build doesn't.
+Two rules follow from these and are worth knowing before changing code:
 
-**Middleware only for documents.** Running Functions on every asset would multiply invocations
-about tenfold. Static asset requests are free and unlimited, Functions requests are metered, and
-assets gain nothing from tracing. Excluding them also means an edge-code bug can never break images,
-CSS or JS.
+- **Header definitions are duplicated and enforced equal.** Cloudflare doesn't apply `_headers` to
+  Functions responses, so the middleware re-asserts the same baseline. The build fails if the two
+  copies differ.
+- **The middleware fails open.** Tracing is best-effort; the page is not. Security headers are still
+  applied on the fallback path.
 
-**Duplicated header definitions, enforced equal.** Cloudflare documents that `_headers` is not
-applied to Functions responses. Rather than trust the static path alone, the middleware re-asserts
-the same baseline (only where a header is missing, so path-specific rules still win). The build
-fails if the two definitions diverge.
+### Background layers
 
-**Fail open.** For a portfolio, availability beats strictness inside the middleware: tracing is
-best-effort, the page is not. The security headers are still applied on the fallback path.
+| Layer | Element | What moves | Cost |
+|---|---|---|---|
+| Colour glows | `body::after` | Slow drift (CSS `transform`, 42 s) | Composited on the GPU; no repaint |
+| Neural network | `body::before` → `ai-network.svg` | Signals along links, firing rings, turning hub orbits, flowing streams (SVG animation) | One image; the centre is dimmed so text keeps its contrast |
+| Pointer glow | `.bg-spot`, added by `main.js` | Follows the mouse (`transform` inside `requestAnimationFrame`) | Desktop only; no layout or paint per move |
 
-**Dark theme by default.** The stylesheet treats a missing `data-theme` as dark, so the default
-holds even with JavaScript disabled. The theme script runs before first paint on purpose, to avoid a
-flash of the wrong theme. Since v1.5.0 the build inlines it rather than loading it as a file (one
-fewer render-blocking request), and the CSP allows it by its exact SHA-256 hash, so no other inline
-script can run. The theme picker is shown by CSS whenever `data-theme` is set, so it never shifts
-the header.
-
-**Extensionless URLs.** Cloudflare Pages serves `/work.html` at `/work` and redirects the former.
-Canonicals, the sitemap and links all use the extensionless form, which the build enforces, so
-search engines never see a canonical that redirects. "System" defers to `prefers-color-scheme`.
-
-**Minified, then hashed (1.8.0).** `build.sh` minifies CSS and `main.js` with esbuild first, so the
-content hash and SRI below cover exactly the minified bytes visitors download (D12). `theme.js` is
-inlined unminified because the CSP allows it by the hash of its source.
-
-**Content-hashed asset filenames plus SRI.** Every CSS, JS and image file is served from
-`/assets/h/<name>.<sha256 of file + _headers>.<ext>` with a one-year `immutable` cache. SRI makes any
-byte-level tampering fatal for that asset rather than exploitable.
-
-*Why filenames, not `?v=` query strings (incident, v1.4.0, 2026-11-26).* Cloudflare Pages ignores
-query strings. While a deploy propagated, a browser got the new HTML (new `?v=`) and the old
-stylesheet bytes. SRI then correctly blocked the stylesheet, and the new year-long cache pinned the
-bad copy, so the page stayed unstyled in that browser. With hashed filenames, a URL can only ever
-return one version. A file that hasn't arrived yet is a 404 (`no-store`, never cached), and a
-one-time automatic reload in `main.js` recovers the page. Original paths stay available with a
-1-day cache for direct links.
-
-Video and PDFs are the exception: they keep one clean URL (no hash, no `?v=`) with a 1-day cache,
-because they are linked from outside the site and indexed by search engines. Each carries a
-`Link: <url>; rel="canonical"` header, so any old `?v=` variant Google knows counts as the same file
-(v1.4.2, after Search Console flagged the variants as duplicates).
+Reduced motion swaps in `ai-network-static.svg`, stops the drift and skips the glow. Print hides all
+three. The SVG animates with attributes only, because the CSP blocks `<style>` inside it.
 
 ## Extending
 

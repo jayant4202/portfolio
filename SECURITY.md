@@ -34,8 +34,8 @@ and reputation, not data theft:
 | A linked prototype abused to reach back into the portfolio tab (reverse tabnabbing) | Prototype links open in a new tab with `noopener noreferrer`; prototypes run on separate Workers and are linked, never embedded (`frame-src 'none'`); checked by `prototypes.spec.js` and the live suite (`window.opener` is null) |
 | Malicious downloads | Build rejects PDFs with JavaScript, launch actions, embedded files, XFA or unsafe link schemes |
 | Downgrade / MITM | HSTS (2 years, subdomains); `upgrade-insecure-requests`; Cloudflare-managed TLS |
-| Supply-chain compromise | Zero runtime or build dependencies; the only third-party origins allowed are Cloudflare Web Analytics (Cloudflare is already the host) |
-| Abuse of the report endpoint | POST only, content-type allow-list, 16 KB cap, 20 reports per request, rate limiting, no storage |
+| Supply-chain compromise | No runtime dependencies; one pinned build tool (esbuild); CI actions pinned to commit SHAs, the Semgrep image by digest, and the gitleaks binary verified by SHA-256 (SEC-013); dev tools pinned exactly; `npm audit` at zero; Dependabot weekly. The only third-party origin in the browser is Cloudflare Web Analytics |
+| Abuse of the report endpoint | POST only, content-type allow-list, 16 KB cap, 20 reports per request, rate limiting, no storage; a report counts as the site's own only with a same-origin `Origin` header (SEC-012) |
 | Secret leakage | No secrets exist; `.env`, key and certificate files are blocked from the output and git-ignored |
 | Bots, scrapers, AI training crawlers | Cloudflare Bot Fight Mode, AI Labyrinth, AI crawler policy, `robots.txt` opt-out |
 | Domain / email spoofing | DNSSEC, CAA, SPF/DMARC/null MX (see [docs/OPERATIONS.md](docs/OPERATIONS.md#cloudflare-configuration)) |
@@ -113,6 +113,14 @@ to store personal data:
 
 See the table in the [README](README.md#the-build-is-the-release-gate). Every rule there is a
 security control: a change that violates one cannot be deployed.
+
+### CI supply chain
+
+Every third-party component CI runs is pinned to content that can't change under it (D16):
+GitHub Actions by commit SHA, the Semgrep container by image digest, and the gitleaks download by its
+published SHA-256, checked before it runs. Checkouts don't leave the job token on disk, and workflow
+values reach shell commands as environment variables, never pasted into the script. Dependabot
+proposes updates to every pin weekly; CI must pass before one is merged.
 
 ### Code scanning
 

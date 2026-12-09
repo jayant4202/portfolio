@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.9.0](#190--presentation-and-supply-chain) | 2026-12-10 | Presentation and supply chain | Minor | 1.8.1 |
 | [1.8.1](#181--ci-build-gate-installs-dependencies) | 2026-12-10 | CI build gate installs dependencies | Patch | 1.8.0 |
 | [1.8.0](#180--polish-visibility-and-performance) | 2026-12-10 | Polish, visibility and performance | Minor | 1.7.3 |
 | [1.7.3](#173--findings-from-an-external-security-scan) | 2026-12-09 | Findings from an external security scan | Patch | 1.7.2 |
@@ -37,6 +38,52 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.9.0 — Presentation and supply chain
+
+**Why this release.** Owner requests from 2026-12-10: a stale link preview, a background that felt
+static, unused space on the Demos cards, new About entries, a line to remove on Work, a security pass
+over the code and CI, and one clear, non-redundant set of documents.
+
+**What changed for visitors**
+- **Link preview:** sharing the site now shows the current headline on the site's own background,
+  without the removed "Product Manager · AI-native" line (UX-011). Apps that cache previews per link
+  update on their own schedule.
+- **Background:** colour glows drift slowly, signals travel through the network, nodes fire, and on
+  desktop a soft glow follows the pointer (UX-013). Reduced-motion settings get a still image.
+- **Demos:** each card uses the full width: the screenshot or video with its buttons directly below,
+  and Problem / Solution / Impact alongside (UX-012).
+- **About:** two more roles (Growth Jockey, WakeInvestor) and a Volunteering & extracurriculars
+  section (UX-015). **Work:** a shorter introduction (UX-014).
+
+**What changed for the owner**
+- **CI supply chain:** every action, image and downloaded tool CI runs is pinned and verified
+  (SEC-013, D16). Dependabot's update PRs now change commit SHAs rather than tags.
+- **Dependencies:** `npm audit` reports 0 vulnerabilities (DEP-002); the open Dependabot update was
+  applied (DEP-003), so its pull request can be closed.
+- **Logs:** a forged error report can no longer raise a warning (SEC-012).
+- **Docs:** a new [error guide](ERRORS.md); duplicate setup, rollback and testing text replaced by
+  links; DNS values and test-infrastructure details removed from public docs (DOC-002); charts of
+  tests and issues per release.
+- **New command:** `npm run og-image` re-renders the link preview (then `npm run images`).
+
+**Optimisation (rule 17).** Same Lighthouse scores (100 everywhere) and blocking time (0 ms) with a
+richer background, because the new motion runs on the GPU or inside one image. Shipped CSS + JS
+grew by about 2 KB minified (32.2 KB to 34.3 KB) (layout, background and pointer glow). The animated SVG grew from 22 KB to
+38 KB (under 4 KB compressed) and is cached for a year.
+
+**Decisions.** D14 (layered background, replaces D13), D15 (preview image rendered from HTML), D16
+(pinned CI dependencies). See [DECISIONS.md](DECISIONS.md).
+
+**Quality.** See [TESTING.md → v1.9.0](TESTING.md#v190-2026-12-10).
+
+**Rollback.** Return to **1.8.1** (Pages → Deployments → Rollback). The old preview image, background,
+Demos layout and About page come back; nothing is lost. No data, secrets or dashboard settings change
+in this release. CI pins live in the repository, so a Cloudflare rollback doesn't touch them; to undo
+those, revert the workflow files. Link previews already re-fetched by apps keep the new image until
+they refresh again.
 
 ---
 

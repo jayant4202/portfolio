@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-09 · Current version: 1.8.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-10 · Current version: 1.9.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -20,7 +20,9 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
-| UX | Animated background: a neural network on the page edges (1.7.1; was a problems-to-products flow) | ✅ | 1.1.0, 1.7.1 | `assets/img/ai-network.svg`, `scripts/make-background.mjs` |
+| UX | Background: drifting colour glows, an animated neural network, and a pointer glow on desktop (static with reduced motion) | ✅ | 1.1.0, 1.9.0 | `style.css`, `assets/img/ai-network.svg`, `scripts/make-background.mjs`, `main.js` |
+| SEO | Link-preview image rendered from the site's own design; content-hashed URL | ✅ | 1.9.0 | `scripts/make-og-image.mjs` |
+| Docs | Error guide: every status, fallback, build error, CI check and log event | ✅ | 1.9.0 | `docs/ERRORS.md` |
 | UX | Media and photo fallbacks; works without JS | ✅ | 1.0.0 | `main.js` |
 | Security | Strict CSP + Trusted Types, SRI, HSTS, COOP/COEP/CORP | ✅ | 1.2.0 | `_headers`, `lib/edge/` |
 | Security | Build-time release gate | ✅ | 1.0.0 | `build.sh` |
@@ -64,30 +66,62 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 
 ## 2. Roadmap
 
-### Now: content cadence (ongoing)
+### Now (ongoing)
 
-- Add case studies and assignments as they're completed (template: `case-studies/_template.html`).
-- Fill the remaining `<!-- ADD: -->` notes (CampaignCrafter metrics).
-- Owner's DNS and account hardening checklist (SEC-007; guidance in docs/OPERATIONS.md).
+- **Content cadence:** add case studies and assignments as they're completed (template:
+  `case-studies/_template.html`); fill the remaining `<!-- ADD: -->` notes (CampaignCrafter metrics).
+- **Owner actions:** close SEC-007 (account and DNS hardening) and turn on the pre-commit hook (OPS-006).
 
-### Next: 2.0 hosted prototypes with accounts and free trials
+### Next (before 2.0)
 
-Decide OPS-003 (bot protection versus prototypes' own API calls), close SEC-007, then build metered
-trials as described in [PROTOTYPES.md](PROTOTYPES.md). Candidate polish before then: a weekly
-digest of `js.error` logs, and visual-regression screenshots now that the design is stable.
+| Type | Item | Why it matters |
+|---|---|---|
+| Enhancement | Open Graph images per case study, rendered with `make-og-image.mjs` | Shared case-study links look as considered as the home page |
+| Enhancement | Visual-regression screenshots in CI | The design is now stable enough to protect |
+| Enhancement | Weekly digest of `js.error` warnings | Visitor-side errors are logged but not yet reviewed on a schedule |
+| Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
+| Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 2.0 trial design |
 
-### Done: polish, visibility and performance (v1.8.0, 2026-12-10)
+### Later: 2.0 hosted prototypes with accounts and free trials
+
+Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
+
+### Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Link-preview caches show old content after a change | High | Low | Content-hashed image URL; LinkedIn Post Inspector forces a refresh |
+| Animated background costs battery on low-end devices | Low | Low | Transform-only drift, one SVG animation, no glow on touch devices, still image with reduced motion |
+| Account takeover (Cloudflare, GitHub, registrar) | Low | High | SEC-007 owner actions, 2FA |
+| A paid prototype runs up AI costs | Medium (from 2.0) | High | Spend caps that fail closed, per-visitor limits, provider hard limit (rule 5) |
+
+### Shipped
+
+```mermaid
+xychart-beta
+  title "Issues fixed per release"
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0"]
+  y-axis "Issues fixed" 0 --> 12
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11]
+```
+
+#### v1.9.0 (2026-12-10): presentation and supply chain
+
+A fresh link preview, a livelier background, a fuller Demos layout, new About entries, CI actions
+pinned and verified, and one error guide for the whole site.
+
+#### v1.8.0 (2026-12-10): polish, visibility and performance
 
 The menu works even if the script fails, visitors' JavaScript errors reach the logs, CSS and JS are
 minified, Lighthouse reports upload again, the background spans the whole page, the hero label is
 gone, and repository files are clean of identifying metadata.
 
-### Done: brand polish and test reliability (v1.7.1, 2026-12-09)
+#### v1.7.1 (2026-12-09): brand polish and test reliability
 
 Photo favicon and one tab title, neural-network background, one card system, the first code-scanning
 alert fixed, and post-deploy tests that pick the production build and wait for it to be ready.
 
-### Done: testing and automation foundation (v1.3.0, 2026-11-24)
+#### v1.3.0 (2026-11-24): testing and automation foundation
 
 All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-ups:
 - Turn on branch protection so CI blocks merges to `main` (needs the pull-request workflow).
@@ -105,7 +139,7 @@ All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-u
 | CI pipeline | GitHub Actions | `ci.yml` on every push / PR |
 | Post-deploy smoke test | GitHub Actions + `scripts/smoke.sh` | 44 live checks after each deploy and daily |
 
-### Later: hosted prototypes with free trials (v2.0)
+### 2.0 design: hosted prototypes with free trials
 
 The per-prototype hosting contract (what each prototype must do to go live) is in
 [PROTOTYPES.md](PROTOTYPES.md); the site is ready for the first one as of v1.5.0.
@@ -161,7 +195,6 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 
 - A "Now" page or writing section (notes on AI in payments).
 - Case-study PDFs generated from the HTML for offline sharing.
-- Open Graph images per case study.
 
 ## 3. Decision log
 

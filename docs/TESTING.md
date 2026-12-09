@@ -6,7 +6,7 @@ on GitHub for every push and pull request.
 | Layer | Tool | What it proves | Command |
 |---|---|---|---|
 | Release gate | `build.sh` | Links, SRI, PDF safety, header parity, no secrets or inline code (see README) | `npm run build` |
-| Unit | Vitest | Edge middleware and report endpoint: tracing, redirects, 405s, fallbacks, timeouts, sanitisation, rate limits (114 tests, including the PII encryption and redaction layer) | `npm run test:unit` |
+| Unit | Vitest | Edge middleware and report endpoint: tracing, redirects, 405s, fallbacks, timeouts, sanitisation, rate limits (178 tests, including the PII encryption and redaction layer and published-file metadata) | `npm run test:unit` |
 | End-to-end | Playwright on `wrangler pages dev` | Every page in Chromium, Firefox, WebKit, Android and iPhone sizes: no CSP violations or console errors, no overflow, images load, theme, filters, menu, media fallbacks, no-JS mode | `npm run test:e2e` |
 | Accessibility | axe-core (in Playwright) | No serious or critical WCAG 2.1 AA violations on any page | part of `test:e2e` |
 | Server security | Playwright request API | All security headers, trace IDs, 405s, `/security.txt` redirect, report-endpoint abuse handling, private files not served, robots policy | part of `test:e2e` |
@@ -21,23 +21,39 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-10, v1.8.0): 177/177 unit, 274 end-to-end passed and 0 failed (intentional
-single-browser checks skipped elsewhere), HTML valid, Lighthouse 100 in every category on all 6 audited
-pages, live suite 122 passed and 0 failed against the release build. Results for every release are in
-[Test results by release](#test-results-by-release).
+Current baseline (2026-12-10, v1.9.0): 178/178 unit, 309 end-to-end passed and 0 failed (intentional
+single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
+release are in [Test results by release](#test-results-by-release).
 
-## Setup on a Mac
+### Test coverage trend
 
-The full step-by-step guide, with links, is [SETUP.md](SETUP.md). The short version:
+Automated checks per release. Each bar is a test that runs on every push; end-to-end counts are
+summed across the five browser projects.
 
-```bash
-xcode-select --install          # git and compilers
-# Install Homebrew from https://brew.sh, then:
-brew install node shellcheck gitleaks gh
-cd portfolio
-npm ci                          # dev tools from package-lock.json
-npx playwright install          # test browsers (~400 MB, cached in ~/Library/Caches/ms-playwright)
+```mermaid
+xychart-beta
+  title "Automated tests per release"
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0"]
+  y-axis "Tests" 0 --> 500
+  bar [359, 374, 389, 392, 451, 487]
+  line [135, 135, 150, 151, 177, 178]
 ```
+
+| Release | Unit | End-to-end | Total | Change |
+|---|---:|---:|---:|---|
+| 1.7.0 | 135 | 224 | 359 | Prototype regression suite |
+| 1.7.1 | 135 | 239 | 374 | Brand identity checks |
+| 1.7.2 | 150 | 239 | 389 | Console-filter tests from real browser messages |
+| 1.7.3 | 151 | 241 | 392 | Cross-origin (CORS) checks |
+| 1.8.0 | 177 | 274 | 451 | Published-file metadata, browser error reports, no-JS fallbacks |
+| 1.9.0 | 178 | 309 | 487 | Report-origin check, Demos layout, About entries, background layers |
+
+Bars: total. Line: unit tests.
+
+## Setup
+
+Install the tools once with [SETUP.md](SETUP.md), then `npm ci` and `npx playwright install`.
+What a failing check means, and the first step to fix it: [ERRORS.md](ERRORS.md).
 
 ## Everyday commands
 
@@ -80,7 +96,7 @@ policy.
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | Every push to `portfolio-main`, every pull request, manual | Build gate + ShellCheck + gitleaks · Semgrep · Unit · HTML · End-to-end · Lighthouse |
-| `smoke.yml` | After each push to `portfolio-main`, daily at 08:47 IST, manual | `scripts/smoke.sh` against the commit's own `pages.dev` deployment (Bot Fight Mode challenges GitHub on the domain); TLS checks against jayantgoswami.com. Then the **live browser suite** against the same deployment, with OAuth Atlas probed via its workers.dev address |
+| `smoke.yml` | After each push to `portfolio-main`, daily at 08:47 IST, manual | `scripts/smoke.sh` against the commit's own `pages.dev` deployment; TLS checks against jayantgoswami.com. Then the **live browser suite** against the same deployment, with OAuth Atlas probed via its workers.dev address |
 | `preview.yml` | Every pull request, manual | Waits for the branch's Cloudflare Pages preview, then runs the smoke test and the live suite against it. Skips with a notice if previews are off |
 | `dependabot.yml` | Weekly | Grouped update PRs for dev tools and Actions; CI must pass before merging |
 
@@ -112,6 +128,20 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.9.0 (2026-12-10)
+
+| Check | Result |
+|---|---|
+| Unit (Vitest) | **178 / 178 passed.** New: forged `js-error` reports without a same-origin `Origin` header log at info (SEC-012) |
+| End-to-end (Playwright, 5 projects) | **309 passed, 0 failed.** New `release-1-9.spec.js`: preview title and hashed image, Work headline, Demos layout on desktop and phone, About order and volunteering, background layers, reduced motion |
+| Live suite, local release build | **122 passed, 0 failed** |
+| Lighthouse (6 pages) | **100 / 100 / 100 / 100** on every page; total blocking time 0 ms; LCP 0.2–0.35 s (local). Lighthouse CI ran with the `chrome-launcher` override (DEP-002) |
+| HTML validation | Valid |
+| `npm audit` | **0 vulnerabilities** (was 4 moderate, dev only) |
+| Visual check | Home, Work, Demos and About in dark and light themes at 1440 px, and Demos at 390 px: no overlap or overflow; no console errors |
+| Workflows | All three parse; no `@v` tags left; checkout blocks keep their options |
+| Not verified here | ShellCheck (not installed locally; CI runs it), the gitleaks checksum step and Semgrep image pin (first run in CI), and how WhatsApp and LinkedIn refresh a cached preview |
 
 ### v1.8.1 (2026-12-10)
 

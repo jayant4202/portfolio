@@ -3,19 +3,41 @@
 Source for [jayantgoswami.com](https://jayantgoswami.com), the portfolio of Jayant Goswami, product manager.
 
 The site is static HTML, CSS and vanilla JavaScript, served from Cloudflare Pages. A thin edge
-middleware adds request tracing and keeps security headers in place. It has no framework, no npm
+middleware adds request tracing and keeps security headers in place. It has no framework, no runtime
 dependencies, no cookies and no secrets; the only third-party script is Cloudflare's cookieless Web Analytics. Every design choice favours a small
 attack surface and a build that fails before anything unsafe can ship.
 
 | | |
 |---|---|
 | **Hosting** | Cloudflare Pages (static assets + Pages Functions middleware) |
-| **Build** | `bash build.sh`, a single dependency-free script that also acts as the release gate |
-| **Runtime JS** | ~200 lines, progressive enhancement only; the site works fully without it |
+| **Build** | `bash build.sh`, one script that minifies (esbuild), fingerprints and verifies the site; it is also the release gate |
+| **Runtime JS** | About 300 lines, progressive enhancement only; the site works fully without it |
 | **Security** | Strict CSP with Trusted Types, SRI, HSTS, COOP/COEP/CORP, an allow-listed outbound-link policy |
 | **Observability** | W3C trace IDs per request, structured JSON logs, CSP violation reports linked to traces |
 
+## At a glance
+
+Measured on the 1.9.0 release build (Lighthouse on 6 pages; tests across 5 browser projects).
+
+| KPI | Value | Trend |
+|---|---|---|
+| Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 on every audited page | Same as 1.8.0 |
+| Automated tests per push | 487 (178 unit, 309 end-to-end) | ▲ from 359 in 1.7.0 |
+| Post-deploy browser checks | 122 in 6 profiles plus a slow network | Unchanged |
+| CSS + JS shipped (minified) | 34.3 KB, from 49.8 KB of source | ▼ 31% from minification (1.8.0) |
+| Known dependency vulnerabilities | 0 | ▼ from 4 moderate (dev only) in 1.8.x |
+| Open issues needing code | 0 (remaining items are owner actions or accepted) | |
+
+```mermaid
+xychart-beta
+  title "Automated tests per release"
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0"]
+  y-axis "Tests" 0 --> 500
+  bar [359, 374, 389, 392, 451, 487]
+```
+
 ## Documentation
+
 
 | Document | What it covers |
 |---|---|
@@ -23,12 +45,13 @@ attack surface and a build that fails before anything unsafe can ship.
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision records (D1 onwards: context, decision, trade-off, when to revisit) and the full dated decision log |
 | [SECURITY.md](SECURITY.md) | Reporting a vulnerability, threat model, every control and why it exists |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Trace model, log schema, how to read logs, correlating browser reports |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploy, rollback, Cloudflare configuration, recurring tasks, incident runbooks |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploy, release, required Cloudflare controls, smoke test, recurring tasks, incident runbooks |
+| [docs/ERRORS.md](docs/ERRORS.md) | **Error guide:** what every status code, browser fallback, build error, CI check and log event means, and what to do |
 | [docs/SETUP.md](docs/SETUP.md) | **Start here:** step-by-step Mac setup for development, testing, automation and maintenance, with links |
-| [docs/TESTING.md](docs/TESTING.md) | Test layers, Mac setup, everyday commands, CI pipelines, adding tests |
+| [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage trend, everyday commands, CI pipelines, results per release, adding tests |
 | [docs/ISSUES.md](docs/ISSUES.md) | **Issues register:** every known bug, performance, accessibility, SEO, security and operations issue, with severity, status, fix and target release |
 | [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist, and the register of hosted prototypes with links to their own docs |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, roadmap (next release, hosted prototypes with trials) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, now / next / later, risks, shipped releases |
 | [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md) | Release notes per version: why, what changed, quality evidence, known issues, rollback |
 | [docs/ROLLBACK.md](docs/ROLLBACK.md) | Rollback plan: when to roll back, how, what it doesn't undo, verification |
 | [CHANGELOG.md](CHANGELOG.md) | Versioned release history; every deploy is tagged `vX.Y.Z` |
@@ -59,7 +82,8 @@ lib/edge/                   Shared edge modules (kept outside functions/ so they
 build.sh                    Build + release gate (see below)
 scripts/optimize-images.mjs Regenerates all photo sizes/formats (`npm run images`)
 scripts/make-icons.mjs      Browser-tab and home-screen icons from the profile photo (also `npm run images`)
-scripts/make-background.mjs The decorative neural-network background SVGs (`npm run background`)
+scripts/make-background.mjs The animated neural-network background SVGs (`npm run background`)
+scripts/make-og-image.mjs   Renders the link-preview image from HTML (`npm run og-image`, then `npm run images`)
 scripts/strip-metadata.mjs  Removes EXIF/XMP/IPTC from photos without re-encoding
 assets-src/                 Image sources that are not published (social preview, video poster)
 .githooks/pre-commit        Blocks commits containing secrets or failing the release gate

@@ -1,6 +1,6 @@
 {
   "name": "jayantgoswami-portfolio",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "description": "Source for jayantgoswami.com. Dev tooling only: nothing here ships to visitors.",
@@ -24,16 +24,22 @@
     "smoke": "bash scripts/smoke.sh https://jayantgoswami.com",
     "check": "npm run lint && npm run test",
     "images": "node scripts/optimize-images.mjs && node scripts/make-icons.mjs",
-    "background": "node scripts/make-background.mjs public/assets/img"
+    "background": "node scripts/make-background.mjs public/assets/img",
+    "og-image": "node scripts/make-og-image.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "1.65.2",
     "esbuild": "0.28.2",
-    "html-validate": "^11.21.1",
-    "sharp": "^0.35.5",
-    "vitest": "^5.1.1",
-    "wrangler": "^4.168.0"
+    "html-validate": "11.27.0",
+    "sharp": "0.35.6",
+    "vitest": "5.1.2",
+    "wrangler": "4.172.1"
+  },
+  "overrides": {
+    "@lhci/cli": {
+      "chrome-launcher": "1.2.3"
+    }
   }
 }

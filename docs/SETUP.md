@@ -196,7 +196,7 @@ The site is only as safe as the accounts that can change it.
 
 ## 11. Later: hosted prototypes and payments
 
-Install these when you start [roadmap v2.0](ROADMAP.md#later-hosted-prototypes-with-free-trials-v20):
+Install these when you start [roadmap v2.0](ROADMAP.md#20-design-hosted-prototypes-with-free-trials):
 
 | Tool | Used for | Install | Link |
 |---|---|---|---|

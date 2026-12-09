@@ -50,8 +50,8 @@ tab with `noopener noreferrer`.
 needed. The live suite checks every linked prototype is up and secure after each portfolio deploy.
 
 ### D6. Post-deploy tests run against the deployment's own `pages.dev` address (1.4.2, 1.7.1)
-**Context:** Bot Fight Mode challenges GitHub's runners on jayantgoswami.com; the free plan can't
-exempt them. `portfolio-jg.pages.dev` redirects to the custom domain, so it can't be used either.
+**Context:** The domain's bot protection challenges CI runners, and the platform alias redirects to
+the domain, so neither can be tested from CI directly.
 **Decision:** Read the commit's Cloudflare Pages check run, **skip preview builds** (only they list a
 "Branch Preview URL"), confirm `/version.json` reports the commit **and** `"site":"https://jayantgoswami.com"`,
 then wait until pages and functions answer correctly three times in a row before testing.
@@ -113,6 +113,33 @@ glow sits behind the headline.
 **Why:** text contrast is unchanged (the graph is very faint behind text), the page reads as one
 system, and one drawing fits every screen shape, so the portrait-screen workaround is gone.
 
+### D14. A layered, animated background (1.9.0; replaces D13)
+**Context:** the 1.8.0 background was readable but felt static (UX-013).
+**Decision:** three decorative layers: drifting colour glows (`body::after`, CSS `transform`), the
+neural network as an animated SVG (signals that travel links and rest, firing rings, turning hub
+orbits, flowing data streams), and a pointer glow on desktop. The centre stays dimmed (40%).
+**Why:** movement that reads as "a model at work" without distracting from text. Every moving part is
+either GPU-composited or inside one image, so it costs no layout and no main-thread work per frame.
+**Trade-off:** more motion than before. Reduced-motion visitors get a still image, touch devices get no
+pointer glow, and print shows none of it.
+**Revisit when:** Lighthouse or real-user metrics show a cost on low-end phones.
+
+### D15. The link-preview image is rendered from HTML (1.9.0)
+**Context:** the preview image was a hand-made PNG; it drifted from the site's wording (UX-011).
+**Decision:** `scripts/make-og-image.mjs` renders it with Playwright's Chromium from a small HTML
+template that uses the site's background, colours and headline. `npm run images` then compresses it.
+The build gives it a content-hashed URL like every other image.
+**Why:** one command regenerates it after any wording or design change, and a new URL makes apps
+fetch the new picture. Rendering stays out of the deploy build, so deploys don't need a browser.
+
+### D16. CI dependencies are pinned to exact, verified versions (1.9.0)
+**Decision:** GitHub Actions are referenced by commit SHA (with the version in a comment), the Semgrep
+container by digest, and the gitleaks binary is checked against its published SHA-256 before it runs.
+Checkouts don't persist the job token. Dev tools in `package.json` are pinned exactly. Dependabot
+proposes updates to all of them weekly.
+**Why:** a tag can be moved to malicious code; a SHA or digest can't (SEC-013).
+**Trade-off:** updates arrive as Dependabot pull requests rather than automatically.
+
 ## Decision log (all dated decisions)
 
 Moved here from ROADMAP.md in 1.7.1. Newest last.
@@ -150,3 +177,7 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-10 | Minify CSS and JS with esbuild at build time (D12) | PERF-003; the build now needs dependencies installed |
 | 2026-12-10 | Full-page background, centre dimmed not cleared (D13) | UX-010: the middle looked empty |
 | 2026-12-10 | Remove the hero label on Home and About | Owner request (UX-009) |
+| 2026-12-10 | Layered animated background with a pointer glow (D14, replaces D13) | UX-013: the background felt static |
+| 2026-12-10 | Render the link-preview image from HTML (D15) | UX-011: the old image showed removed wording |
+| 2026-12-10 | Pin CI actions, images and downloads to verified versions (D16) | SEC-013 |
+| 2026-12-10 | Count a browser error report as the site's own only with a same-origin `Origin` header | SEC-012: forged reports could raise warnings |

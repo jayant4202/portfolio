@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { onRequestPost, onRequest, classify } from "../../functions/api/report.js";
 
 const TRACE = "4bf92f3577b34da6a3ce929d0e0e4736";
+const SITE = "https://jayantgoswami.com";
 let logs;
 let ipCounter = 0;
 
@@ -13,12 +14,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-const post = (body, { type = "application/reports+json", query = `?trace=${TRACE}`, ip } = {}) =>
+const post = (body, { type = "application/reports+json", query = `?trace=${TRACE}`, ip, origin } = {}) =>
   onRequestPost({
     request: new Request(`https://jayantgoswami.com/api/report${query}`, {
       method: "POST",
       body: typeof body === "string" ? body : JSON.stringify(body),
-      headers: { "content-type": type, "cf-connecting-ip": ip || `198.51.100.${ipCounter++ % 250}` },
+      headers: { "content-type": type, "cf-connecting-ip": ip || `198.51.100.${ipCounter++ % 250}`, ...(origin ? { origin } : {}) },
     }),
   });
 
@@ -134,7 +135,7 @@ describe("JavaScript error reports (OBS-001)", () => {
       kind: "error", message: "TypeError: x is undefined", line: 12, column: 7,
       source: "https://jayantgoswami.com/assets/h/main.abc123.js?v=1",
       page: "https://jayantgoswami.com/work?email=a@b.c", feature: null,
-    }), { type: "application/json" });
+    }), { type: "application/json", origin: SITE });
     expect(res.status).toBe(204);
     expect(logs.at(-1)).toMatchObject({
       event: "js.error", level: "warn", origin: "site", page_trace_id: TRACE, kind: "error",
@@ -144,7 +145,7 @@ describe("JavaScript error reports (OBS-001)", () => {
   });
 
   it("records which feature switched itself off", async () => {
-    await post(jsError({ kind: "feature", message: "boom", page: "https://jayantgoswami.com/", feature: "menu" }), { type: "application/json" });
+    await post(jsError({ kind: "feature", message: "boom", page: "https://jayantgoswami.com/", feature: "menu" }), { type: "application/json", origin: SITE });
     expect(logs.at(-1)).toMatchObject({ event: "js.error", kind: "feature", feature: "menu", origin: "site" });
   });
 
@@ -159,6 +160,16 @@ describe("JavaScript error reports (OBS-001)", () => {
     expect(last.message).not.toContain("\u0000");
   });
 
+it("does not treat a report as the site's own without a same-origin Origin header (SEC-012)", async () => {
+    const body = jsError({ kind: "error", message: "forged", page: "https://jayantgoswami.com/", source: "https://jayantgoswami.com/a.js" });
+    await post(body, { type: "application/json" });
+    expect(logs.at(-1)).toMatchObject({ event: "js.error", level: "info", origin: "other" });
+    await post(body, { type: "application/json", origin: "https://evil.example" });
+    expect(logs.at(-1)).toMatchObject({ event: "js.error", level: "info", origin: "other" });
+    await post(body, { type: "application/json", origin: SITE });
+    expect(logs.at(-1)).toMatchObject({ event: "js.error", level: "warn", origin: "site" });
+  });
+  
   it("redacts personal data in messages", async () => {
     await post(jsError({ kind: "error", message: "failed for jane.doe@example.com", page: "https://jayantgoswami.com/" }), { type: "application/json" });
     expect(logs.at(-1).message).not.toContain("jane.doe@example.com");
