@@ -299,7 +299,8 @@ describe("failure handling", () => {
     expect(html.status).toBe(503);
     expect(html.headers.get("content-type")).toBe("text/html; charset=utf-8");
     const body = await html.text();
-    expect(body).toContain("<title>Temporarily unavailable | Jayant Goswami</title>");
+    expect(body).toContain("<title>Jayant Goswami - Product Manager</title>");
+    expect(body).toContain("<h1>Temporarily unavailable</h1>");
     expect(body).toContain('href="/"');
     expect(body).toContain('<meta name="robots" content="noindex">');
     const text = await run(req("https://jayantgoswami.com/", { headers: { accept: "application/json" } }), boom, down);

@@ -40,7 +40,9 @@ find "$OUT" -name '_*.html' -delete
 #     commit before checking the site. (The repository is public, so the commit ID reveals nothing new.)
 COMMIT="${CF_PAGES_COMMIT_SHA:-${GITHUB_SHA:-local}}"
 [[ "$COMMIT" =~ ^[0-9a-f]{7,40}$|^local$ ]] || COMMIT="unknown"
-printf '{"commit":"%s","built_at":"%s"}\n' "$COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/version.json"
+# site: the SITE_URL the build was made for. The smoke test uses it to tell a production build from a
+# preview build of the same commit (previews are built with their own SITE_URL; TEST-005).
+printf '{"commit":"%s","built_at":"%s","site":"%s"}\n' "$COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$SITE_URL" > "$OUT/version.json"
 
 # 2. Put the real domain into page links, link previews, sitemap and robots.txt.
 while IFS= read -r f; do

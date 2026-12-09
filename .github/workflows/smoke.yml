@@ -31,7 +31,7 @@ jobs:
       url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Find this commit's Cloudflare deployment
+      - name: Find this commit's production deployment
         id: deploy
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,14 +39,18 @@ jobs:
           # The Cloudflare Pages GitHub app reports each build as a check run whose details URL ends in
           # /pages/view/<project>/<deployment id>. The deployment's own address is
           # https://<first 8 characters of the id>.<project>.pages.dev
+          # A commit can have two builds: a preview (built from a release branch before it was merged)
+          # and production. Only preview check runs list a "Branch Preview URL", so skip those: the
+          # preview is built with the Preview SITE_URL and fails the canonical-host checks (TEST-005).
           for i in $(seq 1 60); do
             run=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=Cloudflare%20Pages" \
-              --jq '.check_runs[0] | [.status, (.conclusion // "-"), (.details_url // "-")] | @tsv' 2>/dev/null || true)
+              --jq '[.check_runs[] | select((.output.summary // "") | test("Branch Preview URL") | not)] | first // empty
+                    | [.status, (.conclusion // "-"), (.details_url // "-")] | @tsv' 2>/dev/null || true)
             IFS=$'\t' read -r status conclusion details <<< "$run"
-            echo "attempt $i: Cloudflare Pages build ${status:-not reported yet} (${conclusion:--})"
+            echo "attempt $i: Cloudflare Pages production build ${status:-not reported yet} (${conclusion:--})"
             if [[ "$status" == "completed" ]]; then
               if [[ "$conclusion" != "success" ]]; then
-                echo "::error title=Smoke test::The Cloudflare Pages build for ${GITHUB_SHA} finished as '${conclusion}'. Check the build log in Cloudflare."
+                echo "::error title=Smoke test::The Cloudflare Pages production build for ${GITHUB_SHA} finished as '${conclusion}'. Check the build log in Cloudflare."
                 exit 1
               fi
               if [[ "$details" =~ /pages/view/([a-z0-9-]+)/([0-9a-f]{8})-[0-9a-f-]+$ ]]; then
@@ -60,15 +64,18 @@ jobs:
             fi
             sleep 15
           done
-          echo "::error title=Smoke test::Cloudflare Pages didn't finish building ${GITHUB_SHA} within 15 minutes."
+          echo "::error title=Smoke test::Cloudflare Pages didn't finish a production build of ${GITHUB_SHA} within 15 minutes."
           exit 1
-      - name: Confirm the deployment serves this commit and its functions are ready
+      - name: Confirm the deployment is this commit's production build and is ready
         env:
           URL: ${{ steps.deploy.outputs.url }}
+          SITE: https://jayantgoswami.com
         run: |
           for i in $(seq 1 12); do
-            live=$(curl -sS --max-time 10 "$URL/version.json" | grep -oE '"commit":"[0-9a-f]+"' | cut -d'"' -f4 || true)
-            echo "attempt $i: $URL serves ${live:-nothing yet}"
+            v=$(curl -sS --max-time 10 "$URL/version.json" || true)
+            live=$(grep -oE '"commit":"[0-9a-f]+"' <<< "$v" | cut -d'"' -f4 || true)
+            site=$(grep -oE '"site":"[^"]+"' <<< "$v" | cut -d'"' -f4 || true)
+            echo "attempt $i: $URL serves ${live:-nothing yet}, built for ${site:-unknown}"
             [[ "$live" == "$GITHUB_SHA" ]] && break
             sleep 10
           done
@@ -76,20 +83,24 @@ jobs:
             echo "::error title=Smoke test::$URL doesn't serve ${GITHUB_SHA} (got '${live:-nothing}')."
             exit 1
           fi
-          # A new deployment's static files can be live a few seconds before its functions are
-          # everywhere (OPS-007, run 47861778886). Wait until three rounds in a row of
-          # function-backed requests answer correctly, up to two minutes.
+          if [[ "$site" != "$SITE" ]]; then
+            echo "::error title=Smoke test::$URL was built for '${site:-unknown}', not $SITE: it's a preview build, not production (TEST-005)."
+            exit 1
+          fi
+          # A new deployment can answer /version.json before its pages and functions are live
+          # everywhere: functions lagged by seconds (OPS-007) and pages by about a minute (TEST-006,
+          # run 48357488443). Wait until three rounds in a row of pages and functions answer
+          # correctly, up to three minutes.
+          code() { curl -sS --max-time 10 -o /dev/null -w "%{http_code}" "$@" || true; }
           good=0
-          for i in $(seq 1 24); do
-            a=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" -X POST "$URL/" || true)
-            b=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" "$URL/security.txt" || true)
-            c=$(curl -sS --max-time 10 -o /dev/null -w "%{http_code}" -X POST -H "content-type: text/plain" --data x "$URL/api/report" || true)
-            echo "functions check $i: POST / $a, /security.txt $b, /api/report $c"
-            if [[ "$a $b $c" == "405 301 415" ]]; then good=$((good + 1)); else good=0; fi
+          for i in $(seq 1 36); do
+            got="$(code "$URL/") $(code "$URL/case-studies/oauth-atlas") $(code "$URL/.well-known/security.txt") $(code -X POST "$URL/") $(code "$URL/security.txt") $(code -X POST -H "content-type: text/plain" --data x "$URL/api/report")"
+            echo "readiness $i: / · case study · security.txt · POST / · /security.txt · report = $got"
+            if [[ "$got" == "200 200 200 405 301 415" ]]; then good=$((good + 1)); else good=0; fi
             (( good >= 3 )) && exit 0
             sleep 5
           done
-          echo "::warning title=Smoke test::The deployment's functions didn't answer consistently within two minutes; running the checks anyway."
+          echo "::warning title=Smoke test::The deployment's pages and functions didn't answer consistently within three minutes; running the checks anyway."
       - name: Run the live checks
         env:
           URL: ${{ steps.deploy.outputs.url }}

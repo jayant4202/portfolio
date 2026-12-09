@@ -112,6 +112,15 @@ to store personal data:
 See the table in the [README](README.md#the-build-is-the-release-gate). Every rule there is a
 security control: a change that violates one cannot be deployed.
 
+### Code scanning
+
+GitHub code scanning analyses all JavaScript in the repository, including tests and workflow
+helpers, alongside Semgrep and gitleaks in CI. Each alert is triaged into
+[docs/ISSUES.md](docs/ISSUES.md) as a `SEC` item and fixed in the next release, even when only test
+code is affected, so the alert list stays at zero and a new alert stands out. The first alert
+(SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
+parsed scheme, exact host and path.
+
 ## Cloudflare account settings
 
 These live in the Cloudflare dashboard, not in this repository. The checklist and click paths are

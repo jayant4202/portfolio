@@ -18,8 +18,10 @@ on GitHub for every push and pull request.
 | Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
 | Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
 | Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
+| Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
+| Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-09, v1.7.0): 135/135 unit, 224 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-09, v1.7.1): 135/135 unit, 239 end-to-end passed and 0 failed (intentional
 single-browser checks skipped elsewhere), HTML valid, Lighthouse 100 in every category on all 6 audited
 pages, live suite 122 passed and 0 failed against the release build. Results for every release are in
 [Test results by release](#test-results-by-release).
@@ -105,6 +107,30 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.7.1 (2026-12-09)
+
+**Scope:** tab title and photo icons on every page, new background, unified card styles, code-scanning
+fix in the live suite, smoke workflow (production build selection, readiness wait), Page Shield
+tolerance, `version.json` `site` field.
+**Environment:** macOS (darwin arm64), Node 22.23.5, Playwright 1.65.1 (Chromium, Firefox, WebKit, iPad
+Mini, Pixel 7, iPhone 14), wrangler pages dev (HTTPS). Tested against OAuth Atlas 1.3.1.
+
+| Layer | Result |
+|---|---|
+| Release gate (`build.sh`) | Passes for production and local URLs: 72 files; every icon and background reference rewritten to a hashed file; `version.json` carries `site` |
+| Unit (Vitest) | **135 / 135 passed**; the error-page test now checks the shared tab title and the page heading |
+| End-to-end (Playwright, 5 projects) | **239 passed, 0 failed**, including the new `identity.spec.js` (tab title and icon links on every page, each icon loads as a square image, `/favicon.ico` is a 3-size ICO). 186 skips are the intentional single-browser checks |
+| HTML validation | Clean on every page |
+| Live suite: release build (local server) | **122 passed, 0 failed** across 6 profiles + slow network: rendering, console and CSP errors, card alignment, light theme, header/footer consistency, axe, links and the OAuth Atlas probe |
+| Visual | Home and Work checked at 1280 px (dark and light) and 390 px: the background stays at the edges, cards line up with the call to action on one baseline, the KPI panel is legible in both themes. Icons checked at 32 px (face recognisable) and 180 px |
+| Smoke workflow | Production filter checked against real check runs: commit `020b320` selects its production build; `a7d547c` (preview only) selects nothing. Readiness loop passed 3/3 rounds against production deployment `98550fc8` |
+| Code-scanning fix | The new URL matchers accept real analytics and Page Shield messages, including WebKit's `https: /host` form, and reject look-alike hosts (`cloudflareinsights.com.evil.com`, a host name inside a query string) |
+| Lighthouse | Not re-run: no change to scripts, fonts or layout dimensions above the fold; the background is one CSS layer and a 3 KB (compressed) SVG. Re-run after deploy with PageSpeed Insights |
+
+**Still to verify after deploy:** the post-deploy smoke test and live suite in `smoke.yml` (they exercise
+the new production-build selection for real), and the tab icon in Safari on iOS and macOS on the
+custom domain. Browsers cache favicons, so the old icon can stay in an existing tab until it is reloaded.
 
 ### v1.7.0 (2026-12-09)
 

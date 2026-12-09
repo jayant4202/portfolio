@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-09 · Current version: 1.7.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-09 · Current version: 1.7.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -20,7 +20,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
-| UX | Animated background | ✅ | 1.1.0 | `assets/img/ai-flow.svg` |
+| UX | Animated background: a neural network on the page edges (1.7.1; was a problems-to-products flow) | ✅ | 1.1.0, 1.7.1 | `assets/img/ai-network.svg`, `scripts/make-background.mjs` |
 | UX | Media and photo fallbacks; works without JS | ✅ | 1.0.0 | `main.js` |
 | Security | Strict CSP + Trusted Types, SRI, HSTS, COOP/COEP/CORP | ✅ | 1.2.0 | `_headers`, `lib/edge/` |
 | Security | Build-time release gate | ✅ | 1.0.0 | `build.sh` |
@@ -36,6 +36,8 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Docs | Mac setup guide | ✅ | 1.4.0 | `docs/SETUP.md` |
 | SEO | Google Search Console verification | ✅ | 1.4.0 | `public/google8b0f2db1d47e57ef.html` |
 | UX | GitHub + LinkedIn profile icons, top right | ✅ | 1.4.0 | page headers, `style.css` (`.social-links`) |
+| UX | Photo favicon and one tab title ("Jayant Goswami - Product Manager") on every page, every browser | ✅ | 1.7.1 | `scripts/make-icons.mjs`, page `<head>`s, `/favicon.ico` |
+| UX | One card system (type, title, summary, KPI strip, tags, pinned call to action) | ✅ | 1.7.1 | `style.css` (v1.7.1 card system) |
 | Security | PII layer: log redaction, pseudonymisation, AES-256-GCM encryption | ✅ | 1.4.0 | `lib/edge/pii.js` |
 | Performance | AVIF/WebP photos, no hidden-image downloads, lazy video with poster, 1-year asset cache | ✅ | 1.4.0 | `scripts/optimize-images.mjs`, `_headers` |
 | Ops | `/version.json` + push-triggered smoke test that waits for the deploy | ✅ | 1.4.0 | `build.sh`, `.github/workflows/smoke.yml` |
@@ -67,6 +69,16 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 - Add case studies and assignments as they're completed (template: `case-studies/_template.html`).
 - Fill the remaining `<!-- ADD: -->` notes (CampaignCrafter metrics).
 - Set up the www DNS record, DNSSEC, CAA and email anti-spoofing records (docs/OPERATIONS.md).
+
+### Next: 1.8.0 polish and visibility
+
+UX-005 (menu works even if the script fails), OBS-001 (see visitors' JavaScript errors), PERF-003
+(minified CSS and JS) and TEST-003 (Lighthouse CI artifacts). Scope and status: [ISSUES.md](ISSUES.md).
+
+### Done: brand polish and test reliability (v1.7.1, 2026-12-09)
+
+Photo favicon and one tab title, neural-network background, one card system, the first code-scanning
+alert fixed, and post-deploy tests that pick the production build and wait for it to be ready.
 
 ### Done: testing and automation foundation (v1.3.0, 2026-11-24)
 
@@ -146,26 +158,5 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 
 ## 3. Decision log
 
-| Date | Decision | Why |
-|---|---|---|
-| 2026-11-20 | Static HTML, no framework | Small content set; zero supply chain; strict CSP |
-| 2026-11-21 | Removed the live AI demo | Removed API-key and abuse risk until trials can be metered properly (v2.0) |
-| 2026-11-22 | Dark theme default | Brand preference |
-| 2026-11-22 | Allow AI search, disallow AI training | Discoverability without donating content to training |
-| 2026-11-24 | Allow Cloudflare Web Analytics in CSP | Cookieless visitor stats; Cloudflare is already the trusted host |
-| 2026-11-24 | Test locally over HTTPS | WebKit applies `upgrade-insecure-requests` to localhost; HTTPS keeps the test CSP identical to production |
-| 2026-11-24 | Drop `Content-Signal` from robots.txt | Non-standard; failed validators. Per-crawler rules + Cloudflare policy already enforce the training opt-out |
-| 2026-11-24 | Vitest in plain Node, not the Workers pool | Edge code uses only Web-standard APIs; simpler and faster. Revisit when prototypes use KV/D1/Durable Objects |
-| 2026-11-26 | Content-hashed asset filenames instead of `?v=` (v1.4.1) | Pages ignores query strings; with SRI and a long cache, a deploy race left a browser unstyled. Hashed names make each URL immutable by construction |
-| 2026-11-26 | Build the PII encryption layer before any PII is stored | Retro-fitting encryption onto stored data is harder and riskier than starting encrypted; v2.0 trial accounts will need it |
-| 2026-11-26 | Keep the resume's email/phone public | Owner decision: it is a resume meant for recruiters, so the contact details stay public. Encrypting a public download would be meaningless |
-| 2026-11-26 | Allow `'self'` in `connect-src` | Cloudflare Web Analytics posts to `/cdn-cgi/rum` on the site's own origin |
-| 2026-11-24 | Keep Bot Fight Mode's inline JS check blocked | Allowing it would need nonces plus a Trusted Types exception; Bot Fight Mode works without it |
-| 2026-12-05 | Clean URLs plus canonical `Link` header for video and PDFs, no `?v=` | Each stamp created a URL Google treated as a duplicate. These files are linked from outside and indexed, so one stable URL beats cache-busting; a 1-day cache bounds staleness |
-| 2026-12-05 | No Turnstile widget yet | The site has no forms or endpoints a human submits. Add it with the v2.0 trial sign-up, where it is already planned |
-| 2026-12-05 | Extensionless canonical URLs, enforced by the build (v1.5.0) | Cloudflare serves `/work` and redirects `/work.html`; `.html` canonicals made Google report duplicates and redirects |
-| 2026-12-05 | Inline the theme script, allowed by CSP hash | Removes the slowest render-blocking request; a hash allows only that exact script, unlike `unsafe-inline` |
-| 2026-12-05 | Prototypes link out by default; embed only per exact host | Embedding needs `frame-src`, COEP/CORP changes on both sides; a link needs none |
-| 2026-12-07 | Prefetch with speculation rules served by header, not inline | Instant navigation in Chromium browsers with no CSP exception; downloads and new-tab links excluded |
-| 2026-12-07 | Publish the issues register, withholding details of open account/DNS weaknesses | Transparency without handing attackers a to-do list |
-| 2026-12-07 | Smoke test waits for a new deployment's functions and retries a failed check once | A just-published deployment answered inconsistently for a few seconds (OPS-007); a check that fails twice still fails the run |
+Decisions and their reasons now live in [DECISIONS.md](DECISIONS.md): numbered records for the
+important ones, plus the full dated log that used to be here.

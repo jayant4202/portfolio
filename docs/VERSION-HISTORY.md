@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.7.1](#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system) | 2026-12-09 | One identity in every tab, a calmer background, one card system; reliable post-deploy tests | Patch | 1.7.0 |
 | [1.7.0](#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers) | 2026-12-09 | OAuth Atlas goes live; every deploy tested in real browsers | Minor | 1.6.1 |
 | 1.6.1 | 2026-12-07 | Smoke test reliability | Patch | 1.6.0 |
 | 1.6.0 | 2026-12-07 | Experience, resilience and error handling; issues register | Minor | 1.5.0 |
@@ -32,6 +33,66 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.7.1 — One identity in every tab, a calmer background, and one card system
+
+**Why this release.** With OAuth Atlas live, recruiters and reviewers now open the portfolio alongside
+a prototype, a resume and LinkedIn. In a row of tabs the site showed a long title and a generic "JG"
+icon, so it didn't read as one person's brand. The old background illustration's labels showed through
+behind headings, and cards on different pages put their results in different places. The post-deploy
+tests also had three known reliability gaps (TEST-005, TEST-006, OPS-013), and GitHub code scanning
+raised its first alert. This patch fixes all of them without changing URLs, content or security headers.
+
+**What changed for visitors**
+- **Every browser tab reads "Jayant Goswami - Product Manager" with the profile photo as its icon**, on
+  every page, in Chrome, Edge, Firefox and Safari, on Windows, macOS, Android and iOS (home-screen
+  bookmarks use the photo too). Tab strips truncate long titles, so narrow tabs show "Jayant Goswami".
+  Link previews on LinkedIn, WhatsApp and search results keep their page-specific titles and descriptions.
+- **New background:** a quiet neural-network graph along the edges of the page with slow signal pulses,
+  over a faint dot grid and soft green, blue and violet light. The reading area stays clear. Visitors
+  who prefer reduced motion get a still version.
+- **One card design everywhere:** every card shows its type and organisation, the title, a one-line
+  summary, the results in a small KPI panel, the topics, then the call to action at the bottom. Cards
+  in a row line up, and a thin accent line brightens when you hover. Stats, panels and the Demos page's
+  Problem / Solution / Impact tiles use the same surface, in dark and light themes.
+
+**What changed for the owner**
+- **Icons and background are generated, not hand-made:** `npm run images` also rebuilds the icons from
+  the profile photo (`scripts/make-icons.mjs`); `npm run background` rebuilds the background
+  (`scripts/make-background.mjs`). Replacing the photo updates the tab icon on the next deploy.
+- **Post-deploy tests test the right build, once it's ready.** The smoke workflow skips preview builds
+  of the same commit and checks `/version.json`'s new `site` field (TEST-005). It waits until pages and
+  functions answer correctly three rounds in a row before testing (TEST-006). The live suite tolerates
+  Page Shield's cancelled reports on the custom domain only, matched by exact host (OPS-013).
+- **Code scanning alert #1 closed** (SEC-008): test code matched a URL by substring; it now parses URLs.
+- **Documentation:** new [DECISIONS.md](DECISIONS.md) (numbered decision records, same format as the
+  prototype repositories; the decision log moved there from ROADMAP.md). [PROTOTYPES.md](PROTOTYPES.md)
+  §6 is a register of hosted prototypes that links to OAuth Atlas's own architecture, verification,
+  testing and rollback documents rather than copying them.
+
+**Decision for the owner to know about (SEO-004, accepted).** One title on every page means Google may
+show the same title for several pages in search results; it often builds titles from page headings
+anyway. Page-specific `og:title` and descriptions are kept. If Search Console shows clicks dropping on
+case-study pages, restoring per-page titles is a one-line change per page ([DECISIONS.md](DECISIONS.md) D7).
+
+**Security and privacy.** No new requests, hosts, scripts or headers. The icons and background are
+same-origin images allowed by the existing CSP (`img-src 'self'`). `/favicon.ico` bypasses the edge
+functions like other static files. Tested against OAuth Atlas 1.3.1.
+
+**Quality.** Unit 135/135; end-to-end 239 passed, 0 failed across 5 browser projects (including the new
+tab-identity tests); live suite against the release build 122 passed, 0 failed in 6 profiles plus a slow
+network; build gate and HTML validation pass. Details: [TESTING.md → v1.7.1](TESTING.md#v171-2026-12-09).
+
+**Known issues at release.** OPS-003 and OPS-011 (owner decisions), OPS-008 (accepted), SEO-004
+(accepted), and the 1.8.0 scope: UX-005, OBS-001, PERF-003, TEST-003.
+
+**Rollback.** Return to **1.7.0** (Pages → Deployments → the 1.7.0 production deployment → Rollback),
+then revert the 1.7.1 commit on `portfolio-main` in GitHub Desktop. Effects: old titles, "JG" icon,
+old background and card styles return; browsers may keep showing the photo icon for a few days
+because they cache favicons. The scheduled smoke test would again risk testing a preview build
+(TEST-005). OAuth Atlas is unaffected.
 
 ---
 

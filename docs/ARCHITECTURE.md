@@ -89,6 +89,9 @@ no trace.
 
 ## Key decisions
 
+The reasoning below explains how the parts fit together. Each decision, with its trade-off and when to
+revisit it, is recorded in [DECISIONS.md](DECISIONS.md).
+
 **Static HTML rather than a framework or static-site generator.** About 15 pages don't justify a
 toolchain. Plain files remove the dependency supply chain, make the CSP trivially strict, and keep
 the site maintainable by a non-engineer. The trade-off is that shared markup (header, footer) is

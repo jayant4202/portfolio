@@ -295,17 +295,24 @@ h1, h2, h3, p, li, dd { overflow-wrap: break-word; }
 img, video { max-width: 100%; }
 
 /* ---------- v4: background story, KPI trends, tighter spacing, About redesign ---------- */
-/* Background: problems -> AI -> products. Decorative, behind everything, never blocks clicks. */
-body { position: relative; }
+/* Background (v1.7.1): soft colour glows plus a sparse neural network on the page edges (ai-network.svg,
+   made by scripts/make-background.mjs). Fixed, decorative, behind everything, never blocks clicks. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url("/assets/img/ai-flow.svg") center / cover no-repeat;
-  opacity: .16;
+  background:
+    url("/assets/img/ai-network.svg") center / cover no-repeat,
+    radial-gradient(900px 520px at 8% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(800px 560px at 100% 18%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
+    radial-gradient(900px 600px at 55% 115%, color-mix(in srgb, #a78bfa 12%, transparent), transparent 70%);
+  opacity: .9;
 }
-:root[data-theme="light"] body::before { opacity: .22; }
-@media (prefers-color-scheme: light) { :root[data-theme="system"] body::before { opacity: .22; } }
-@media (max-aspect-ratio: 1/1) { body::before { background-size: 100% auto; background-position: center 55%; } }
-@media (prefers-reduced-motion: reduce) { body::before { background-image: url("/assets/img/ai-flow-static.svg"); } }
+:root[data-theme="light"] body::before { opacity: .75; }
+@media (prefers-color-scheme: light) { :root[data-theme="system"] body::before { opacity: .75; } }
+@media (max-aspect-ratio: 1/1) { body::before { background-size: auto 100%, auto, auto, auto; background-position: 8% center, 0 0, 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { body::before { background-image: url("/assets/img/ai-network-static.svg"),
+    radial-gradient(900px 520px at 8% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(800px 560px at 100% 18%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
+    radial-gradient(900px 600px at 55% 115%, color-mix(in srgb, #a78bfa 12%, transparent), transparent 70%); } }
 @media print { body::before { display: none; } }
 /* Header stays readable over the animation */
 .site-header { background: color-mix(in srgb, var(--bg) 90%, transparent); }
@@ -427,3 +434,75 @@ html:not([data-theme]) [data-theme-picker] { display: none; }
 /* ---------- v6: responsive images ---------- */
 /* <picture> only chooses the best format (AVIF → WebP → JPEG); layout is driven by the <img> inside. */
 picture { display: contents; }
+
+/* ---------- v1.7.1: one card system for every page ----------
+   Every card, panel and tile shares one surface: a subtle top-lit gradient, a hairline border, a soft
+   shadow and the same radius. Content cards follow one fixed order: type + organisation, title,
+   one-line summary, a KPI strip, topic tags, then the call to action pinned to the bottom edge, so
+   cards in a row line up whatever their content. */
+:root { --radius: 16px; --card-pad: 22px; }
+.card, .panel, .stat, .psi div, .article .summary div {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 100%, #fff 3%), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+:root[data-theme="light"] .card, :root[data-theme="light"] .panel, :root[data-theme="light"] .stat { background: var(--surface); }
+.card { position: relative; padding: var(--card-pad); gap: 12px; overflow: hidden; isolation: isolate;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+/* Accent line along the top edge: always on (faint), brighter on hover */
+.card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; z-index: -1;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), #a78bfa);
+  opacity: .35; transition: opacity .18s ease;
+}
+.card.linked:hover, .card.linked:focus-within {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: var(--shadow), 0 12px 32px -12px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.card.linked:hover::before, .card.linked:focus-within::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .card, .card.linked:hover, .card.linked:focus-within { transform: none; transition: none; } }
+
+/* Header row: type pill left, organisation right */
+.card-top { min-height: 26px; }
+.card .tag.type { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; font-weight: 700; }
+.card-org { font-size: 12px; letter-spacing: .02em; text-transform: uppercase; font-weight: 700; }
+.card h3 { font-size: 1.12rem; line-height: 1.35; }
+.card > p { font-size: 15px; line-height: 1.55; }
+
+/* KPI strip: the results, set apart like a mini dashboard */
+.card-metrics {
+  margin: 2px 0 0; padding: 12px 14px; border-top: 0;
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  border: 1px solid var(--border); border-radius: 12px;
+  display: grid; grid-template-columns: 1fr; gap: 8px;
+}
+.card-metrics li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.card-metrics .kpi { min-width: 64px; justify-content: center; }
+.card .meta { gap: 6px; }
+.card .meta .tag { font-size: 12px; padding: 3px 9px; }
+
+/* Footer: call to action pinned to the bottom, behind a hairline */
+.card-cta, .card-note {
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+}
+.card-cta { width: 100%; justify-content: space-between; color: var(--accent-2); }
+.card-note { font-style: normal; }
+.card .meta + .card-cta, .card .meta + .card-note, .card-metrics + .card-cta { margin-top: auto; }
+
+/* Equal-height cards in every grid */
+.grid { align-items: stretch; }
+.grid > .card { height: 100%; }
+
+/* Home stats use the same surface and type scale */
+.stat { padding: 18px 20px; }
+.stat span:not(.kpi):not(.kpi-arrow):not(.visually-hidden) { color: var(--muted); }
+
+/* Hobby cards: icon tile + text, same surface */
+.card.hobby { align-items: flex-start; gap: 14px; }
+
+/* Demos: featured prototype cards share the surface; Problem / Solution / Impact as labelled tiles */
+.card.demo-card { max-width: 900px; }
+.panel.edu-panel { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.psi div { box-shadow: none; background: color-mix(in srgb, var(--surface-2) 70%, transparent); }

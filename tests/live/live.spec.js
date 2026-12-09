@@ -35,17 +35,41 @@ async function edgeFiltered(page, errors, violations) {
 // real domain are unaffected (the endpoint answers 204 there). These errors are tolerated only on a
 // pages.dev host, only when the analytics request really was rejected, and only the messages that
 // belong to that request; each tolerated case is recorded as an annotation (docs/ISSUES.md OPS-010).
-const RUM = "https://cloudflareinsights.com/cdn-cgi/rum";
+const RUM_IN_TEXT = /\bhttps:\s?\/\/?cloudflareinsights\.com\/cdn-cgi\/rum(?:[/?#\s]|$)/;
+function isRum(url) {
+  try { const u = new URL(url); return u.protocol === "https:" && u.hostname === "cloudflareinsights.com" && u.pathname.startsWith("/cdn-cgi/rum"); }
+  catch { return false; }
+}
 function analyticsFiltered(pageUrl, entries, rumRejected) {
   const onPreviewHost = /\.pages\.dev$/.test(new URL(pageUrl).hostname);
-  // Match host + path: WebKit prints the URL as "https: /cloudflareinsights.com/..." in some messages.
-  const fromRum = (e) => e.text.includes("cloudflareinsights.com/cdn-cgi/rum") || e.loc.startsWith(RUM);
+  // Messages name the URL in the text; WebKit sometimes prints it as "https: /cloudflareinsights.com/...".
+  // Match scheme, exact host and path (never a bare substring: code scanning, SEC-008).
+  const fromRum = (e) => RUM_IN_TEXT.test(e.text) || isRum(e.loc);
   // The browser's own error for the analytics request is evidence too (it can arrive before the network event).
   if (!onPreviewHost || !(rumRejected || entries.some(fromRum))) return entries.map((e) => e.text);
   const kept = entries.filter((e) => !(fromRum(e) ||
     (e.loc === "" && /^Origin https:\/\/[a-z0-9.-]+\.pages\.dev is not allowed by Access-Control-Allow-Origin/.test(e.text))));
   if (kept.length !== entries.length) test.info().annotations.push({ type: "analytics-on-pages-dev", description: "Cloudflare Web Analytics rejected a beacon from a pages.dev host (expected, OPS-010)" });
   return kept.map((e) => e.text);
+}
+
+// On jayantgoswami.com (not on pages.dev deployments), Cloudflare Page Shield's script monitor sends
+// reports to csp-reporting.cloudflare.com. iOS Safari cancels some of them under the site's COEP/CORP and
+// logs a console error, with no effect on the page (docs/ISSUES.md OPS-013). Only errors that name that
+// exact host (URL in the message, or the message's source) are tolerated, only on the custom domain,
+// and each tolerated case is recorded as an annotation.
+const PAGE_SHIELD_HOST = "csp-reporting.cloudflare.com";
+const PAGE_SHIELD_IN_TEXT = /\bhttps:\/\/csp-reporting\.cloudflare\.com(?:[/:?#\s]|$)/;
+function onHost(url, host) {
+  try { const u = new URL(url); return u.protocol === "https:" && u.hostname === host; } catch { return false; }
+}
+function pageShieldFiltered(pageUrl, entries) {
+  let host = "";
+  try { host = new URL(pageUrl).hostname; } catch { return entries; }
+  if (host !== "jayantgoswami.com" && host !== "www.jayantgoswami.com") return entries;
+  const kept = entries.filter((e) => !(PAGE_SHIELD_IN_TEXT.test(e.text) || onHost(e.loc, PAGE_SHIELD_HOST)));
+  if (kept.length !== entries.length) test.info().annotations.push({ type: "page-shield-report", description: "Cloudflare Page Shield report cancelled by the browser (expected on the custom domain, OPS-013)" });
+  return kept;
 }
 
 async function watch(page) {
@@ -59,14 +83,14 @@ async function watch(page) {
     entries.push({ text: m.text(), loc: m.location().url || "" });
   });
   page.on("pageerror", (e) => entries.push({ text: String(e), loc: "" }));
-  page.on("requestfailed", (r) => { if (r.url().startsWith(RUM)) rumRejected = true; });
-  page.on("response", (r) => { if (r.url().startsWith(RUM) && r.status() >= 400) rumRejected = true; });
+  page.on("requestfailed", (r) => { if (isRum(r.url())) rumRejected = true; });
+  page.on("response", (r) => { if (isRum(r.url()) && r.status() >= 400) rumRejected = true; });
   await page.addInitScript(() => {
     window.__violations = [];
     document.addEventListener("securitypolicyviolation", (e) => { if (e.disposition === "enforce") window.__violations.push(`${e.effectiveDirective} ${e.blockedURI}`); });
   });
   return {
-    errors: () => analyticsFiltered(page.url(), entries, rumRejected),
+    errors: () => analyticsFiltered(page.url(), pageShieldFiltered(page.url(), entries), rumRejected),
     violations: () => page.evaluate(() => window.__violations),
   };
 }

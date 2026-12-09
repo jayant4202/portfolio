@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-09 · Current release: 1.7.0_
+_Last updated: 2026-12-09 · Current release: 1.7.1_
 
 ## How to read it
 
@@ -34,9 +34,6 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-007 | Account and DNS hardening items (details withheld until closed) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
 | OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
 | OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
-| TEST-005 | The scheduled smoke test tests the newest Cloudflare build of the commit, which can be a **preview** build of the same commit (built with the Preview `SITE_URL`), not the production deployment. On 2026-12-09 this failed the 4 canonical-host checks while production was correct ([run 48353606999](https://github.com/jayant4202/portfolio/actions/runs/48353606999)) | Low (test) | Open | Pick the deployment whose environment is production (Cloudflare API or the production alias), or test jayantgoswami.com directly when Bot Fight Mode allows it | 1.7.1 |
-| TEST-006 | The post-deploy smoke test can start before a new deployment serves its pages everywhere: on the 1.7.0 merge ([run 48357488443](https://github.com/jayant4202/portfolio/actions/runs/48357488443)) `/`, `/case-studies/oauth-atlas` and `/.well-known/security.txt` returned 404 for about a minute after `/version.json` already showed the new commit (12 checks failed, the live suite was skipped). Minutes later the same deployment passed 50/50 and the live suite 122/122. Visitors weren't affected; jayantgoswami.com switched over cleanly | Low (test) | Open | Wait until `/`, a case study and security.txt also answer 200 (not only `/version.json`) before running checks | 1.7.1 |
-| OPS-013 | On jayantgoswami.com, Cloudflare Page Shield's script monitor sends reports to `csp-reporting.cloudflare.com`; iOS Safari cancels some of them because of the site's `Cross-Origin-Resource-Policy`/COEP and logs a console error (4 of 15 pages in one iPhone run). No visible effect; pages.dev deployments (tested in CI) don't get it | Low (console) | Open | Either tolerate exactly these messages in the live suite on the custom domain (like OPS-008), or turn off Page Shield's script monitor if its reports aren't used | 1.7.1 |
 | OPS-008 | On the custom domain, Cloudflare injects a per-request bot-detection inline script (Bot Fight Mode JavaScript detections); the strict CSP blocks it and browsers log a CSP error. No visible effect | Low | Accepted | Can't be allowed by hash (content changes per request); `unsafe-inline` would weaken the CSP. The live suite tolerates exactly this and records it. Goes away if Bot Fight Mode is turned off (OPS-003) | — |
 | UX-005 | If `main.js` fails to load while JavaScript is on, the phone menu button does nothing. Rare: content-hashed files make a partial deploy a 404, never a broken file | Low | Open | Show the menu links whenever the menu script hasn't started within a few seconds | 1.8.0 |
 | OBS-001 | JavaScript errors in visitors' browsers are only logged to their console; we never see them | Low | Open | Send a small, PII-free error report to `/api/report` (same rate limits and redaction) | 1.8.0 |
@@ -50,6 +47,19 @@ described in [SECURITY.md](../SECURITY.md).
 | DEP-002 | `glob` (moderate, GHSA-c6wh-w8c3-cv3g) inside Lighthouse CI's dependencies | Low | Accepted | Dev tool only; needs a file path containing braces to matter. npm's only offered fix downgrades Lighthouse CI by 16 versions. Re-check when Lighthouse CI updates | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
+| SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.7.1 (2026-12-09)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| SEC-008 | GitHub code scanning alert #1: the live suite recognised Cloudflare analytics errors by checking whether the message text **contained** `cloudflareinsights.com/cdn-cgi/rum` ("incomplete URL substring sanitization"). Test code only, never shipped to visitors, but a substring match would also accept look-alike hosts | Medium | URLs are parsed and must match scheme, exact host and path; text matches use an anchored pattern with escaped dots. The new Page Shield filter (OPS-013) is written the same way |
+| TEST-005 | The scheduled smoke test could pick a **preview** build of the commit (built with the Preview `SITE_URL`) instead of production, and failed the 4 canonical-host checks while production was correct ([run 48353606999](https://github.com/jayant4202/portfolio/actions/runs/48353606999)) | Low (test) | The workflow skips preview check runs (only they list a "Branch Preview URL"), and `/version.json` now records the build's `site`; the run fails with a clear message if it isn't `https://jayantgoswami.com` |
+| TEST-006 | The smoke test could start while a new deployment still answered 404 for its pages (about a minute after `/version.json` showed the commit; [run 48357488443](https://github.com/jayant4202/portfolio/actions/runs/48357488443)) | Low (test) | Before testing, the workflow waits (up to 3 minutes) until `/`, a case study, security.txt and the three function-backed endpoints answer correctly three rounds in a row |
+| OPS-013 | On jayantgoswami.com, iOS Safari cancels some Cloudflare Page Shield reports to `csp-reporting.cloudflare.com` under the site's COEP/CORP and logs a console error; no visible effect | Low (console) | The live suite tolerates exactly these errors, only on the custom domain, matched by exact host, and records each as an annotation. Page Shield stays on |
+| UX-006 | Browser tabs showed a long title ("… \| AI-native Product Leader", or the page name first) and a generic "JG" icon | Low | Every tab reads "Jayant Goswami - Product Manager" with the profile photo as its icon: PNG 32/192 px, Apple touch icon, and `/favicon.ico` (16/32/48 px) for every browser and device. Also on the edge error page |
+| UX-007 | The background illustration's labels ("PROBLEMS", "AI", "PRODUCTS") and symbols showed through behind headings and cards | Low | New background: a sparse neural-network graph on the page edges over a faint dot grid, with soft colour glows; the centre stays clear. A still version is used when the visitor prefers reduced motion |
+| UX-008 | Cards differed in structure and spacing between pages; results sat in different places on each card | Low | One card system: type and organisation, title, summary, KPI strip, tags, call to action pinned to the bottom. Cards, panels, stats and tiles share one surface |
 
 ## Fixed in 1.7.0 (2026-12-09)
 
@@ -101,8 +111,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.7.0** (this release) | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
-| **1.7.1** | Post-deploy test reliability | TEST-005, TEST-006, OPS-013 |
+| **1.7.1** (this release) | Brand polish and post-deploy test reliability | SEC-008, TEST-005, TEST-006, OPS-013, UX-006, UX-007, UX-008; SEO-004 accepted |
+| **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
 | **1.8.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |

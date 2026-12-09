@@ -1,6 +1,6 @@
 {
   "name": "jayantgoswami-portfolio",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": true,
   "description": "Source for jayantgoswami.com. Dev tooling only: nothing here ships to visitors.",
   "type": "module",
@@ -22,7 +22,8 @@
     "lighthouse": "npm run build:local && lhci autorun",
     "smoke": "bash scripts/smoke.sh https://jayantgoswami.com",
     "check": "npm run lint && npm run test",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs && node scripts/make-icons.mjs",
+    "background": "node scripts/make-background.mjs public/assets/img"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

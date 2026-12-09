@@ -82,7 +82,8 @@ function errorResponse(request, status, title, message, extra = {}) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>${title} | Jayant Goswami</title>
+  <title>Jayant Goswami - Product Manager</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>

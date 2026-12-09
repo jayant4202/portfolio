@@ -111,3 +111,33 @@ isolated (COEP `require-corp`, `frame-src 'none'`):
 - [ ] Tried from a phone, and from a VPN or cloud machine (Bot Fight Mode check)
 - [ ] Regression tests for its cards added to `tests/e2e/prototypes.spec.js`; the live suite finds and probes its links
 - [ ] Rollback plan for both sites in VERSION-HISTORY (portfolio and prototype)
+
+## 6. Hosted prototypes register
+
+The single place to see what runs under `*.apps.jayantgoswami.com`, who owns it, and where its own
+documentation lives. Each prototype's repository is the source of truth for its architecture, data,
+testing and rollback. This register links there rather than copying it, so the two can't drift.
+Update this table in the same commit as any portfolio change that adds, removes or re-links a prototype.
+
+| Prototype | Live | Version on the portfolio | Repository | Shown on | Checks after each portfolio deploy |
+|---|---|---|---|---|---|
+| **OAuth Atlas**: maker–checker agents that research what it takes to ship an OAuth app | [oauth-atlas.apps.jayantgoswami.com](https://oauth-atlas.apps.jayantgoswami.com/) | 1.3.1 (2026-12-09), linked since portfolio 1.7.0 | [jayant4202/oauth-atlas](https://github.com/jayant4202/oauth-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, opens without `window.opener` (probed through its `workers.dev` address because of Bot Fight Mode) |
+
+### OAuth Atlas: where to read more
+
+| You need | Read (in the OAuth Atlas repository) | Audience |
+|---|---|---|
+| What it is, quick start, limits | [README](https://github.com/jayant4202/oauth-atlas#readme) | Everyone |
+| Why it's built this way | [DECISIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/DECISIONS.md) (maker–checker, evidence labels, no account automation) | Engineering, product |
+| Components, data flow, failure modes | [ARCHITECTURE.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ARCHITECTURE.md), [DATA-DICTIONARY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/DATA-DICTIONARY.md) | Engineering |
+| Evidence that the guides are right | [VERIFICATION.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/VERIFICATION.md) | Product, QA, reviewers |
+| Test strategy, case catalogue and results | [TESTING.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/TESTING.md) | QA |
+| Deploy, incidents, kill switches, rollback | [OPERATIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/OPERATIONS.md), [ROLLBACK.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROLLBACK.md) | Operations |
+| Releases and what's next | [VERSION-HISTORY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/VERSION-HISTORY.md), [ROADMAP.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROADMAP.md) | Product |
+
+**Release coupling.** The two sites release independently. A portfolio release that changes how a
+prototype is presented (cards, links, screenshot, case study) records the prototype version it was
+tested against in this table and in [VERSION-HISTORY.md](VERSION-HISTORY.md). A prototype release
+needs no portfolio release unless its URL, name or headline result changes. Then update the case
+study, the demo card and this table together. Rolling back one site never requires rolling back the
+other ([ROLLBACK.md](ROLLBACK.md) §4).

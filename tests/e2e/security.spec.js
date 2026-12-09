@@ -156,6 +156,7 @@ test("version.json identifies the deployed build", async ({ request }) => {
   const v = await (await request.get("/version.json")).json();
   expect(v.commit).toMatch(/^([0-9a-f]{7,40}|local|unknown)$/);
   expect(Date.parse(v.built_at)).not.toBeNaN();
+  expect(v.site, "the SITE_URL the build was made for (TEST-005)").toMatch(/^https?:\/\/[a-z0-9.:-]+$/);
 });
 
 test("pages are served at extensionless URLs and name those as canonical (no redirecting canonicals)", async ({ request }) => {

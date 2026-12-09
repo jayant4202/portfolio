@@ -20,14 +20,15 @@ attack surface and a build that fails before anything unsafe can ship.
 | Document | What it covers |
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, request lifecycle, design decisions and trade-offs |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision records (D1 onwards: context, decision, trade-off, when to revisit) and the full dated decision log |
 | [SECURITY.md](SECURITY.md) | Reporting a vulnerability, threat model, every control and why it exists |
 | [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Trace model, log schema, how to read logs, correlating browser reports |
 | [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploy, rollback, Cloudflare configuration, recurring tasks, incident runbooks |
 | [docs/SETUP.md](docs/SETUP.md) | **Start here:** step-by-step Mac setup for development, testing, automation and maintenance, with links |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, Mac setup, everyday commands, CI pipelines, adding tests |
 | [docs/ISSUES.md](docs/ISSUES.md) | **Issues register:** every known bug, performance, accessibility, SEO, security and operations issue, with severity, status, fix and target release |
-| [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, roadmap (testing automation, hosted prototypes with trials), decision log |
+| [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist, and the register of hosted prototypes with links to their own docs |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, roadmap (next release, hosted prototypes with trials) |
 | [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md) | Release notes per version: why, what changed, quality evidence, known issues, rollback |
 | [docs/ROLLBACK.md](docs/ROLLBACK.md) | Rollback plan: when to roll back, how, what it doesn't undo, verification |
 | [CHANGELOG.md](CHANGELOG.md) | Versioned release history; every deploy is tagged `vX.Y.Z` |
@@ -47,6 +48,7 @@ public/                     Everything served to visitors (copied to dist/ by th
   _routes.json              Which paths run through Functions (static assets bypass them)
   robots.txt, sitemap.xml   Crawler policy, including AI-training opt-out
   .well-known/security.txt  RFC 9116 security contact
+  favicon.ico               Tab icon for browsers that request it before reading the page (16/32/48 px)
 functions/
   _middleware.js            Edge middleware: tracing, header baseline, host canonicalisation, fail-open
   api/report.js             POST /api/report: receives CSP violation reports
@@ -56,11 +58,13 @@ lib/edge/                   Shared edge modules (kept outside functions/ so they
   pii.js                    PII redaction, pseudonymisation and AES-256-GCM encryption layer
 build.sh                    Build + release gate (see below)
 scripts/optimize-images.mjs Regenerates all photo sizes/formats (`npm run images`)
+scripts/make-icons.mjs      Browser-tab and home-screen icons from the profile photo (also `npm run images`)
+scripts/make-background.mjs The decorative neural-network background SVGs (`npm run background`)
 assets-src/                 Image sources that are not published (social preview, video poster)
 .githooks/pre-commit        Blocks commits containing secrets or failing the release gate
 scripts/smoke.sh            Live-site smoke test (run after every deploy and daily by CI)
 tests/unit/                 Vitest unit tests for the edge code
-tests/e2e/                  Playwright end-to-end, accessibility and server-security tests (local server)
+tests/e2e/                  Playwright end-to-end, accessibility and server-security tests (local server); identity.spec.js guards the tab title and icons
 tests/live/                 Post-deploy live suite: the deployed site in 6 browser/device profiles + slow network
 .github/                    CI, PR preview tests, post-deploy smoke + live suite, Dependabot
 package.json                Dev tooling only (tests, linters, local server); nothing ships to visitors

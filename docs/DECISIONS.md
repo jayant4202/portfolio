@@ -1,0 +1,120 @@
+# Decision records
+
+Architecture and product decisions for jayantgoswami.com, written for the engineer who maintains the
+site next. Each record says what was decided, the context that forced a choice, what we gave up, and
+when to revisit. The format follows the prototype repositories (for example
+[OAuth Atlas → DECISIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/DECISIONS.md)), so
+decisions read the same across every site the portfolio links to.
+
+Records are never deleted. A reversed decision gets a new record that names the one it replaces.
+How the decisions fit together is in [ARCHITECTURE.md](ARCHITECTURE.md); open consequences are tracked
+in [ISSUES.md](ISSUES.md).
+
+## Records
+
+### D1. Static HTML on Cloudflare Pages, with Functions only for documents (1.0.0)
+**Context:** About 15 content pages, one owner who isn't a full-time engineer, and a security bar set by
+the PII work that will come with hosted trials.
+**Decision:** Hand-written HTML, CSS and JS; no framework, no runtime dependencies. Pages Functions
+middleware runs on documents only (`_routes.json` excludes `/assets/*` and `/favicon.ico`).
+**Consequences:** No dependency supply chain in production and a trivially strict CSP. Shared markup
+(header, footer, head) is duplicated across pages, which the build and the live suite keep consistent.
+**Revisit when:** the page count makes duplicated markup a real maintenance cost (about 40 pages).
+
+### D2. The build script is the release gate (1.0.0)
+**Decision:** `build.sh` enforces the rules that matter (outbound-link allow-list, SRI, header parity,
+extensionless canonicals, inline-script hash, no query-stamped assets) and fails the deploy otherwise.
+**Why:** Documentation drifts; a failing build doesn't. Cloudflare runs the same script, so nothing
+reaches production without passing it.
+
+### D3. Strict CSP with Trusted Types; inline code only by hash (1.2.0, 1.5.0)
+**Decision:** `script-src 'self'` plus the SHA-256 of the one inline script (theme, before first paint),
+`require-trusted-types-for 'script'`, `frame-src 'none'`, COEP `require-corp`.
+**Trade-off:** Cloudflare's per-request bot-detection script is blocked on the custom domain (OPS-008)
+and some Page Shield reports are cancelled by iOS Safari (OPS-013). Both are harmless and tolerated by
+the live suite by exact host only. Allowing them would need `unsafe-inline` or nonces.
+
+### D4. Content-hashed asset filenames, never `?v=` (1.4.1)
+**Context:** Pages ignores query strings; a deploy race plus SRI plus a year-long cache left Safari
+unstyled (BUG-001).
+**Decision:** Every CSS, JS and image file is served from `/assets/h/<name>.<hash>.<ext>`, immutable.
+**Consequence:** Changing an image (for example the favicon) changes its URL, so browsers pick it up
+on the next page load without a cache purge. `/favicon.ico` is the one icon at a fixed URL, with a
+one-day cache.
+
+### D5. Prototypes run on their own Workers and are linked, not embedded (1.5.0, 1.7.0)
+**Decision:** Each prototype is a separate Worker at `<name>.apps.jayantgoswami.com` with its own
+repository, releases and rollback ([PROTOTYPES.md](PROTOTYPES.md)). The portfolio links to it in a new
+tab with `noopener noreferrer`.
+**Why:** A prototype's failure, data or secrets can't affect the portfolio; no CSP or COEP exception is
+needed. The live suite checks every linked prototype is up and secure after each portfolio deploy.
+
+### D6. Post-deploy tests run against the deployment's own `pages.dev` address (1.4.2, 1.7.1)
+**Context:** Bot Fight Mode challenges GitHub's runners on jayantgoswami.com; the free plan can't
+exempt them. `portfolio-jg.pages.dev` redirects to the custom domain, so it can't be used either.
+**Decision:** Read the commit's Cloudflare Pages check run, **skip preview builds** (only they list a
+"Branch Preview URL"), confirm `/version.json` reports the commit **and** `"site":"https://jayantgoswami.com"`,
+then wait until pages and functions answer correctly three times in a row before testing.
+**Consequence:** Domain-level dashboard settings are only covered by `npm run smoke` from the owner's Mac.
+
+### D7. One tab title on every page; page names live in link previews and search snippets (1.7.1)
+**Context:** The owner wants every browser tab to read only "Jayant Goswami - Product Manager", with the
+profile photo as its icon, so the portfolio reads as one personal brand across open tabs.
+**Decision:** `<title>` is identical on every page (including the edge error page). Page-specific
+wording stays in `og:title`, `og:description` and `meta description`.
+**Trade-off:** Search engines may show the same title for several pages and may rewrite them from the
+headings. Accepted by the owner. **Revisit if** Search Console shows impressions or clicks dropping on
+case-study pages; restoring per-page titles is a one-line change per page.
+
+### D8. Icons generated from the profile photo master (1.7.1)
+**Decision:** `scripts/make-icons.mjs` crops the 720 px master to head and shoulders and writes a
+round 32 px and 192 px PNG, a 180 px opaque Apple touch icon and a 16/32/48 px `/favicon.ico`.
+**Why:** At 16 to 32 px a whole portrait is a blur; a face crop stays recognisable. PNG plus ICO covers
+every current browser, Windows and iOS; the old "JG" SVG is retired.
+
+### D9. Decorative background as one generated SVG plus CSS glows (1.7.1)
+**Decision:** `scripts/make-background.mjs` generates a sparse neural-network graph on the page edges
+(`ai-network.svg`, about 3 KB compressed) with a still version for reduced motion. Colour glows are
+CSS gradients. Both sit in one fixed `body::before` layer that never takes clicks.
+**Why:** It reads as "AI product work" without competing with the text, costs no script and no extra
+request on scroll, and the generator keeps it editable.
+
+### D10. One card system across the site (1.7.1)
+**Decision:** Every content card follows one order: type and organisation, title, one-line summary,
+KPI strip, topic tags, call to action pinned to the bottom behind a hairline. Cards, panels, stats and
+tiles share one surface (gradient, border, radius, shadow).
+**Why:** Recruiters scan cards for outcome and context; a fixed order puts the result in the same
+place on every card and keeps rows aligned. The live suite's card-alignment check guards it.
+
+## Decision log (all dated decisions)
+
+Moved here from ROADMAP.md in 1.7.1. Newest last.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-11-20 | Static HTML, no framework | Small content set; zero supply chain; strict CSP |
+| 2026-11-21 | Removed the live AI demo | Removed API-key and abuse risk until trials can be metered properly (v2.0) |
+| 2026-11-22 | Dark theme default | Brand preference |
+| 2026-11-22 | Allow AI search, disallow AI training | Discoverability without donating content to training |
+| 2026-11-24 | Allow Cloudflare Web Analytics in CSP | Cookieless visitor stats; Cloudflare is already the trusted host |
+| 2026-11-24 | Test locally over HTTPS | WebKit applies `upgrade-insecure-requests` to localhost; HTTPS keeps the test CSP identical to production |
+| 2026-11-24 | Drop `Content-Signal` from robots.txt | Non-standard; failed validators. Per-crawler rules + Cloudflare policy already enforce the training opt-out |
+| 2026-11-24 | Vitest in plain Node, not the Workers pool | Edge code uses only Web-standard APIs; simpler and faster. Revisit when prototypes use KV/D1/Durable Objects |
+| 2026-11-26 | Content-hashed asset filenames instead of `?v=` (v1.4.1) | Pages ignores query strings; with SRI and a long cache, a deploy race left a browser unstyled. Hashed names make each URL immutable by construction |
+| 2026-11-26 | Build the PII encryption layer before any PII is stored | Retro-fitting encryption onto stored data is harder and riskier than starting encrypted; v2.0 trial accounts will need it |
+| 2026-11-26 | Keep the resume's email/phone public | Owner decision: it is a resume meant for recruiters, so the contact details stay public. Encrypting a public download would be meaningless |
+| 2026-11-26 | Allow `'self'` in `connect-src` | Cloudflare Web Analytics posts to `/cdn-cgi/rum` on the site's own origin |
+| 2026-11-24 | Keep Bot Fight Mode's inline JS check blocked | Allowing it would need nonces plus a Trusted Types exception; Bot Fight Mode works without it |
+| 2026-12-05 | Clean URLs plus canonical `Link` header for video and PDFs, no `?v=` | Each stamp created a URL Google treated as a duplicate. These files are linked from outside and indexed, so one stable URL beats cache-busting; a 1-day cache bounds staleness |
+| 2026-12-05 | No Turnstile widget yet | The site has no forms or endpoints a human submits. Add it with the v2.0 trial sign-up, where it is already planned |
+| 2026-12-05 | Extensionless canonical URLs, enforced by the build (v1.5.0) | Cloudflare serves `/work` and redirects `/work.html`; `.html` canonicals made Google report duplicates and redirects |
+| 2026-12-05 | Inline the theme script, allowed by CSP hash | Removes the slowest render-blocking request; a hash allows only that exact script, unlike `unsafe-inline` |
+| 2026-12-05 | Prototypes link out by default; embed only per exact host | Embedding needs `frame-src`, COEP/CORP changes on both sides; a link needs none |
+| 2026-12-07 | Prefetch with speculation rules served by header, not inline | Instant navigation in Chromium browsers with no CSP exception; downloads and new-tab links excluded |
+| 2026-12-07 | Publish the issues register, withholding details of open account/DNS weaknesses | Transparency without handing attackers a to-do list |
+| 2026-12-07 | Smoke test waits for a new deployment's functions and retries a failed check once | A just-published deployment answered inconsistently for a few seconds (OPS-007); a check that fails twice still fails the run |
+| 2026-12-09 | Pick the production build for post-deploy tests and record `site` in `version.json` (D6) | A preview build of the same commit failed the canonical-host checks while production was fine (TEST-005) |
+| 2026-12-09 | Wait for pages, not only `/version.json`, before smoke testing (D6) | A new deployment returned 404 for pages for about a minute after reporting its commit (TEST-006) |
+| 2026-12-09 | Tolerate Page Shield report errors on the custom domain by exact host (D3) | iOS Safari cancels them under COEP/CORP; no visible effect (OPS-013) |
+| 2026-12-09 | One tab title and a photo favicon on every page (D7, D8) | Owner's brand decision; per-page wording kept in link previews |
+| 2026-12-09 | Neural-network background and one card system (D9, D10) | A calmer, more professional look; the result sits in the same place on every card |
