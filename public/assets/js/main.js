@@ -4,14 +4,67 @@
 (function () {
   "use strict";
   var root = document.documentElement;
+  root.setAttribute("data-js", "on"); // the head script uses this to detect a failed load (UX-005)
 
   // Hosts allowed in the prototype viewer. Keep in sync with frame-src in _headers (currently 'none':
   // add hosts there too when you publish an embeddable prototype).
   var DEMO_HOST_SUFFIXES = [".apps.jayantgoswami.com", ".vercel.app", ".streamlit.app", ".lovable.app", ".replit.app", ".pages.dev"];
   var EMBED_TIMEOUT_MS = 15000;
 
+  /* ---------- Error reporting (OBS-001) ----------
+     Errors in the site's own scripts are sent to /api/report so they can be seen and fixed. At most
+     MAX_ERROR_REPORTS per page view, duplicates dropped, fire-and-forget. Sent: the error kind, the
+     message (cut to 200 characters), the script's path, line and column, the page path, the feature
+     name, and the page view's trace ID. Never sent: query strings, stack traces, cookies. Errors from
+     browser extensions and other sites' scripts are ignored. */
+  var MAX_ERROR_REPORTS = 3;
+  var reportError = (function () {
+    var sent = 0, seen = {}, trace = "";
+    try {
+      // The page's trace ID, from the Server-Timing header the edge adds to every page.
+      var nav = performance.getEntriesByType("navigation")[0];
+      ((nav && nav.serverTiming) || []).forEach(function (t) {
+        if (t.name === "trace" && /^[0-9a-f]{32}$/.test(t.description)) trace = t.description;
+      });
+    } catch (e) { /* no Navigation Timing: report without a trace ID */ }
+    function ownPath(u) {
+      try { var x = new URL(u, location.href); return x.origin === location.origin ? x.origin + x.pathname : null; }
+      catch (e) { return null; }
+    }
+    function report(kind, message, source, line, column, feature) {
+      try {
+        if (sent >= MAX_ERROR_REPORTS || !window.fetch) return;
+        var msg = String(message || "").slice(0, 200);
+        var key = [kind, msg, source, line].join("|");
+        if (seen[key]) return;
+        seen[key] = true; sent++;
+        fetch("/api/report" + (trace ? "?trace=" + trace : ""), {
+          method: "POST", keepalive: true, credentials: "omit",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "js-error", body: {
+            kind: kind, message: msg, source: source, line: line | 0, column: column | 0,
+            page: location.origin + location.pathname, feature: feature || null } }),
+        }).catch(function () { /* reporting must never cause another error */ });
+      } catch (e) { /* ditto */ }
+    }
+    report.own = ownPath;
+    return report;
+  })();
+  // Script errors: only from this site's own files (cross-origin errors arrive as "Script error." with no file).
+  window.addEventListener("error", function (e) {
+    var src = e.filename ? reportError.own(e.filename) : null;
+    if (src) reportError("error", e.message, src, e.lineno, e.colno);
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    var r = e.reason;
+    reportError("rejection", r && r.message ? r.message : String(r), null, 0, 0);
+  });
+
   function safely(name, fn) {
-    try { fn(); } catch (e) { if (window.console) console.warn("[site] " + name + " disabled:", e); }
+    try { fn(); } catch (e) {
+      if (window.console) console.warn("[site] " + name + " disabled:", e);
+      reportError("feature", e && e.message ? e.message : String(e), null, 0, 0, name);
+    }
   }
 
   /* ---------- Theme toggle ---------- */
@@ -92,6 +145,7 @@
     // A tap or click anywhere outside the open menu closes it.
     document.addEventListener("click", function (e) { if (isOpen() && !links.contains(e.target) && !btn.contains(e.target)) set(false); });
     links.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    root.setAttribute("data-menu", "ready");
   });
 
   /* ---------- Stylesheet recovery ----------

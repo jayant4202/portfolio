@@ -125,3 +125,42 @@ describe("hostile input", () => {
     expect(res.headers.get("allow")).toBe("POST");
   });
 });
+
+describe("JavaScript error reports (OBS-001)", () => {
+  const jsError = (body) => ({ type: "js-error", body });
+
+  it("logs the site's own errors as warnings, with the page trace and no query strings", async () => {
+    const res = await post(jsError({
+      kind: "error", message: "TypeError: x is undefined", line: 12, column: 7,
+      source: "https://jayantgoswami.com/assets/h/main.abc123.js?v=1",
+      page: "https://jayantgoswami.com/work?email=a@b.c", feature: null,
+    }), { type: "application/json" });
+    expect(res.status).toBe(204);
+    expect(logs.at(-1)).toMatchObject({
+      event: "js.error", level: "warn", origin: "site", page_trace_id: TRACE, kind: "error",
+      source: "https://jayantgoswami.com/assets/h/main.abc123.js", document: "https://jayantgoswami.com/work",
+      line: 12, column: 7, message: "TypeError: x is undefined",
+    });
+  });
+
+  it("records which feature switched itself off", async () => {
+    await post(jsError({ kind: "feature", message: "boom", page: "https://jayantgoswami.com/", feature: "menu" }), { type: "application/json" });
+    expect(logs.at(-1)).toMatchObject({ event: "js.error", kind: "feature", feature: "menu", origin: "site" });
+  });
+
+  it("logs errors from other origins at info, and sanitises every field", async () => {
+    await post(jsError({
+      kind: "<script>", message: "x".repeat(500) + "\u0000", line: -4, column: "7",
+      source: "https://evil.example/a.js", page: "https://jayantgoswami.com/", feature: { a: 1 },
+    }), { type: "application/json" });
+    const last = logs.at(-1);
+    expect(last).toMatchObject({ event: "js.error", level: "info", origin: "other", kind: "other", line: null, column: null });
+    expect(last.message.length).toBeLessThanOrEqual(201);
+    expect(last.message).not.toContain("\u0000");
+  });
+
+  it("redacts personal data in messages", async () => {
+    await post(jsError({ kind: "error", message: "failed for jane.doe@example.com", page: "https://jayantgoswami.com/" }), { type: "application/json" });
+    expect(logs.at(-1).message).not.toContain("jane.doe@example.com");
+  });
+});

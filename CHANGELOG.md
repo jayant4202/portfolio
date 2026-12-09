@@ -17,6 +17,40 @@ deploy.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-10
+
+### Changed
+- **Home and About:** removed the "Product Manager · AI-native" label (UX-009). The home headline
+  moved up into its place; the About profile card shows the name only.
+- **Background (UX-010):** one neural network now spans the whole page, so the middle is no longer
+  empty. It has jittered nodes, nearest-neighbour links, three slow data streams and signal pulses.
+  The centre is dimmed rather than cleared, with a soft glow behind the headline. Reduced-motion users
+  get the static version.
+
+### Added
+- **Browser error reports (OBS-001):** errors in the site's own scripts are sent to `/api/report` and
+  logged as `js.error`, with the page's trace ID. At most 3 per page view; no query strings, stack
+  traces or cookies.
+- **Menu fallback (UX-005):** if `main.js` fails to load, phone visitors still get the menu links.
+- Unit tests that keep published images and PDFs free of identifying metadata.
+
+### Performance
+- **CSS and JavaScript are minified at build time (PERF-003)** with esbuild: 46.8 KB → 32.2 KB in
+  total. Eleven unused CSS rule groups removed. Lighthouse: 100 in every category on all six audited
+  pages.
+
+### Security and privacy
+- **Repository scan (SEC-011):** no secrets found. Removed photo metadata losslessly and blanked
+  identifying PDF metadata. Reworded docs that stated the current DNS setup.
+
+### Fixed
+- **Lighthouse reports are uploaded again (TEST-003):** they were written to a hidden folder, which
+  GitHub's upload step skips.
+
+### Owner action
+- **Cloudflare Pages must install dependencies:** make sure `SKIP_DEPENDENCY_INSTALL` is not set
+  (OPS-004). The build now needs esbuild.
+
 ## [1.7.3] - 2026-12-09
 
 Security hardening from an external scan of the live site (urlscan.io). The scan found nothing
@@ -430,8 +464,8 @@ Security sanity pass on the live site.
   the demo video plays under COEP.
 
 ### Known / pending (Cloudflare dashboard)
-- `www.jayantgoswami.com` has no DNS record yet.
-- DNSSEC, CAA and email anti-spoofing records are not set (see docs/OPERATIONS.md).
+- DNS and account hardening items for the owner, tracked privately as SEC-007 (general guidance in
+  docs/OPERATIONS.md). _Wording changed in 1.8.0 so the public log no longer states the current DNS setup._
 
 ## [1.2.0] - 2026-11-22
 

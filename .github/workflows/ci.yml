@@ -111,5 +111,7 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: lighthouse
-          path: .lighthouseci
+          # Not .lighthouseci: upload-artifact skips hidden folders by default, so nothing was uploaded (TEST-003).
+          path: lighthouse-results
+          if-no-files-found: error
           retention-days: 14

@@ -9,7 +9,7 @@
 # To embed a hosted prototype later, change frame-src 'none' to that host in BOTH files.
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-cb3IUyR+Oz0jza1YRTgCVeQlaGV42fn1uWcD2Sm4hX0=' https://static.cloudflareinsights.com 'report-sample'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests; report-uri /api/report; report-to csp
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-OWTJ0K9AgYJX5tviEWuhutbDhUUM9MW4HBlrPIVHSWw=' https://static.cloudflareinsights.com 'report-sample'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'none'; worker-src 'none'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests; report-uri /api/report; report-to csp
   Reporting-Endpoints: csp="/api/report"
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

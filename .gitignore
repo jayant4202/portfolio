@@ -8,5 +8,6 @@ test-results/
 playwright-report/
 blob-report/
 .lighthouseci/
+lighthouse-results/
 coverage/
 playwright-report-live/

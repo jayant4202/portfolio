@@ -52,6 +52,14 @@ CSP report log (`event: "csp.violation"`): `page_trace_id`, `origin` (`browser-e
 `report-uri`), `document`, `directive`, `blocked`, `source`, `line`, `disposition`, `sample` (first 60 characters of a blocked inline script). Related events:
 `csp.report.empty` and `csp.report.rate_limited`.
 
+Browser error log (`event: "js.error"`, since 1.8.0, OBS-001): sent by `main.js` for errors in the
+site's own scripts and for features that switched themselves off. Fields: `page_trace_id`, `origin`
+(`site` at `warn` when the page and script are on this domain; otherwise `other` at `info`), `kind`
+(`error`, `rejection` or `feature`), `document`, `source` (both without query strings), `line`,
+`column`, `message` (200 characters, personal data redacted) and `feature`. At most 3 per page view.
+The tunable is `MAX_ERROR_REPORTS` in `main.js`. Find them with
+`… | jq -c 'select(.event == "js.error" and .origin == "site")'`.
+
 ### Privacy by design
 
 Never logged: IP addresses, cookies, request bodies, query strings, or full referrer URLs (only

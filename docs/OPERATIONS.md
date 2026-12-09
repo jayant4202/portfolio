@@ -12,7 +12,7 @@ visitors see go through a release branch and pull request first (see **Release**
 | Build output directory | `dist` |
 | Root directory | *(repository root)* |
 | Environment variable (Production) | `SITE_URL` = `https://jayantgoswami.com` (no trailing slash) |
-| Environment variable (Production and Preview) | `SKIP_DEPENDENCY_INSTALL` = `1`. `package.json` holds dev-only test tools and the build needs none of them; skipping the install makes deploys faster and removes npm as a deploy-time dependency |
+| Environment variable `SKIP_DEPENDENCY_INSTALL` | **Leave unset** (and delete it if it exists). Since 1.8.0 the build minifies CSS and JavaScript with esbuild, a dev dependency, so Cloudflare must install dependencies. If it is set, the build fails with "esbuild is missing" and the previous version stays live (OPS-004) |
 | Settings → Runtime → Fail open / closed | **Fail open** (static pages keep serving if the Functions quota is ever exhausted) |
 | Custom domains | `jayantgoswami.com` and `www.jayantgoswami.com` (the middleware 301s `www` to the apex) |
 

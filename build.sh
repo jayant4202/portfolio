@@ -67,6 +67,21 @@ done
 THEME_INLINE="$theme_inline" perl -0pi -e 's#<script src="/assets/js/theme\.js"></script>#<script>$ENV{THEME_INLINE}</script>#g' $HTML_FILES
 if grep -l 'src="/assets/js/theme.js"' $HTML_FILES; then fail "theme.js still loaded as a file in the pages above"; fi
 
+# 2a''. Minify stylesheets and scripts (PERF-003) before they are hashed, so content hashes and
+#       integrity checks cover exactly the bytes visitors download. theme.js is inlined above and stays
+#       as written (its CSP hash is computed from the source). esbuild is a dev dependency: Cloudflare
+#       Pages installs it during the build, so SKIP_DEPENDENCY_INSTALL must stay unset (OPS-004).
+ESBUILD=node_modules/.bin/esbuild
+[[ -x "$ESBUILD" ]] || fail "esbuild is missing: run npm ci (on Cloudflare Pages, leave SKIP_DEPENDENCY_INSTALL unset)"
+min_before=0; min_after=0
+while IFS= read -r f; do
+  min_before=$((min_before + $(wc -c < "$f")))
+  "$ESBUILD" "$f" --minify --charset=utf8 --legal-comments=none --log-level=warning --allow-overwrite --outfile="$f" \
+    || fail "could not minify ${f#"$OUT"}"
+  min_after=$((min_after + $(wc -c < "$f")))
+done < <(find "$OUT/assets/css" "$OUT/assets/js" -type f \( -name '*.css' -o -name '*.js' \) ! -name 'theme.js')
+echo "Minified CSS and JS: ${min_before} → ${min_after} bytes"
+
 # 2a'. Pages are served at extensionless URLs (/work); Cloudflare 308-redirects /work.html there.
 #      Linking or canonicalising to .html makes Google see redirects and duplicates, so forbid it.
 html_urls=$(grep -hoE '(href|content)="(https?://[^"/]+)?/[^"]*\.html(#[^"]*)?"' $HTML_FILES | grep -vE '="https?://' || true)

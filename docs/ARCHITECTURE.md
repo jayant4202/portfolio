@@ -46,7 +46,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
-| `main.js` | Theme picker, menu, filters, media fallbacks | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts |
+| `main.js` | Theme picker, menu, filters, media fallbacks, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
 
 ### Hosted prototypes
 
@@ -123,6 +123,10 @@ the header.
 **Extensionless URLs.** Cloudflare Pages serves `/work.html` at `/work` and redirects the former.
 Canonicals, the sitemap and links all use the extensionless form, which the build enforces, so
 search engines never see a canonical that redirects. "System" defers to `prefers-color-scheme`.
+
+**Minified, then hashed (1.8.0).** `build.sh` minifies CSS and `main.js` with esbuild first, so the
+content hash and SRI below cover exactly the minified bytes visitors download (D12). `theme.js` is
+inlined unminified because the CSP allows it by the hash of its source.
 
 **Content-hashed asset filenames plus SRI.** Every CSS, JS and image file is served from
 `/assets/h/<name>.<sha256 of file + _headers>.<ext>` with a one-year `immutable` cache. SRI makes any

@@ -123,6 +123,14 @@ code is affected, so the alert list stays at zero and a new alert stands out. Th
 (SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
 parsed scheme, exact host and path.
 
+### Published files
+
+Photos are published without EXIF, XMP or IPTC metadata (location, camera, software), and PDFs
+without local paths or tool identifiers in their metadata. `tests/unit/assets.test.js` enforces both;
+`scripts/strip-metadata.mjs` removes photo metadata without re-encoding. Browser error reports
+(OBS-001) carry no query strings, stack traces or cookies, and pass through the same size caps,
+rate limits and personal-data redaction as CSP reports.
+
 ### External scans
 
 After a release that changes headers, scan the live site with an external scanner (for example

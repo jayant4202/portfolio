@@ -96,6 +96,23 @@ train models needs permission. The boundary is listed file by file in [LICENSE](
 **Why:** Sharing the engineering is useful and costs nothing; licensing a person's resume, photo and
 client-facing work for reuse would be a mistake that can't be undone once copies exist.
 
+### D12. Minify with esbuild at build time (1.8.0)
+**Context:** CSS and JavaScript shipped with comments and whitespace (PERF-003).
+**Decision:** `build.sh` minifies with esbuild, pinned as a dev dependency, before content hashing and
+SRI. `theme.js` is left as written, because its CSP hash is computed from the source.
+**Why:** a hand-written minifier risks breaking JavaScript. esbuild is one self-contained binary with
+no runtime dependencies. The cost is that Cloudflare must install dependencies during the build
+(OPS-004). The build fails clearly, and safely, if esbuild is missing.
+
+### D13. A full-page background, dimmed in the centre (1.8.0)
+**Context:** the 1.7.1 background kept the centre clear for text, which left the middle looking empty
+(UX-010).
+**Decision:** one network across the whole page, with nodes on a jittered grid linked to their nearest
+neighbours, plus three data streams. A mask dims the centre to 42% instead of clearing it, and a soft
+glow sits behind the headline.
+**Why:** text contrast is unchanged (the graph is very faint behind text), the page reads as one
+system, and one drawing fits every screen shape, so the portrait-screen workaround is gone.
+
 ## Decision log (all dated decisions)
 
 Moved here from ROADMAP.md in 1.7.1. Newest last.
@@ -130,3 +147,6 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-09 | Neural-network background and one card system (D9, D10) | A calmer, more professional look; the result sits in the same place on every card |
 | 2026-12-09 | MIT for code, all rights reserved for content (D11) | Share the engineering without licensing personal and client-facing material |
 | 2026-12-09 | Unit-test the live suite's console filters with real browser messages | A stricter matcher silently stopped recognising Chromium's and Firefox's wording (TEST-007) |
+| 2026-12-10 | Minify CSS and JS with esbuild at build time (D12) | PERF-003; the build now needs dependencies installed |
+| 2026-12-10 | Full-page background, centre dimmed not cleared (D13) | UX-010: the middle looked empty |
+| 2026-12-10 | Remove the hero label on Home and About | Owner request (UX-009) |

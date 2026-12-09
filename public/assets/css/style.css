@@ -72,15 +72,16 @@ a:hover { color: var(--accent); }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 12px; }
   .nav-actions .btn { display: none; }
-  /* Without JavaScript (no data-theme on <html>) the menu button can't open anything, so show the links
+  /* Without JavaScript (no data-theme on <html>), or when main.js failed to set up the menu (data-menu=
+     "fallback", set by the head script; UX-005), the menu button can't open anything, so show the links
      as a second row instead of hiding them behind a dead button. */
-  html:not([data-theme]) .nav { flex-wrap: wrap; height: auto; min-height: 64px; row-gap: 0; }
-  html:not([data-theme]) .menu-toggle { display: none; }
-  html:not([data-theme]) .nav-links { display: flex; position: static; order: 3; width: 100%; flex-direction: row; flex-wrap: wrap; background: none; border: 0; padding: 0 0 8px; }
-  html:not([data-theme]) .nav-links a { padding: 8px 10px; }
+  :is(html:not([data-theme]), html[data-menu="fallback"]) .nav { flex-wrap: wrap; height: auto; min-height: 64px; row-gap: 0; }
+  :is(html:not([data-theme]), html[data-menu="fallback"]) .menu-toggle { display: none; }
+  :is(html:not([data-theme]), html[data-menu="fallback"]) .nav-links { display: flex; position: static; order: 3; width: 100%; flex-direction: row; flex-wrap: wrap; background: none; border: 0; padding: 0 0 8px; }
+  :is(html:not([data-theme]), html[data-menu="fallback"]) .nav-links a { padding: 8px 10px; }
 }
 /* Filter buttons need JavaScript; without it every card is already shown, so hide the dead buttons. */
-html:not([data-theme]) .filters { display: none; }
+:is(html:not([data-theme]), html[data-js="off"]) .filters { display: none; }
 
 /* ---------- Buttons ---------- */
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .12s ease, background .12s ease; font-family: inherit; }
@@ -96,8 +97,7 @@ html:not([data-theme]) .filters { display: none; }
 
 /* ---------- Hero ---------- */
 .hero { padding: 88px 0 56px; }
-.eyebrow { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); padding: 6px 12px; border-radius: 999px; }
-.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -.03em; margin: 18px 0 16px; max-width: 20ch; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; letter-spacing: -.03em; margin: 0 0 16px; max-width: 20ch; }
 .hero h1 .grad { background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -128,8 +128,6 @@ section { padding: 56px 0; }
 .tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
 .tag.type { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 .card .actions { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
-.metric-row { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
-.metric-row b { color: var(--accent); font-size: 1.05rem; }
 
 /* ---------- Filters ---------- */
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0; }
@@ -137,8 +135,6 @@ section { padding: 56px 0; }
 .filter[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 
 /* ---------- About / resume ---------- */
-.two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
-@media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
 .panel h3 { margin-top: 0; }
 .timeline { list-style: none; padding: 0; margin: 0; }
@@ -187,18 +183,15 @@ dialog.demo-modal::backdrop { background: rgba(5, 10, 20, .6); }
 .nav-links .nav-mobile-only { display: none; }
 @media (max-width: 820px) { .nav-links .nav-mobile-only { display: list-item; } }
 .demo-fallback { padding: 14px 16px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 15px; }
-.demo-modal-status { font-size: 13px; color: var(--muted); margin: 0 12px; flex: 1; }
 
 /* ---------- v2: hero with photo, credentials, cards ---------- */
 .hero { padding: 72px 0 40px; }
 .about-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 24px; box-shadow: var(--shadow); background: var(--surface-2); }
 figure.no-photo { aspect-ratio: 1 / 1; border-radius: 24px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: grid; place-items: center; }
 figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 64px; font-weight: 800; }
-.credential-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
 .credential { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); font-size: 14px; color: var(--muted); }
 .credential.edu { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--accent-soft); }
 .credential.edu strong { color: var(--accent); }
-.credential-label { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); }
 .stats { margin-top: 48px; }
 @media (max-width: 820px) {
   .hero { padding: 40px 0 32px; }
@@ -218,13 +211,11 @@ figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 
 .card.linked:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .card.linked h3 a:focus-visible { outline: none; }
 .card h3 a:hover { color: var(--text); }
-.grid-single { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
 .section-link { font-weight: 600; text-decoration: none; }
 
 /* Work page */
 .filters .count { display: inline-block; min-width: 1.6em; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: 12px; text-align: center; }
 .filter[aria-pressed="true"] .count { background: color-mix(in srgb, var(--bg) 25%, transparent); color: inherit; }
-.filter-status { margin: -8px 0 8px; font-size: 14px; color: var(--muted); }
 .group-title { font-size: 1.3rem; margin: 24px 0 16px; }
 #main.container > section { padding: 16px 0 32px; }
 
@@ -237,10 +228,6 @@ figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 
 .grid-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 720px) { .grid-pair { grid-template-columns: minmax(0, 1fr); } }
 .demo-title { font-size: 1.4rem; margin: 0; letter-spacing: -.01em; }
-.demo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 4px 0 0; }
-.demo-facts div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
-.demo-facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
-.demo-facts dd { margin: 4px 0 0; font-size: 15px; }
 .more-note { color: var(--muted); margin-top: 20px; }
 
 /* About page */
@@ -248,7 +235,6 @@ figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 
 .edu-panel h3 { margin: 10px 0 4px; }
 .edu-panel p { margin: 0; color: var(--muted); }
 .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.skill-label { margin: 12px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--muted); }
 .timeline h3 { font-size: 1.05rem; }
 
 /* ---------- v3: consistent layout system ---------- */
@@ -266,8 +252,6 @@ figure.no-photo::before { content: attr(data-initials); color: #fff; font-size: 
 .article > .summary { max-width: 760px; }
 .hero-copy > * { max-width: 820px; }
 .hero h1 { max-width: 22ch; }
-.highlight-line { max-width: 62ch; margin: -8px 0 24px; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; color: var(--text); font-size: 1rem; }
-.highlight-label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
 .page-head p + p { margin-top: 14px; }
 
 /* About: text left, photo + cards right */
@@ -297,10 +281,15 @@ img, video { max-width: 100%; }
 /* ---------- v4: background story, KPI trends, tighter spacing, About redesign ---------- */
 /* Background (v1.7.1): soft colour glows plus a sparse neural network on the page edges (ai-network.svg,
    made by scripts/make-background.mjs). Fixed, decorative, behind everything, never blocks clicks. */
+/* Background: one network across the page (scripts/make-background.mjs) over soft colour glows,
+   including one behind the headline so the middle never looks empty. Reduced motion swaps in the
+   static drawing; only --bg-art changes. */
 body::before {
+  --bg-art: url("/assets/img/ai-network.svg");
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    url("/assets/img/ai-network.svg") center / cover no-repeat,
+    var(--bg-art) center / cover no-repeat,
+    radial-gradient(760px 420px at 50% 22%, color-mix(in srgb, var(--accent-2) 10%, transparent), transparent 72%),
     radial-gradient(900px 520px at 8% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
     radial-gradient(800px 560px at 100% 18%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
     radial-gradient(900px 600px at 55% 115%, color-mix(in srgb, #a78bfa 12%, transparent), transparent 70%);
@@ -308,11 +297,7 @@ body::before {
 }
 :root[data-theme="light"] body::before { opacity: .75; }
 @media (prefers-color-scheme: light) { :root[data-theme="system"] body::before { opacity: .75; } }
-@media (max-aspect-ratio: 1/1) { body::before { background-size: auto 100%, auto, auto, auto; background-position: 8% center, 0 0, 0 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { body::before { background-image: url("/assets/img/ai-network-static.svg"),
-    radial-gradient(900px 520px at 8% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(800px 560px at 100% 18%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 70%),
-    radial-gradient(900px 600px at 55% 115%, color-mix(in srgb, #a78bfa 12%, transparent), transparent 70%); } }
+@media (prefers-reduced-motion: reduce) { body::before { --bg-art: url("/assets/img/ai-network-static.svg"); } }
 @media print { body::before { display: none; } }
 /* Header stays readable over the animation */
 .site-header { background: color-mix(in srgb, var(--bg) 90%, transparent); }
@@ -363,7 +348,6 @@ section { padding: 36px 0; }
 .profile-card { display: grid; gap: 14px; text-align: left; }
 .profile-card .about-photo { max-width: none; }
 .profile-name { margin: 0; font-size: 1.15rem; }
-.profile-role { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
 .tile { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
 .tile-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; background: var(--surface-2); }
 .edu-panel .tile-icon { background: color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -401,7 +385,7 @@ section { padding: 36px 0; }
 .theme-picker { position: relative; }
 /* Shown from first paint when the inline theme script has run (it always sets data-theme), so the header
    doesn't shift when main.js loads. Without JavaScript there is no data-theme, and no dead button. */
-html:not([data-theme]) [data-theme-picker] { display: none; }
+:is(html:not([data-theme]), html[data-js="off"]) [data-theme-picker] { display: none; }
 .theme-menu {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 160px; padding: 6px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow);

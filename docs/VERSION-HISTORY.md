@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.8.0](#180--polish-visibility-and-performance) | 2026-12-10 | Polish, visibility and performance | Minor | 1.7.3 |
 | [1.7.3](#173--findings-from-an-external-security-scan) | 2026-12-09 | Findings from an external security scan | Patch | 1.7.2 |
 | [1.7.2](#172--ci-fixes-after-171-and-a-license) | 2026-12-09 | CI fixes after 1.7.1; license | Patch | 1.7.1 |
 | [1.7.1](#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system) | 2026-12-09 | One identity in every tab, a calmer background, one card system; reliable post-deploy tests | Patch | 1.7.0 |
@@ -35,6 +36,43 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.8.0 — Polish, visibility and performance
+
+**Why this release.** It completes the planned 1.8.0 scope and four owner requests:
+- **Planned:** the menu survives a failed script (UX-005), visitors' errors become visible
+  (OBS-001), minified assets (PERF-003) and working Lighthouse artifacts (TEST-003).
+- **Owner requests:** remove the hero label, fill the empty middle of the background, scrub
+  sensitive data from the repository, and fix errors and optimise performance.
+
+**What changed for visitors**
+- **Home:** the headline is now the first thing on the page; the label above it is gone. The About
+  card shows the name under the photo, without the label.
+- **Background:** the network spans the whole page, dimmed behind text so it stays readable.
+- **Speed:** slightly faster first load, with about 13 KB less CSS and JavaScript (about 2 KB
+  compressed).
+- **Resilience:** if the main script is ever blocked, phone visitors still get the menu links.
+
+**What changed for the owner**
+- **Error logs:** `js.error` events in Cloudflare's logs show real visitors' script errors, each
+  tied to the page view's trace ID.
+- **Build:** now needs esbuild, so `SKIP_DEPENDENCY_INSTALL` must stay unset (OPS-004).
+- **Lighthouse reports** are attached to every CI run again.
+- **Repository scan:** no secrets. Photo and PDF metadata were removed, and two docs reworded.
+  New tests keep it that way.
+
+**Decisions.** [DECISIONS.md](DECISIONS.md):
+- **D12:** minify with esbuild rather than a hand-written minifier.
+- **D13:** a full-page background, with the centre dimmed but not cleared.
+
+**Quality.** See [TESTING.md → v1.8.0](TESTING.md#v180-2026-12-10).
+
+**Rollback.** Return to **1.7.3** (Pages → Deployments → Rollback). The label and the edge-only
+background come back, and error reports stop; nothing else is lost. No data, secrets or dashboard
+settings change in this release. If the 1.8.0 build fails because `SKIP_DEPENDENCY_INSTALL` is set,
+no rollback is needed: 1.7.3 stays live. Delete the variable and retry the deployment.
 
 ---
 

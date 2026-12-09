@@ -1,4 +1,5 @@
-// POST /api/report — receives Content-Security-Policy violation reports from visitors' browsers.
+// POST /api/report — receives reports from visitors' browsers: Content-Security-Policy violations, and
+// JavaScript errors from the site's own scripts (sent by main.js; OBS-001).
 //
 // Browsers send these automatically when the page's security policy blocks something (for example a
 // browser extension injecting a script, or a real attack). Each report is logged with the trace ID of
@@ -86,6 +87,19 @@ function normalise(payload) {
         disposition: clean(b.disposition, 20),
         sample: clean(b.sample, 60),
       });
+    } else if (item.type === "js-error" && item.body && typeof item.body === "object") {
+      const b = item.body;
+      const kinds = ["error", "rejection", "feature"];
+      out.push({
+        format: "js-error",
+        kind: kinds.includes(b.kind) ? b.kind : "other",
+        document: urlWithoutQuery(b.page),
+        source: urlWithoutQuery(b.source),
+        line: Number.isInteger(b.line) && b.line >= 0 ? b.line : null,
+        column: Number.isInteger(b.column) && b.column >= 0 ? b.column : null,
+        message: clean(b.message, 200),
+        feature: clean(b.feature, 40),
+      });
     }
   }
   return out;
@@ -124,10 +138,16 @@ export async function onRequestPost({ request }) {
   try { payload = JSON.parse(text); } catch { return reject(400); }
 
   const reports = normalise(payload);
-  for (const r of reports) {
-    const origin = classify(r);
-    log(origin === "unknown" ? "warn" : "info", "csp.violation", { page_trace_id: pageTrace, origin, ...r });
+for (const r of reports) {
+  if (r.format === "js-error") {
+    // Only errors from this site's own pages and scripts are worth a warning.
+    const own = [r.document, r.source].every((u) => u == null || u.startsWith(url.origin + "/"));
+    log(own ? "warn" : "info", "js.error", { page_trace_id: pageTrace, origin: own ? "site" : "other", ...r });
+    continue;
   }
+  const origin = classify(r);
+  log(origin === "unknown" ? "warn" : "info", "csp.violation", { page_trace_id: pageTrace, origin, ...r });
+}
   if (!reports.length) log("info", "csp.report.empty", { page_trace_id: pageTrace });
   return noContent();
 }

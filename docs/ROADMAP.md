@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-09 · Current version: 1.7.3 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-09 · Current version: 1.8.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -68,12 +68,19 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 
 - Add case studies and assignments as they're completed (template: `case-studies/_template.html`).
 - Fill the remaining `<!-- ADD: -->` notes (CampaignCrafter metrics).
-- Set up the www DNS record, DNSSEC, CAA and email anti-spoofing records (docs/OPERATIONS.md).
+- Owner's DNS and account hardening checklist (SEC-007; guidance in docs/OPERATIONS.md).
 
-### Next: 1.8.0 polish and visibility
+### Next: 2.0 hosted prototypes with accounts and free trials
 
-UX-005 (menu works even if the script fails), OBS-001 (see visitors' JavaScript errors), PERF-003
-(minified CSS and JS) and TEST-003 (Lighthouse CI artifacts). Scope and status: [ISSUES.md](ISSUES.md).
+Decide OPS-003 (bot protection versus prototypes' own API calls), close SEC-007, then build metered
+trials as described in [PROTOTYPES.md](PROTOTYPES.md). Candidate polish before then: a weekly
+digest of `js.error` logs, and visual-regression screenshots now that the design is stable.
+
+### Done: polish, visibility and performance (v1.8.0, 2026-12-10)
+
+The menu works even if the script fails, visitors' JavaScript errors reach the logs, CSS and JS are
+minified, Lighthouse reports upload again, the background spans the whole page, the hero label is
+gone, and repository files are clean of identifying metadata.
 
 ### Done: brand polish and test reliability (v1.7.1, 2026-12-09)
 

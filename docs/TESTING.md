@@ -21,7 +21,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-09, v1.7.3): 151/151 unit, 241 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-10, v1.8.0): 177/177 unit, 274 end-to-end passed and 0 failed (intentional
 single-browser checks skipped elsewhere), HTML valid, Lighthouse 100 in every category on all 6 audited
 pages, live suite 122 passed and 0 failed against the release build. Results for every release are in
 [Test results by release](#test-results-by-release).
@@ -112,6 +112,22 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.8.0 (2026-12-10)
+
+**Scope:** UX-005, OBS-001, PERF-003, TEST-003, UX-009 (label removed), UX-010 (background), SEC-011
+(metadata and docs scrub), dead CSS removal. **Environment:** as v1.7.1, plus esbuild 0.28.2.
+
+| Layer | Result |
+|---|---|
+| Unit (Vitest) | **177 / 177 passed.** New: 4 for `js.error` reports (site versus other origin, sanitising, personal-data redaction, feature name), and 22 metadata checks across every published image and PDF |
+| End-to-end (Playwright, 5 projects) | **274 passed, 0 failed.** New `tests/e2e/release-1-8.spec.js`: with `main.js` blocked, phones show the menu links and the theme and filter buttons hide; with it loaded, nothing falls back; error reports (one per duplicate, none for cross-origin or extension errors, at most 3, trace ID attached, no query string); endpoint accepts a report; CSS and JS served minified; no hero label on Home or About |
+| Live suite, local release build | **122 passed, 0 failed** (no console errors or CSP violations on any page in six browsers) |
+| Lighthouse CI (6 pages, desktop) | **100 / 100 / 100 / 100 on every page**; reports written to `lighthouse-results/` (TEST-003) |
+| HTML validation, build gate | Pass. The build prints the minification result: 46,797 → 32,196 bytes |
+| Smoke against production (1.7.3, before this deploy) | **52 / 52 passed**, including SEC-009: static files send `Access-Control-Allow-Origin: https://jayantgoswami.com`, and pages send none |
+| Visual check | Screenshots of Home (dark, light, phone), About and Work: the background fills the middle and text stays readable |
+| Not verifiable locally | That Cloudflare installs esbuild during the build (OPS-004), and that `js.error` events appear in production logs. Check both after the deploy |
 
 ### v1.7.3 (2026-12-09)
 

@@ -60,6 +60,7 @@ build.sh                    Build + release gate (see below)
 scripts/optimize-images.mjs Regenerates all photo sizes/formats (`npm run images`)
 scripts/make-icons.mjs      Browser-tab and home-screen icons from the profile photo (also `npm run images`)
 scripts/make-background.mjs The decorative neural-network background SVGs (`npm run background`)
+scripts/strip-metadata.mjs  Removes EXIF/XMP/IPTC from photos without re-encoding
 assets-src/                 Image sources that are not published (social preview, video poster)
 .githooks/pre-commit        Blocks commits containing secrets or failing the release gate
 scripts/smoke.sh            Live-site smoke test (run after every deploy and daily by CI)

@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-09 · Current release: 1.7.3_
+_Last updated: 2026-12-09 · Current release: 1.8.0_
 
 ## How to read it
 
@@ -35,11 +35,7 @@ described in [SECURITY.md](../SECURITY.md).
 | OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
 | OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
 | OPS-008 | On the custom domain, Cloudflare injects a per-request bot-detection inline script (Bot Fight Mode JavaScript detections); the strict CSP blocks it and browsers log a CSP error. No visible effect | Low | Accepted | Can't be allowed by hash (content changes per request); `unsafe-inline` would weaken the CSP. The live suite tolerates exactly this and records it. Goes away if Bot Fight Mode is turned off (OPS-003) | — |
-| UX-005 | If `main.js` fails to load while JavaScript is on, the phone menu button does nothing. Rare: content-hashed files make a partial deploy a 404, never a broken file | Low | Open | Show the menu links whenever the menu script hasn't started within a few seconds | 1.8.0 |
-| OBS-001 | JavaScript errors in visitors' browsers are only logged to their console; we never see them | Low | Open | Send a small, PII-free error report to `/api/report` (same rate limits and redaction) | 1.8.0 |
-| PERF-003 | The stylesheet (8 KB compressed) blocks first paint; it isn't minified | Low | Open | Minify CSS and JS in `build.sh`; consider inlining above-the-fold CSS. Mobile LCP is already 0.9 s (lab) | 1.8.0 |
-| TEST-003 | Lighthouse CI's artifact upload warns that `.lighthouseci` doesn't exist | Low | Open | Write results to that folder, or drop the upload step | 1.8.0 |
-| OPS-004 | Cloudflare's build installs all dev tools on every deploy (`SKIP_DEPENDENCY_INSTALL` not set) | Low | Owner action | Pages project → Settings → Variables: `SKIP_DEPENDENCY_INSTALL=1` | Any time |
+| OPS-004 | `SKIP_DEPENDENCY_INSTALL` must stay **unset** on Cloudflare Pages: since 1.8.0 the build needs esbuild (a dev dependency) to minify CSS and JavaScript. Earlier docs recommended setting it | Low | Owner action | Pages project → Settings → Variables: make sure `SKIP_DEPENDENCY_INSTALL` does not exist. If it does, the 1.8.0 build fails safely ("esbuild is missing") and 1.7.3 stays live | Before pushing 1.8.0 |
 | OPS-005 | Cloudflare's cache still holds copies of retired URLs (old `?v=` file URLs; the authoring template) | Low | Owner action | Mitigated: the template now always answers 404 (SEC-003), and the others carry a canonical header. To clear them: Caching → Purge Everything | Any time |
 | OPS-006 | The pre-commit hook (gitleaks secret scan + build gate) isn't enabled on the owner's Mac | Low | Owner action | `git config core.hooksPath .githooks` (needs the Xcode command line tools) | Any time |
 | SEC-006 | HSTS preload: the header has `preload`, but the domain isn't on browsers' built-in list | Low | Owner action | Submit at hstspreload.org once every current and future subdomain is HTTPS-only. Takes months to undo | Owner's call |
@@ -50,11 +46,23 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
 
+## Fixed in 1.8.0 (2026-12-10)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| UX-005 | If `main.js` failed to load while JavaScript was on, the phone menu button did nothing | Low | The inline head script checks at the page's `load` event, after `main.js` has either run or failed. If the menu wasn't set up, the page shows the menu links as it does without JavaScript, and hides the theme and filter buttons, which need the script. Nothing changes and nothing shifts when the script works |
+| OBS-001 | JavaScript errors in visitors' browsers were only logged to their console | Low | `main.js` reports errors in the site's own scripts, and features that switch themselves off, to `/api/report`. At most 3 per page view, duplicates dropped. Sends the message, script path, line and the page's trace ID; no query strings, stack traces or cookies. Logged as `js.error` (docs/OBSERVABILITY.md) |
+| PERF-003 | CSS and JavaScript weren't minified | Low | `build.sh` minifies them with esbuild before hashing, so integrity hashes cover the minified files: CSS 34 KB → 25 KB, main script 12 KB → 7 KB. Eleven unused CSS rule groups removed |
+| TEST-003 | Lighthouse CI's artifact upload found no files | Low | Cause: the reports were in `.lighthouseci`, and GitHub's upload step skips hidden folders. Reports now go to `lighthouse-results/` (git-ignored), and the upload fails if it's empty |
+| UX-009 | Owner request: remove the "Product Manager · AI-native" label above the home headline and under the About photo | Low | Removed. The home headline moved up into its place; the About profile card shows the name only |
+| UX-010 | The background was empty in the middle of every page, with the network only at the left and right edges | Low | A new network spans the whole page: nodes on a jittered grid, nearest-neighbour links, and three slow data streams. The centre is dimmed to 42%, not cleared, plus a soft glow behind the headline. One drawing for every screen shape |
+| SEC-011 | Owner request: remove sensitive data from repository files | Low | Scanned every tracked file for secrets, keys, IP addresses, emails, phone numbers, account IDs and DNS or certificate details: no secrets found. Removed photo metadata (EXIF and IPTC; no location) without re-encoding the image, and blanked identifying PDF metadata (Canva design IDs, an OS build number) without changing the PDF layout. Reworded two docs that stated the current DNS setup. New unit tests keep published images and PDFs metadata-clean. Not changed: the resume's contact details (owner decision, 2026-11-26) and git history |
+
 ## Fixed in 1.7.3 (2026-12-09)
 
 | ID | Issue | Severity | Fix |
 |---|---|---|---|
-| SEC-009 | Every response carried `Access-Control-Allow-Origin: *`, which Cloudflare Pages adds by default (found by an external urlscan.io scan). Any website's scripts could read the site's responses. No cookies or private data exist, so nothing sensitive was exposed, but nothing needs cross-origin reads either | Low | The middleware removes it from every page and edge response. For static files, `_headers` pins it to the site's own origin (Cloudflare documents overriding its defaults, not removing them). The local emulator ignores that override, so the production smoke test reports what static files actually send. Unit, end-to-end, smoke and build-gate checks |
+| SEC-009 | Every response carried `Access-Control-Allow-Origin: *`, which Cloudflare Pages adds by default (found by an external urlscan.io scan). Any website's scripts could read the site's responses. No cookies or private data exist, so nothing sensitive was exposed, but nothing needs cross-origin reads either | Low | The middleware removes it from every page and edge response. For static files, `_headers` pins it to the site's own origin (Cloudflare documents overriding its defaults, not removing them). The local emulator ignores that override; production honours it (verified after the 1.7.3 deploy: static files send `https://jayantgoswami.com`, pages send no header). Unit, end-to-end, smoke and build-gate checks |
 | SEC-008 (follow-up) | Code scanning alert #1 was re-checked for 1.7.3. The alert page needs a GitHub sign-in, so it was checked through the code: no URL check by substring and no unescaped host pattern remains, the workflows use least-privilege permissions with no untrusted code checkout, and CodeQL passed on 1.7.2. The owner confirms the alert shows *Fixed* | — | No code change |
 
 ## Fixed in 1.7.2 (2026-12-09)
@@ -126,15 +134,16 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.7.3** (this release) | External scan findings | SEC-009; SEC-010 accepted |
+| **1.8.0** (this release) | Polish, visibility and performance | UX-005, OBS-001, PERF-003, TEST-003, UX-009, UX-010, SEC-011 |
+| **1.7.3** | External scan findings | SEC-009; SEC-010 accepted |
 | **1.7.2** | CI fixes after 1.7.1; license | TEST-007, TEST-008 |
 | **1.7.1** | Brand polish and post-deploy test reliability | SEC-008, TEST-005, TEST-006, OPS-013, UX-006, UX-007, UX-008; SEO-004 accepted |
 | **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
-| **1.8.0** | Polish and visibility | UX-005, OBS-001, PERF-003, TEST-003 |
 | **2.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](ROADMAP.md) |
-| Owner, any time | Dashboard and account settings | OPS-004, OPS-005, OPS-006, SEC-006, SEO-003 validation |
+| Owner, before pushing 1.8.0 | Build setting | OPS-004 |
+| Owner, any time | Dashboard and account settings | OPS-005, OPS-006, SEC-006, SEO-003 validation |
 
 ## Measured baseline (2026-12-05, PageSpeed Insights, home page)
 
