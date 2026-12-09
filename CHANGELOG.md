@@ -49,6 +49,8 @@ browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/VERSIO
 ### Fixed
 - **Live suite false failures on `pages.dev` deployments (OPS-010).** Cloudflare Web Analytics' endpoint rejects beacons
   from `pages.dev` hosts; the suite now tolerates exactly those errors there (never on jayantgoswami.com).
+- **Production deploys had stopped (OPS-012).** Cloudflare's production branch was still `main` after the rename to
+  `portfolio-main`; fixed in the Cloudflare dashboard before this release.
 - **CI and the post-deploy smoke test didn't run on pushes (OPS-009).** Both workflows listened to
   `main`, but the default branch is `portfolio-main`; only the daily scheduled smoke run still ran.
 

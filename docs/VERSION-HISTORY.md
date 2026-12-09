@@ -64,6 +64,9 @@ device and on slow networks.
   alignment, security headers, private files, the outbound-link allow-list, axe, and that every linked
   prototype is up with secure headers. It runs after the smoke test in `smoke.yml`, and against pull
   request previews in the new `preview.yml`.
+- **Fixed: production deploys had stopped.** Cloudflare's production branch was still `main` after the GitHub
+  branch was renamed to `portfolio-main`, so pushes only built previews (OPS-012). The owner set it to
+  `portfolio-main` in the dashboard before this release; the release steps now check it.
 - **Fixed: CI and the smoke test stopped running on pushes** after the default branch became
   `portfolio-main`, because both workflows still listened to `main` (OPS-009). Both now listen to
   `portfolio-main`.
@@ -98,5 +101,5 @@ TEST-003).
 then revert the 1.7.0 merge commit on `portfolio-main` in GitHub Desktop. Effects: the case study,
 demo card and home card disappear and `/case-studies/oauth-atlas` returns 404; the workflow trigger fix
 stays only until the revert is pushed, and the revert brings back OPS-009 (re-apply the trigger change in
-the fix release). OAuth Atlas itself keeps running; roll it back separately only if it's the problem
+the fix release). Dashboard changes made for this release (production branch `portfolio-main`, Preview `SITE_URL`) are not undone by a rollback and should stay. OAuth Atlas itself keeps running; roll it back separately only if it's the problem
 ([ROLLBACK.md](ROLLBACK.md) §4).

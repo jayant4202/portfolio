@@ -34,6 +34,7 @@ Then check [securityheaders.com](https://securityheaders.com) (target A+) and
 
 ## Release
 
+0. Once per project, and after any branch rename: Pages → Settings → Build → Branch control → **Production branch** must be `portfolio-main` (OPS-012).
 1. Branch: `release/vX.Y.Z-<topic>` from `portfolio-main`; run `npm run check` and `npm run lighthouse`.
 2. In GitHub Desktop: commit, **Publish branch**, **Create Pull Request**. CI runs; Cloudflare builds a
    preview (Settings → Builds → Branch control must allow preview branches, and the **Preview**
