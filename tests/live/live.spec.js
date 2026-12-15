@@ -151,7 +151,7 @@ test.describe("security (once per run)", () => {
   });
 
   test("every outside link is on the allow-list and new tabs are opened safely", async ({ page }) => {
-    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
+    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas|\/lending-atlas)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
     const host = new URL(process.env.LIVE_BASE_URL).host;
     for (const path of PAGES) {
       await page.goto(path);
@@ -188,11 +188,17 @@ test.describe("hosted prototypes (cross-site)", () => {
       }
     }
     expect(targets.size, "prototype links found").toBeGreaterThan(0);
+    // Cloudflare may challenge CI runners on the custom domains, so each prototype can be probed on an
+    // address that serves the same Worker: PROTOTYPE_PROBE_URLS="<subdomain>=<url>,..." (e.g.
+    // "lending-atlas=https://lending-atlas.example.workers.dev"). PROTOTYPE_PROBE_URL still works when
+    // the site links to one prototype only.
+    const probes = new Map((process.env.PROTOTYPE_PROBE_URLS || "").split(",").map((p) => p.trim().split("=")).filter(([k, v]) => k && v));
     for (const origin of targets) {
-      const probe = process.env.PROTOTYPE_PROBE_URL && targets.size === 1 ? process.env.PROTOTYPE_PROBE_URL : origin;
+      const probe = probes.get(new URL(origin).hostname.split(".")[0])
+        || (process.env.PROTOTYPE_PROBE_URL && targets.size === 1 ? process.env.PROTOTYPE_PROBE_URL : origin);
       const res = await request.get(probe + "/");
       if (res.headers()["cf-mitigated"] === "challenge") {
-        testInfo.annotations.push({ type: "warning", description: `${origin} challenged this machine as a bot; set PROTOTYPE_PROBE_URL` });
+        testInfo.annotations.push({ type: "warning", description: `${origin} challenged this machine as a bot; set PROTOTYPE_PROBE_URLS` });
         continue;
       }
       expect(res.status(), origin).toBe(200);
@@ -210,7 +216,7 @@ test.describe("hosted prototypes (cross-site)", () => {
     const link = page.getByRole("link", { name: "Try it live ↗" }).first();
     const [popup] = await Promise.all([context.waitForEvent("page"), link.click()]);
     await popup.waitForLoadState("domcontentloaded").catch(() => {});
-    expect(popup.url()).toMatch(/^https:\/\/oauth-atlas\.apps\.jayantgoswami\.com\//);
+    expect(popup.url()).toMatch(/^https:\/\/lending-atlas\.apps\.jayantgoswami\.com\//);
     // rel=noopener: the prototype can't reach back into the portfolio tab.
     expect(await popup.evaluate(() => window.opener)).toBeNull();
     await popup.close();
@@ -252,7 +258,7 @@ test.describe("slow network @network", () => {
     await cdp.send("Network.enable");
     // Roughly "Slow 3G": 400 ms latency, ~50 KB/s down, ~20 KB/s up.
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 400, downloadThroughput: 50 * 1024, uploadThroughput: 20 * 1024 });
-    for (const path of ["/", "/demos", "/case-studies/oauth-atlas"]) {
+    for (const path of ["/", "/demos", "/case-studies/oauth-atlas", "/case-studies/lending-atlas"]) {
       const start = Date.now();
       await page.goto(path, { waitUntil: "domcontentloaded", timeout: 45_000 });
       await expect(page.locator("h1")).toBeVisible({ timeout: 20_000 });

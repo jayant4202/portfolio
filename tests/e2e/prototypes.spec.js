@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-// Hosted prototypes (v1.7.0: OAuth Atlas). Regression tests for how the portfolio presents and links
-// to a prototype on every page that features it. The prototype itself runs on its own Worker and is
-// tested by its own repository and by the post-deploy live suite (tests/live/).
-const LIVE = "https://oauth-atlas.apps.jayantgoswami.com/";
-const REPO = "https://github.com/jayant4202/oauth-atlas";
+// Hosted prototypes (v1.7.0: OAuth Atlas; v1.10.0: Lending Atlas). Regression tests for how the
+// portfolio presents and links to each prototype on every page that features it. The prototypes run
+// on their own Workers and are tested by their own repositories and by the post-deploy live suite
+// (tests/live/). To add a prototype, add it to PROTOTYPES (newest first, matching page order).
+const PROTOTYPES = [
+  { name: "Lending Atlas", slug: "lending-atlas", anchor: "la-h" },
+  { name: "OAuth Atlas", slug: "oauth-atlas", anchor: "oa-h" },
+].map((p) => ({ ...p, live: `https://${p.slug}.apps.jayantgoswami.com/`, repo: `https://github.com/jayant4202/${p.slug}` }));
 
 async function expectSafeNewTab(link, href) {
   await expect(link).toHaveAttribute("href", href);
@@ -14,29 +17,36 @@ async function expectSafeNewTab(link, href) {
   expect(rel).toContain("noreferrer");
 }
 
-test.describe("OAuth Atlas on the portfolio", () => {
-  test("home page: prototype section shows OAuth Atlas and CampaignCrafter side by side", async ({ page }) => {
+test.describe("Hosted prototypes on the portfolio", () => {
+  test("home page: prototype section shows each prototype, then CampaignCrafter, as consistent cards", async ({ page }) => {
     await page.goto("/");
     const section = page.locator("section", { hasText: "See a prototype" });
     const cards = section.locator("article.card");
-    await expect(cards).toHaveCount(2);
-    await expect(cards.nth(0).locator("h3 a")).toHaveAttribute("href", "/demos#oa-h");
-    await expect(cards.nth(0)).toContainText("OAuth Atlas");
-    await expect(cards.nth(1)).toContainText("CampaignCrafter");
+    await expect(cards).toHaveCount(PROTOTYPES.length + 1);
+    for (const [i, p] of PROTOTYPES.entries()) {
+      await expect(cards.nth(i).locator("h3 a")).toHaveAttribute("href", `/demos#${p.anchor}`);
+      await expect(cards.nth(i)).toContainText(p.name);
+    }
+    await expect(cards.last()).toContainText("CampaignCrafter");
     await expect(section.locator("a.section-link")).toHaveAttribute("href", "/demos");
 
-    // Consistent cards: on wide screens both sit on one row with the same height; on phones they stack.
-    const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+    // Consistent cards: cards on the same row share a height; on phones they stack at full width.
+    const boxes = [];
+    for (let i = 0; i < (await cards.count()); i++) boxes.push(await cards.nth(i).boundingBox());
     if (page.viewportSize().width > 720) {
-      expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1);
+      const first = boxes[0];
+      for (const b of boxes.filter((x) => Math.abs(x.y - first.y) <= 1)) expect(Math.abs(b.height - first.height)).toBeLessThanOrEqual(1);
+      expect(boxes.filter((x) => Math.abs(x.y - first.y) <= 1).length).toBeGreaterThan(1);
     } else {
-      expect(b.y).toBeGreaterThan(a.y + a.height - 1);
-      expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
+      for (let i = 1; i < boxes.length; i++) {
+        expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height - 1);
+        expect(Math.abs(boxes[i].width - boxes[0].width)).toBeLessThanOrEqual(1);
+      }
     }
   });
 
   test("home page card is fully clickable and goes to the demo", async ({ page }) => {
+    const p = PROTOTYPES[0];
     await page.goto("/");
     const card = page.locator("section", { hasText: "See a prototype" }).locator("article.card").first();
     // The title link is stretched over the whole card, so a click anywhere on it (here: the summary) navigates.
@@ -50,73 +60,81 @@ test.describe("OAuth Atlas on the portfolio", () => {
       const prev = box; box = await summary.boundingBox();
       return prev.y === box.y && prev.x === box.x;
     }, { intervals: [100, 100, 200, 400] }).toBe(true);
+    const target = new RegExp(`/demos#${p.anchor}$`);
     await Promise.all([
-      page.waitForURL(/\/demos#oa-h$/),
+      page.waitForURL(target),
       page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
     ]);
-    await expect(page).toHaveURL(/\/demos#oa-h$/);
-    await expect(page.locator("#oa-h")).toBeVisible();
+    await expect(page).toHaveURL(target);
+    await expect(page.locator(`#${p.anchor}`)).toBeVisible();
   });
 
-  test("demos page: OAuth Atlas card follows the CampaignCrafter structure", async ({ page }) => {
+  test("demos page: every card follows the same structure and media width", async ({ page }) => {
     await page.goto("/demos");
     const cards = page.locator("article.demo-card");
-    await expect(cards).toHaveCount(2);
-    for (let i = 0; i < 2; i++) {
+    await expect(cards).toHaveCount(PROTOTYPES.length + 1);
+    for (let i = 0; i < (await cards.count()); i++) {
       const card = cards.nth(i);
       await expect(card.locator(".card-top .tag.type")).toBeVisible();
       await expect(card.locator("h2.demo-title")).toBeVisible();
       await expect(card.locator(".psi dt")).toHaveText(["Problem", "Solution", "Impact"]);
       await expect(card.locator(".demo-links a").first()).toBeVisible();
     }
-    const oa = cards.first();
-    await expect(oa.locator("h2")).toContainText("OAuth Atlas");
-    await expectSafeNewTab(oa.getByRole("link", { name: "Try it live ↗" }), LIVE);
-    await expectSafeNewTab(oa.locator("a.demo-shot"), LIVE);
-    await expect(oa.getByRole("link", { name: /Read the full case study/ })).toHaveAttribute("href", "/case-studies/oauth-atlas");
-
-    const img = oa.locator("a.demo-shot img");
-    await img.scrollIntoViewIfNeeded();
-    await expect(img).toHaveAttribute("alt", /OAuth Atlas/);
-    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth)).toBe(1280);
-    // Media in both cards is the same width, so the page reads as one consistent list.
-    const shot = await oa.locator("a.demo-shot").boundingBox();
-    const video = await cards.nth(1).locator("video").boundingBox();
-    expect(Math.abs(shot.width - video.width)).toBeLessThanOrEqual(1);
+    const video = await cards.last().locator("video").boundingBox();
+    for (const [i, p] of PROTOTYPES.entries()) {
+      const card = cards.nth(i);
+      await expect(card.locator("h2")).toContainText(p.name);
+      await expect(card.locator("h2")).toHaveAttribute("id", p.anchor);
+      await expectSafeNewTab(card.getByRole("link", { name: "Try it live ↗" }), p.live);
+      await expectSafeNewTab(card.locator("a.demo-shot"), p.live);
+      await expect(card.getByRole("link", { name: /Read the full case study/ })).toHaveAttribute("href", `/case-studies/${p.slug}`);
+      const img = card.locator("a.demo-shot img");
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveAttribute("alt", new RegExp(p.name));
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
+      // Media in every card is the same width, so the page reads as one consistent list.
+      const shot = await card.locator("a.demo-shot").boundingBox();
+      expect(Math.abs(shot.width - video.width), p.name).toBeLessThanOrEqual(1);
+    }
   });
 
-  test("work page: OAuth Atlas case study is listed and the filter counts match", async ({ page }) => {
+  test("work page: each prototype's case study is listed and the filter counts match", async ({ page }) => {
     await page.goto("/work");
-    const card = page.locator('[data-kind="case-study"]', { hasText: "OAuth Atlas" });
-    await expect(card).toHaveCount(1);
-    await expect(card.locator("h3 a")).toHaveAttribute("href", "/case-studies/oauth-atlas");
+    for (const p of PROTOTYPES) {
+      const card = page.locator('[data-kind="case-study"]', { hasText: p.name });
+      await expect(card).toHaveCount(1);
+      await expect(card.locator("h3 a")).toHaveAttribute("href", `/case-studies/${p.slug}`);
+    }
     const caseStudies = await page.locator('[data-kind="case-study"]').count();
     const all = caseStudies + (await page.locator('[data-kind="assignment"]').count());
     await expect(page.locator('[data-filter="case-study"] .count')).toHaveText(String(caseStudies));
     await expect(page.locator('[data-filter="all"] .count')).toHaveText(String(all));
   });
 
-  test("case study page: content, links and image", async ({ page }) => {
-    await page.goto("/case-studies/oauth-atlas");
-    await expect(page.locator("h1")).toContainText("OAuth Atlas");
-    await expect(page.locator(".nav-links a[aria-current=page]")).toHaveText("Work");
-    for (const h of ["The problem", "How I approached it", "The solution", "Results", "What I learned"]) {
-      await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
-    }
-    await expectSafeNewTab(page.getByRole("link", { name: "Try it live ↗" }), LIVE);
-    await expectSafeNewTab(page.getByRole("link", { name: "Source on GitHub ↗" }), REPO);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/case-studies\/oauth-atlas$/);
-    const img = page.locator("a.case-shot img");
-    await img.scrollIntoViewIfNeeded();
-    await expect.poll(() => img.evaluate((i) => i.complete && i.naturalWidth)).toBe(1280);
-  });
+  for (const p of PROTOTYPES) {
+    test(`${p.name} case study: content, links and image`, async ({ page }) => {
+      await page.goto(`/case-studies/${p.slug}`);
+      await expect(page.locator("h1")).toContainText(p.name);
+      await expect(page.locator(".nav-links a[aria-current=page]")).toHaveText("Work");
+      for (const h of ["The problem", "How I approached it", "The solution", "Results", "What I learned"]) {
+        await expect(page.getByRole("heading", { level: 2, name: h })).toBeVisible();
+      }
+      await expectSafeNewTab(page.getByRole("link", { name: "Try it live ↗" }), p.live);
+      await expectSafeNewTab(page.getByRole("link", { name: "Source on GitHub ↗" }), p.repo);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`/case-studies/${p.slug}$`));
+      const img = page.locator("a.case-shot img");
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
+    });
+  }
 
-  test("sitemap lists the case study", async ({ request }) => {
-    expect(await (await request.get("/sitemap.xml")).text()).toContain("/case-studies/oauth-atlas</loc>");
+  test("sitemap lists every prototype case study", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text();
+    for (const p of PROTOTYPES) expect(xml).toContain(`/case-studies/${p.slug}</loc>`);
   });
 
   test("every link to a hosted prototype opens safely in a new tab", async ({ page }) => {
-    for (const path of ["/", "/demos", "/work", "/case-studies/oauth-atlas"]) {
+    for (const path of ["/", "/demos", "/work", ...PROTOTYPES.map((p) => `/case-studies/${p.slug}`)]) {
       await page.goto(path);
       const links = page.locator('a[href*=".apps.jayantgoswami.com"]');
       for (let i = 0; i < (await links.count()); i++) {

@@ -129,6 +129,17 @@ bad release:
 
 ## Test results by release
 
+### v1.10.0 (2026-12-15)
+
+| Check | Result |
+|---|---|
+| Build gate (`build.sh`) | **Passed:** 75 files; external-link allow-list includes the Lending Atlas repository |
+| Unit (Vitest) | **Not run locally:** this machine's Node stand-in can't load Vitest's native module. No unit-tested code changed (`lib/`, `functions/` untouched); CI runs the suite |
+| End-to-end (Playwright, 5 projects) | **320 passed, 0 failed** (309 at 1.9.0). `prototypes.spec.js` is now data-driven and covers both prototypes; `release-1-9.spec.js` no longer hard-codes two demo cards |
+| Live suite, local release build | **126 passed, 2 failed.** Both failures are "Try it live opens the prototype in a new tab" (Chromium, mobile Chrome): `lending-atlas.apps.jayantgoswami.com` has no DNS record until the prototype is deployed with its custom domain. Cross-site header checks passed with Lending Atlas probed at its local server. **Re-run after the Lending Atlas deploy; expected to pass** |
+| Lending Atlas (its own repository) | 61 unit, 88 e2e, golden set 25 / 25, Lighthouse 1 / 1 / 1 (0.94 performance on #dashboard): see its TESTING.md |
+| Not verified here | ShellCheck, gitleaks, Semgrep and `npm audit` (CI runs them); Lighthouse for the new case study (CI runs it); production deploy |
+
 ### v1.9.0 (2026-12-10)
 
 | Check | Result |
@@ -252,9 +263,10 @@ that screen size (now checks visible images only) and trusted Firefox's `complet
 
 - **New page:** nothing to do. `pages.spec.js` discovers every page in `dist/`, and the live suite
   reads `public/sitemap.xml`, so both run their full page checks on it (add it to the sitemap).
-- **New hosted prototype:** extend `tests/e2e/prototypes.spec.js` for its cards and links; the live
-  suite finds its links and probes it automatically (set `PROTOTYPE_PROBE_URL` in CI if Bot Fight Mode
-  challenges the runner).
+- **New hosted prototype:** add it to `PROTOTYPES` in `tests/e2e/prototypes.spec.js` (every card,
+  case-study and link check then runs for it); the live suite finds its links and probes it
+  automatically. Add `<subdomain>=<workers.dev URL>` to `PROTOTYPE_PROBE_URLS` in the smoke and preview
+  workflows, so Bot Fight Mode on the custom domain can't challenge the runner.
 - **New interactive feature:** add a `test.describe` block to `tests/e2e/features.spec.js`.
 - **New edge endpoint (for example, prototype trials):** add `tests/unit/<name>.test.js` with mocked
   `context` objects, following `report.test.js`, plus request-level checks in `security.spec.js`.

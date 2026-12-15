@@ -121,6 +121,7 @@ Update this table in the same commit as any portfolio change that adds, removes 
 
 | Prototype | Live | Version on the portfolio | Repository | Shown on | Checks after each portfolio deploy |
 |---|---|---|---|---|---|
+| **Lending Atlas**: maker–checker RAG assistant with cited answers on Indian lending and payments rules | [lending-atlas.apps.jayantgoswami.com](https://lending-atlas.apps.jayantgoswami.com/) | 1.0.0 (2026-12-15), linked since portfolio 1.10.0 | [jayant4202/lending-atlas](https://github.com/jayant4202/lending-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, no cookie on `/`, opens without `window.opener` (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
 | **OAuth Atlas**: maker–checker agents that research what it takes to ship an OAuth app | [oauth-atlas.apps.jayantgoswami.com](https://oauth-atlas.apps.jayantgoswami.com/) | 1.3.1 (2026-12-09), linked since portfolio 1.7.0 | [jayant4202/oauth-atlas](https://github.com/jayant4202/oauth-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, opens without `window.opener` (probed through its `workers.dev` address because of Bot Fight Mode) |
 
 ### OAuth Atlas: where to read more
@@ -134,6 +135,20 @@ Update this table in the same commit as any portfolio change that adds, removes 
 | Test strategy, case catalogue and results | [TESTING.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/TESTING.md) | QA |
 | Deploy, incidents, kill switches, rollback | [OPERATIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/OPERATIONS.md), [ROLLBACK.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROLLBACK.md) | Operations |
 | Releases and what's next | [VERSION-HISTORY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/VERSION-HISTORY.md), [ROADMAP.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROADMAP.md) | Product |
+
+### Lending Atlas: where to read more
+
+| You need | Read (in the Lending Atlas repository) | Audience |
+|---|---|---|
+| What it is, quick start, limits | [README](https://github.com/jayant4202/lending-atlas#readme) | Everyone |
+| Product: journeys, PRDs, evaluation, metrics, KB governance | [docs/product/](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/product/README.md) | Product |
+| Engineering: services, agentic workflow, retrieval, security layers, errors, test evidence | [docs/engineering/](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/engineering/README.md) | Engineering |
+| Why it's built this way | [DECISIONS.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/DECISIONS.md) (extractive by default, no-guess gate, weekly pass) | Engineering, product |
+| Components, data, configuration | [ARCHITECTURE.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/ARCHITECTURE.md), [DATA-DICTIONARY.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/DATA-DICTIONARY.md), [SETUP.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/SETUP.md) | Engineering |
+| Evidence that the knowledge base is right | [VERIFICATION.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/VERIFICATION.md), [KNOWLEDGE-BASE.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/KNOWLEDGE-BASE.md) | Product, QA, reviewers |
+| Test strategy, case catalogue and results | [TESTING.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/TESTING.md) | QA |
+| Deploy, incidents, kill switches, rollback | [OPERATIONS.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/OPERATIONS.md), [ROLLBACK.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/ROLLBACK.md) | Operations |
+| Releases and what's next | [VERSION-HISTORY.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/VERSION-HISTORY.md), [ROADMAP.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/ROADMAP.md) | Product |
 
 **Release coupling.** The two sites release independently. A portfolio release that changes how a
 prototype is presented (cards, links, screenshot, case study) records the prototype version it was

@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-10 · Current version: 1.9.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-15 · Current version: 1.10.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -15,6 +15,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | Work: case studies and assignments with filters | ✅ | 1.0.0 | `public/work.html` |
 | Content | Demos: CampaignCrafter video + summary | ✅ | 1.0.0 | `public/demos.html` |
 | Content | Demos + home + case study: OAuth Atlas, the first hosted prototype (link-out) | ✅ | 1.7.0 | `demos.html`, `index.html`, `case-studies/oauth-atlas.html` |
+| Content | Demos + home + case study: Lending Atlas, cited answers on Indian lending and payments rules (link-out) | ✅ | 1.10.0 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
 | Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
@@ -53,6 +54,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Case study | Change requests as a revenue line | `case-studies/change-request-platform.html` |
 | Case study | CampaignCrafter AI agent | `case-studies/campaigncrafter.html` |
 | Case study | OAuth Atlas multi-agent prototype | `case-studies/oauth-atlas.html` |
+| Case study | Lending Atlas RAG prototype | `case-studies/lending-atlas.html` |
 | Case study | RAG chatbot | `case-studies/rag-chatbot.html` |
 | Highlight | Onboarding redesign | `work.html` (card only) |
 | Assignment | KoreFi: Payout Auditor | `assignments/korefi-payout-auditor.html` |
@@ -63,6 +65,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Research | IFC in least-developed countries | `work.html` (card) |
 | Demo | CampaignCrafter video | `demos.html` |
 | Demo | OAuth Atlas, live at `oauth-atlas.apps.jayantgoswami.com` | `demos.html`, home |
+| Demo | Lending Atlas, live at `lending-atlas.apps.jayantgoswami.com` | `demos.html`, home |
 
 ## 2. Roadmap
 
@@ -81,6 +84,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Enhancement | Weekly digest of `js.error` warnings | Visitor-side errors are logged but not yet reviewed on a schedule |
 | Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
 | Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 2.0 trial design |
+| Enhancement | Lending Atlas demo video on its Demos card | A 60-second walkthrough shows citations and refusals without using a visitor's weekly session |
 
 ### Later: 2.0 hosted prototypes with accounts and free trials
 
@@ -93,6 +97,7 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 | Link-preview caches show old content after a change | High | Low | Content-hashed image URL; LinkedIn Post Inspector forces a refresh |
 | Animated background costs battery on low-end devices | Low | Low | Transform-only drift, one SVG animation, no glow on touch devices, still image with reduced motion |
 | Account takeover (Cloudflare, GitHub, registrar) | Low | High | SEC-007 owner actions, 2FA |
+| A prototype is down while the portfolio links to it | Low | Medium | Deploy the prototype first; the live suite probes every linked prototype after each portfolio deploy and daily |
 | A paid prototype runs up AI costs | Medium (from 2.0) | High | Spend caps that fail closed, per-visitor limits, provider hard limit (rule 5) |
 
 ### Shipped
@@ -100,10 +105,15 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0"]
   y-axis "Issues fixed" 0 --> 12
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0]
 ```
+
+#### v1.10.0 (2026-12-15): Lending Atlas goes live
+
+The second hosted prototype: cards on Home and Demos, a case study on Work, and prototype regression
+tests that now run for every prototype in one list.
 
 #### v1.9.0 (2026-12-10): presentation and supply chain
 

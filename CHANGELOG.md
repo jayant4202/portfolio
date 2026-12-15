@@ -17,6 +17,31 @@ deploy.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-15
+
+### Added
+- **Lending Atlas**, the second hosted prototype (link-out, `https://lending-atlas.apps.jayantgoswami.com/`):
+  a maker–checker RAG assistant with cited answers on Indian lending and payments rules.
+  - Demos card `#la-h` (first, above OAuth Atlas) with a preview screenshot, Problem / Solution / Impact.
+  - Home → See a prototype card (first of three).
+  - Work → case-study card; filter counts 13 / 7 / 6.
+  - New case study `/case-studies/lending-atlas`; added to the sitemap and Lighthouse URLs.
+- `lending-atlas-preview.webp` (1280×720, 45 KB) from `assets-src/lending-atlas-source.png` via `npm run images`
+  (a screenshot of the prototype itself, so no third-party licence applies).
+- Smoke checks: `/case-studies/lending-atlas` headers, the demos link and the home card.
+- `docs/PROTOTYPES.md` register row and "where to read more" table for Lending Atlas.
+
+### Changed
+- `tests/e2e/prototypes.spec.js` is now data-driven (`PROTOTYPES` list): every card, case-study,
+  sitemap and safe-link check runs for each prototype. Adding the next one is a one-line change.
+- Home "See a prototype" uses the standard auto-fill grid instead of the two-column pair (three cards).
+- Live suite: the cross-site probe takes `PROTOTYPE_PROBE_URLS` (`<subdomain>=<url>,…`) so each prototype
+  can be probed on its `workers.dev` address; `PROTOTYPE_PROBE_URL` still works for a single prototype.
+  The smoke and preview workflows pass both prototypes (`vars.LENDING_ATLAS_PROBE_URL` overrides).
+- `build.sh` allow-list: `https://github.com/jayant4202/lending-atlas`.
+- Privacy page: a Prototypes section (prototypes run on their own addresses; Lending Atlas sets one cookie on its own host for the weekly pass).
+
+
 ## [1.9.0] - 2026-12-10
 
 ### Changed

@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.10.0](#1100--lending-atlas-goes-live) | 2026-12-15 | Lending Atlas goes live | Minor | 1.9.0 |
 | [1.9.0](#190--presentation-and-supply-chain) | 2026-12-10 | Presentation and supply chain | Minor | 1.8.1 |
 | [1.8.1](#181--ci-build-gate-installs-dependencies) | 2026-12-10 | CI build gate installs dependencies | Patch | 1.8.0 |
 | [1.8.0](#180--polish-visibility-and-performance) | 2026-12-10 | Polish, visibility and performance | Minor | 1.7.3 |
@@ -38,6 +39,50 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.10.0 — Lending Atlas goes live
+
+**Why this release.** The owner asked for a second hosted prototype, Lending Atlas: a RAG assistant
+for PMs, engineers, analysts and operations teams in Indian lending and payments. It needed a case
+study on Work, a card on Demos and on the home page, and both sites had to keep passing their tests.
+
+**What changed for visitors**
+- **Demos:** a new first card for Lending Atlas, with a screenshot of a real cited answer, Problem /
+  Solution / Impact, **Try it live ↗** (opens in a new tab) and the case study.
+- **Home:** "See a prototype" now shows three cards: Lending Atlas, OAuth Atlas and CampaignCrafter.
+- **Work:** a Lending Atlas case study (`/case-studies/lending-atlas`); the filters read 13 / 7 / 6.
+
+**What changed for the owner**
+- **Tests:** the prototype regression spec is now a list. Every check (cards, links open safely in a
+  new tab, case-study structure, image, sitemap) runs for each prototype.
+- **Live suite and CI:** each prototype can be probed on its own `workers.dev` address
+  (`PROTOTYPE_PROBE_URLS`), so Bot Fight Mode on the custom domains doesn't fail the cross-site checks.
+- **Register:** [PROTOTYPES.md](PROTOTYPES.md) §6 lists Lending Atlas 1.0.0 and links its product and
+  engineering docs.
+
+**Release order (linked systems).** Deploy **Lending Atlas first** and check
+`https://lending-atlas.apps.jayantgoswami.com/api/health/live`, then push this portfolio release. The
+portfolio's live suite opens the prototype and fails if it isn't up yet.
+
+**Optimisation (rule 17).** Shipped CSS + JS unchanged (34.3 KB minified): the new cards reuse the
+existing card system. The home section dropped its special two-column rule for the standard grid. The
+prototype spec gained coverage for a second prototype with fewer hand-written assertions (one list
+drives all checks). New image: 45 KB WebP, lazy-loaded below the fold.
+
+**Quality.** See [TESTING.md → v1.10.0](TESTING.md#v1100-2026-12-15).
+
+**Rollback.** Two independent sides:
+- **Portfolio only** (the cards or case study are wrong): return to **1.9.0** (Pages → Deployments →
+  Rollback). The Lending Atlas cards, case study and sitemap entry disappear; Lending Atlas itself keeps
+  running at its own address. No data, secrets or dashboard settings change in this release.
+  CI workflow changes live in the repository; revert `.github/workflows/smoke.yml` and `preview.yml`
+  only if you also remove the prototype.
+- **Prototype only** (Lending Atlas is broken): roll back or disable it in its own repository
+  ([its ROLLBACK.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/ROLLBACK.md)).
+  The portfolio needs no change, but its live suite will report the prototype down until it is back,
+  so if it will stay down, roll the portfolio back to 1.9.0 too.
 
 ---
 

@@ -25,7 +25,8 @@ test.describe("Demos cards (UX-012)", () => {
   test("Problem, Solution and Impact sit to the right of the media; links sit under the media", async ({ page }, testInfo) => {
     await page.goto("/demos");
     const cards = page.locator("article.demo-card");
-    await expect(cards).toHaveCount(2);
+    // Every demo card, however many there are (3 since 1.10.0), follows the layout.
+    expect(await cards.count()).toBeGreaterThanOrEqual(2);
     for (const card of await cards.all()) {
       const media = await card.locator(".demo-media > :first-child").boundingBox();
       const links = await card.locator(".demo-links").boundingBox();
