@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.10.1](#1101--lending-atlas-repositioned) | 2026-12-16 | Lending Atlas repositioned as an AI co-pilot | Patch | 1.10.0 |
 | [1.10.0](#1100--lending-atlas-goes-live) | 2026-12-15 | Lending Atlas goes live | Minor | 1.9.0 |
 | [1.9.0](#190--presentation-and-supply-chain) | 2026-12-10 | Presentation and supply chain | Minor | 1.8.1 |
 | [1.8.1](#181--ci-build-gate-installs-dependencies) | 2026-12-10 | CI build gate installs dependencies | Patch | 1.8.0 |
@@ -39,6 +40,38 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.10.1 — Lending Atlas repositioned
+
+**Why this release.** Lending Atlas 1.1.0 was redesigned. The owner asked for the portfolio to describe
+it better: a clearer name than "RAG chatbot", impact framed as what it will do for a team rather than
+test numbers, no note about live generation, and the new one-question limit.
+
+**What changed for visitors**
+- Lending Atlas is presented as **an AI co-pilot for teams building lending and payments products** on
+  Home, Demos, Work and its case study, with an `AI Co-pilot` tag.
+- The case study's **Expected results** section lists the outcomes it's built for, labelled as targets
+  to measure with real users. A new screenshot shows the redesigned home page.
+- Demos and Privacy say **one free question per visitor per week**.
+
+**What changed for the owner**
+- PROTOTYPES.md links follow Lending Atlas's new `docs/product/` and `docs/engineering/` folders.
+
+**Release order (linked systems).** Push **Lending Atlas 1.1.0 first** (its docs move breaks the old
+links, and the new copy describes 1.1.0 behaviour), then this portfolio release.
+
+**Optimisation (rule 17).** Copy-only release: shipped CSS + JS unchanged (34.3 KB minified). The
+preview image is 42 KB (was 45 KB).
+
+**Quality.** See [TESTING.md → v1.10.1](TESTING.md#v1101-2026-12-16).
+
+**Rollback.** Return to **1.10.0** (Pages → Deployments → Rollback). The old wording, image and "one
+session" copy come back, and the Lending Atlas doc links in PROTOTYPES.md point to paths that no longer
+exist (docs only; nothing visitor-facing breaks). No data, secrets or dashboard settings change.
+Rolling back Lending Atlas to 1.0.x does not require rolling this back, but the "one question" copy
+would then be inaccurate (1.0.x allowed 10).
 
 ---
 
@@ -80,7 +113,7 @@ drives all checks). New image: 45 KB WebP, lazy-loaded below the fold.
   CI workflow changes live in the repository; revert `.github/workflows/smoke.yml` and `preview.yml`
   only if you also remove the prototype.
 - **Prototype only** (Lending Atlas is broken): roll back or disable it in its own repository
-  ([its ROLLBACK.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/ROLLBACK.md)).
+  ([its ROLLBACK.md](https://github.com/jayant4202/lending-atlas/blob/lending-atlas-main/docs/engineering/ROLLBACK.md)).
   The portfolio needs no change, but its live suite will report the prototype down until it is back,
   so if it will stay down, roll the portfolio back to 1.9.0 too.
 

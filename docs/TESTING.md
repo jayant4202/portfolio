@@ -129,6 +129,17 @@ bad release:
 
 ## Test results by release
 
+### v1.10.1 (2026-12-16)
+
+| Check | Result |
+|---|---|
+| Build gate (`build.sh`) | **Passed:** 75 files |
+| Unit (Vitest) | **Not run locally** (native-module limit, see v1.10.0). No unit-tested code changed; CI runs the suite |
+| End-to-end (Playwright, 5 projects) | **320 passed, 0 failed.** First run: 5 failures in `prototypes.spec.js` because the case study's "Results" heading was renamed; it is now "Expected results", which keeps the required structure |
+| Live suite | **Not run:** run after both deploys (Lending Atlas 1.1.0 first) |
+| Lending Atlas 1.1.0 (its own repository) | 63 unit, 115 e2e × 5 projects (226 / 226 on a double run), golden set 25 / 25, Lighthouse performance 1.0 on home, dashboard and guide: see its TESTING.md |
+| Not verified here | ShellCheck, gitleaks, Semgrep, `npm audit`, Lighthouse for the portfolio pages (CI runs them); production deploy |
+
 ### v1.10.0 (2026-12-15)
 
 | Check | Result |

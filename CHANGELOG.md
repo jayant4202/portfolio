@@ -17,6 +17,25 @@ deploy.
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-16
+
+### Changed
+- **Lending Atlas renamed and repositioned:** "an AI co-pilot for teams building lending and payments
+  products" replaces "cited answers on Indian lending and payments rules" and the "RAG" wording on
+  Home, Demos, Work and the case study. Tag `RAG` → `AI Co-pilot`. The separate RAG chatbot case
+  study (a different project) is unchanged.
+- **Case study rewritten:** impact is now framed as the outcomes the product is built for (hours →
+  seconds to the governing rule, earlier compliance checks, auditable decisions, one source of truth),
+  clearly labelled as targets, instead of test-suite numbers. The note about live AI generation being
+  off was removed. Coverage no longer lists LOS / LMS / refunds topics (no longer cited by the prototype).
+- **One free question per visitor per week** (was "one session") on Demos and Privacy, matching Lending
+  Atlas 1.1.0. Privacy now points to the prototype's Privacy page (it no longer has an About tab).
+- New `lending-atlas-preview.webp` (1280×720, 42 KB) from a screenshot of the redesigned prototype.
+
+### Fixed
+- Links to Lending Atlas docs in PROTOTYPES.md and VERSION-HISTORY.md follow its new
+  `docs/product/` and `docs/engineering/` layout.
+
 ## [1.10.0] - 2026-12-15
 
 ### Added

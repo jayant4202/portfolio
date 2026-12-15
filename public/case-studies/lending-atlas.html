@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jayant Goswami - Product Manager</title>
-  <meta name="description" content="How Jayant Goswami built Lending Atlas: a maker–checker RAG assistant that answers questions on Indian lending and payments rules with a citation on every point, and says so when the answer is not in its knowledge base.">
+  <meta name="description" content="How Jayant Goswami built Lending Atlas: an AI co-pilot that gives product, engineering and operations teams at banks, NBFCs and fintechs RBI rules in seconds, with every point cited to the verified paragraph, and no guessing.">
   <link rel="canonical" href="https://YOUR-DOMAIN.com/case-studies/lending-atlas">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Case Study: Lending Atlas, Cited Answers on Indian Lending and Payments Rules | Jayant Goswami">
-  <meta property="og:description" content="How Jayant Goswami built Lending Atlas: a maker–checker RAG assistant that answers questions on Indian lending and payments rules with a citation on every point, and says so when the answer is not in its knowledge base.">
+  <meta property="og:title" content="Case Study: Lending Atlas: an AI co-pilot for teams building lending and payments products | Jayant Goswami">
+  <meta property="og:description" content="How Jayant Goswami built Lending Atlas: an AI co-pilot that gives product, engineering and operations teams at banks, NBFCs and fintechs RBI rules in seconds, with every point cited to the verified paragraph, and no guessing.">
   <meta property="og:url" content="https://YOUR-DOMAIN.com/case-studies/lending-atlas">
   <meta property="og:image" content="https://YOUR-DOMAIN.com/assets/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -58,14 +58,14 @@
   <main id="main">
     <article class="article">
       <a class="back" href="/work">← All work</a>
-      <h1>Lending Atlas: cited answers on Indian lending and payments rules, with no guessing</h1>
-      <p class="lede">I designed and built a RAG assistant for the people who build lending and payments products in India. Every point in an answer cites the RBI paragraph it comes from, and when the knowledge base doesn't have the answer, it says so instead of guessing.</p>
+      <h1>Lending Atlas: an AI co-pilot for teams building lending and payments products</h1>
+      <p class="lede">I designed and built an AI co-pilot for the people who build lending and payments products at Indian banks, NBFCs and fintechs. It turns hours of searching RBI circulars into a cited answer in seconds. Every point links to the verified paragraph it comes from, and when the verified sources don't cover a question, it says so instead of guessing.</p>
 
       <div class="summary">
         <div><b>Role</b>Product and build (solo, with Claude Code)</div>
         <div><b>Company</b>Independent prototype</div>
-        <div><b>Type</b>Agentic RAG assistant, live</div>
-        <div><b>Outcome</b><span class="kpi neutral">25 / 25</span> golden-set checks, every answer grounded</div>
+        <div><b>Type</b>AI co-pilot, live prototype</div>
+        <div><b>Expected impact</b><span class="kpi neutral">Seconds</span> to the governing RBI paragraph, instead of hours</div>
       </div>
 
       <h2>The problem</h2>
@@ -75,22 +75,22 @@
       <ul>
         <li><strong>Made "I don't know" a feature.</strong> A no-guess gate refuses when the best source doesn't cover the question well enough, and says why: not in the knowledge base, out of scope, low confidence, or advice it won't give. The thresholds live in configuration and are measured on every build.</li>
         <li><strong>Used a maker–checker workflow.</strong> A planner splits and expands the question, a hybrid retriever (keyword plus vector search) and reranker find passages, a maker drafts from them, and an independent checker re-reads each point against its source and drops anything not supported. Nothing reaches the user without the checker's approval.</li>
-        <li><strong>Verified the knowledge base, and labelled it.</strong> Eleven RBI directions and circulars were checked against RBI's own text with paragraph references, and marked <em>sourced</em>. Overviews and explainers are marked <em>uncertain</em>. The build enforces the labels, so a section can't claim more than its evidence.</li>
-        <li><strong>Kept live AI generation off, deliberately.</strong> Answers are assembled from verbatim source sentences, so they cost nothing, arrive in milliseconds and can't invent a figure. A generative mode is built behind a flag with spend caps and a stricter checker, ready to turn on later.</li>
-        <li><strong>Designed for the people using it.</strong> Typed or spoken questions, citation previews on hover, a dashboard where users build their own charts and export a PDF, a live status page, and one free 30-minute session per visitor per week.</li>
+        <li><strong>Cited only what was verified.</strong> Every RBI direction and circular in the knowledge base was checked against the regulator's own text, with paragraph references. Only verified text can be cited: the rule is enforced in code twice, when the knowledge base is built and again by the checker, so an unverified summary can never reach an answer.</li>
+        <li><strong>Designed for the people using it.</strong> Typed or spoken questions, citation previews on hover, sources that open the RBI page itself, a dashboard where users build their own charts and export a PDF, a live status matrix, and a short interactive guide. Each visitor gets one free question a week.</li>
       </ul>
 
       <h2>The solution</h2>
-      <p>Lending Atlas runs as one Cloudflare Worker with a D1 database. Its services (planner, access policy, retriever, reranker, maker, checker) sit on a traced service bus, so each can move to its own Worker later. Personal details in questions are masked before processing, and the original is stored only encrypted. The knowledge base covers digital lending, IRAC and provisioning, cards, prepaid instruments, credit lines on UPI, gold loans, co-lending, payment aggregators, authentication, failed-transaction timelines, and the systems behind them: LOS, LMS, ledgers, refunds, reversals and fraud monitoring.</p>
-      <p><a class="case-shot" href="https://lending-atlas.apps.jayantgoswami.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Lending Atlas (opens in a new tab)"><img src="/assets/img/lending-atlas-preview.webp" width="1280" height="720" alt="Lending Atlas answering a question about the maximum LTV for a gold loan, with three cited points, a sourced evidence label and high confidence" loading="lazy" decoding="async"></a></p>
+      <p>Lending Atlas runs as one Cloudflare Worker with a D1 database. Its services (planner, access policy, retriever, reranker, maker, checker) sit on a traced service bus, so each can move to its own Worker later. Personal details in questions are masked before processing, and the original is stored only encrypted. The knowledge base covers digital lending, IRAC and provisioning, cards, prepaid instruments, credit lines on UPI, gold loans, co-lending, payment aggregators, authentication and failed-transaction timelines.</p>
+      <p><a class="case-shot" href="https://lending-atlas.apps.jayantgoswami.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Lending Atlas (opens in a new tab)"><img src="/assets/img/lending-atlas-preview.webp" width="1280" height="720" alt="The Lending Atlas home page: a question box with example questions over an animated payments background, and dashboard figures below" loading="lazy" decoding="async"></a></p>
       <p class="demo-links"><a class="btn btn-primary" href="https://lending-atlas.apps.jayantgoswami.com/" target="_blank" rel="noopener noreferrer">Try it live ↗</a> <a class="btn btn-ghost" href="https://github.com/jayant4202/lending-atlas" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a></p>
 
-      <h2>Results</h2>
+      <h2>Expected results</h2>
+      <p>These are the outcomes Lending Atlas is designed to deliver for a lending or payments team. They are targets to measure with real users, not results claimed yet.</p>
       <ul class="results">
-        <li><span class="kpi neutral">100%</span> <span>of golden-set answers traceable to a source sentence, with no restricted content leaked</span></li>
-        <li><span class="kpi neutral">100%</span> <span>retrieval recall in the top four results across 25 test questions</span></li>
-        <li><span class="kpi neutral">5 of 5</span> <span>questions it shouldn't answer (off-topic, time-sensitive, restricted, prompt injection) were refused</span></li>
-        <li><span class="kpi neutral">88</span> <span>end-to-end tests passing across five desktop and mobile browsers, with accessibility checks</span></li>
+        <li><span class="kpi neutral">Hours → seconds</span> <span>to find the RBI paragraph that governs a product decision, instead of searching long, renumbered directions</span></li>
+        <li><span class="kpi neutral">Earlier</span> <span>compliance checks: rules confirmed while the PRD or design is written, not in a late compliance review, cutting rework</span></li>
+        <li><span class="kpi neutral">Auditable</span> <span>decisions: every point in an answer opens the regulator's own text, so a reviewer can verify it in one click</span></li>
+        <li><span class="kpi neutral">One source</span> <span>of truth across product, engineering, analytics and operations, so teams stop working from different readings of the same rule</span></li>
       </ul>
 
       <h2>What I learned</h2>

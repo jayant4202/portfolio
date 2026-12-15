@@ -15,7 +15,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | Work: case studies and assignments with filters | ✅ | 1.0.0 | `public/work.html` |
 | Content | Demos: CampaignCrafter video + summary | ✅ | 1.0.0 | `public/demos.html` |
 | Content | Demos + home + case study: OAuth Atlas, the first hosted prototype (link-out) | ✅ | 1.7.0 | `demos.html`, `index.html`, `case-studies/oauth-atlas.html` |
-| Content | Demos + home + case study: Lending Atlas, cited answers on Indian lending and payments rules (link-out) | ✅ | 1.10.0 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
+| Content | Demos + home + case study: Lending Atlas, an AI co-pilot for teams building lending and payments products (link-out) | ✅ | 1.10.1 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
 | Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
@@ -54,7 +54,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Case study | Change requests as a revenue line | `case-studies/change-request-platform.html` |
 | Case study | CampaignCrafter AI agent | `case-studies/campaigncrafter.html` |
 | Case study | OAuth Atlas multi-agent prototype | `case-studies/oauth-atlas.html` |
-| Case study | Lending Atlas RAG prototype | `case-studies/lending-atlas.html` |
+| Case study | Lending Atlas AI co-pilot prototype | `case-studies/lending-atlas.html` |
 | Case study | RAG chatbot | `case-studies/rag-chatbot.html` |
 | Highlight | Onboarding redesign | `work.html` (card only) |
 | Assignment | KoreFi: Payout Auditor | `assignments/korefi-payout-auditor.html` |
@@ -84,7 +84,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Enhancement | Weekly digest of `js.error` warnings | Visitor-side errors are logged but not yet reviewed on a schedule |
 | Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
 | Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 2.0 trial design |
-| Enhancement | Lending Atlas demo video on its Demos card | A 60-second walkthrough shows citations and refusals without using a visitor's weekly session |
+| Enhancement | Lending Atlas demo video on its Demos card | A 60-second walkthrough shows citations and refusals without using a visitor's weekly question |
 
 ### Later: 2.0 hosted prototypes with accounts and free trials
 
@@ -105,10 +105,15 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1"]
   y-axis "Issues fixed" 0 --> 12
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1]
 ```
+
+#### v1.10.1 (2026-12-16): Lending Atlas repositioned
+
+Lending Atlas is presented as an AI co-pilot for lending and payments teams, with impact framed as the
+outcomes it's built for, a new screenshot and the one-question weekly limit.
 
 #### v1.10.0 (2026-12-15): Lending Atlas goes live
 
