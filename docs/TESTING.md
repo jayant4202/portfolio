@@ -17,11 +17,12 @@ on GitHub for every push and pull request.
 | Code security | Semgrep (CI) | No high-severity patterns in edge or browser JS | CI only |
 | Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
 | Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
+| Card links | Playwright (`tests/e2e/cards.spec.js`) | The arrow on every linked card (Home, Work) sits on the card's link even while hovered; a Home prototype arrow opens Demos (BUG-004) | part of `test:e2e` |
 | Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-10, v1.9.0): 178/178 unit, 309 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-16, v1.10.3): 178/178 unit (last full run, v1.9.0), 335 end-to-end passed and 0 failed (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -128,6 +129,18 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.10.3 (2026-12-16)
+
+| Check | Result |
+|---|---|
+| Reproduced on production (before the fix) | Headless Chromium at 1440×900 and Pixel 7 against jayantgoswami.com: clicking the arrow of each of the 3 Home prototype cards left the page on `/` (desktop); clicking the title link navigated in 440 ms. After hovering, `elementFromPoint` returned the arrow `<span>` above the link |
+| New test fails without the fix | `cards.spec.js` against a build without the rule: **failed** on Chromium for Home and Work; passed on mobile Safari (no hover, as expected) |
+| Build gate (`build.sh`) | **Passed:** 75 files |
+| HTML (html-validate) | **Passed** |
+| End-to-end (Playwright, 5 projects) | **335 passed, 0 failed**, 205 skipped (single-browser checks). +15 from `cards.spec.js` |
+| Unit (Vitest) | **Not run locally** (native-module limit, see v1.10.0). No unit-tested code changed; CI runs the suite |
+| Not verified here | ShellCheck, gitleaks, Semgrep, `npm audit`, Lighthouse (CI runs them); production deploy and live suite (after push) |
 
 ### v1.10.1 (2026-12-16)
 

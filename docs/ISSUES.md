@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-10 · Current release: 1.9.0_
+_Last updated: 2026-12-16 · Current release: 1.10.3_
 
 ## How to read it
 
@@ -43,6 +43,12 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.10.3 (2026-12-16)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| BUG-004 | On desktop, clicking the arrow at the bottom of a linked card (Home prototypes, Home and Work case studies) did nothing; the rest of the card worked. The arrow's hover transform painted it above the card's stretched title link | Medium | The decorative call to action ignores the pointer (`pointer-events: none`); `cards.spec.js` clicks every card's arrow on Home and Work in all browsers |
 
 ## Fixed in 1.9.0 (2026-12-10)
 

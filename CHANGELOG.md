@@ -17,6 +17,26 @@ deploy.
 
 ## [Unreleased]
 
+## [1.10.3] - 2026-12-16
+
+### Fixed
+- **Card arrows open their page again (BUG-004).** On desktop, clicking the arrow at the bottom of a
+  card ("Try the prototype →", "Watch the demo →", "Read the case study →") did nothing, while the rest
+  of the card worked. The arrow's hover nudge is a CSS transform, which lifted it above the card's
+  stretched title link and caught the click. The call to action is decorative (`aria-hidden`), so it now
+  lets clicks through (`pointer-events: none`). Affected every linked card on Home and Work; phones were
+  not affected (no hover).
+
+### Added
+- `tests/e2e/cards.spec.js`: on Home and Work, the arrow of every linked card sits on that card's link
+  even while hovered, and clicking a Home prototype card's arrow opens Demos. Fails on 1.10.2.
+
+## [1.10.2] - 2026-12-16
+
+### Changed
+- Docs only: PROTOTYPES.md records Lending Atlas 1.2.0 (full-text corpus of RBI directions, chats with
+  follow-ups). Nothing visitor-facing changed. Recorded after the fact in 1.10.3.
+
 ## [1.10.1] - 2026-12-16
 
 ### Changed

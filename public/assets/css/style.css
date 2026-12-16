@@ -502,6 +502,9 @@ picture { display: contents; }
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
 }
 .card-cta { width: 100%; justify-content: space-between; color: var(--accent-2); }
+/* The call to action is decoration (aria-hidden): clicks pass through to the card's stretched title link.
+   Without this, the hover nudge on the arrow (a transform) lifted it above that link and made it dead (BUG-004). */
+.card-cta { pointer-events: none; }
 .card-note { font-style: normal; }
 .card .meta + .card-cta, .card .meta + .card-note, .card-metrics + .card-cta { margin-top: auto; }
 

@@ -16,6 +16,8 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.10.3](#1103--card-arrows-open-their-page) | 2026-12-16 | Card arrows open their page | Patch | 1.10.2 |
+| 1.10.2 | 2026-12-16 | Docs: Lending Atlas 1.2.0 in PROTOTYPES.md | Patch | 1.10.1 |
 | [1.10.1](#1101--lending-atlas-repositioned) | 2026-12-16 | Lending Atlas repositioned as an AI co-pilot | Patch | 1.10.0 |
 | [1.10.0](#1100--lending-atlas-goes-live) | 2026-12-15 | Lending Atlas goes live | Minor | 1.9.0 |
 | [1.9.0](#190--presentation-and-supply-chain) | 2026-12-10 | Presentation and supply chain | Minor | 1.8.1 |
@@ -40,6 +42,39 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.10.3 — Card arrows open their page
+
+**Why this release.** The owner reported that clicking the arrow at the bottom of a Home prototype card
+did not open Demos.
+
+**What changed for visitors**
+- The arrow on every linked card (Home and Work, desktop) now opens the card's page, like the rest of
+  the card. Phones and keyboard users were never affected.
+
+**Root cause.** A card is clickable because its title link is stretched over the whole card. The arrow
+moves 4 px on hover with a CSS transform, and a transformed element is painted above positioned
+siblings, so the arrow sat on top of the stretched link and swallowed the click. The full-card tests
+clicked the summary text, never the arrow, so the gap wasn't caught.
+
+**Fix.** The call to action is decoration (`aria-hidden`), so it ignores the pointer
+(`.card-cta { pointer-events: none; }`); hover styling still applies through the card. New
+`cards.spec.js` checks every linked card's arrow on Home and Work in all five browser projects, and was
+confirmed to fail without the fix.
+
+**1.10.2 (recorded here).** The commit titled v1.10.2 changed only PROTOTYPES.md (Lending Atlas 1.2.0).
+It had no CHANGELOG entry; one is added now.
+
+**Optimisation (rule 17).** One CSS rule, no JavaScript; shipped CSS + JS size unchanged within
+rounding. The lockfile's version field, stale since 1.9.0, now matches `package.json`.
+
+**Quality.** See [TESTING.md → v1.10.3](TESTING.md#v1103-2026-12-16).
+
+**Rollback.** Return to **1.10.2** (Pages → Deployments → Rollback). The arrow becomes unclickable on
+desktop again; nothing else changes. No data, secrets, dashboard settings or linked prototypes are
+involved.
 
 ---
 

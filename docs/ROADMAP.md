@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-15 · Current version: 1.10.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-16 · Current version: 1.10.3 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -80,7 +80,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Type | Item | Why it matters |
 |---|---|---|
 | Enhancement | Open Graph images per case study, rendered with `make-og-image.mjs` | Shared case-study links look as considered as the home page |
-| Enhancement | Visual-regression screenshots in CI | The design is now stable enough to protect |
+| Enhancement | Visual-regression screenshots in CI | The design is now stable enough to protect; would also catch layering bugs like BUG-004 |
 | Enhancement | Weekly digest of `js.error` warnings | Visitor-side errors are logged but not yet reviewed on a schedule |
 | Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
 | Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 2.0 trial design |
@@ -105,10 +105,15 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3"]
   y-axis "Issues fixed" 0 --> 12
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1]
 ```
+
+#### v1.10.3 (2026-12-16): card arrows open their page
+
+Owner-reported bug: the arrow at the bottom of a card did nothing on desktop. Fixed, with a test that
+clicks every card's arrow in every browser.
 
 #### v1.10.1 (2026-12-16): Lending Atlas repositioned
 
