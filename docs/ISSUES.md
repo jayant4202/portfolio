@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-16 · Current release: 1.10.3_
+_Last updated: 2026-12-21 · Current release: 1.11.0_
 
 ## How to read it
 
@@ -38,11 +38,17 @@ described in [SECURITY.md](../SECURITY.md).
 | OPS-005 | Cloudflare's cache still holds copies of retired URLs (old `?v=` file URLs; the authoring template) | Low | Owner action | Mitigated: the template now always answers 404 (SEC-003), and the others carry a canonical header. To clear them: Caching → Purge Everything | Any time |
 | OPS-006 | The pre-commit hook (gitleaks secret scan + build gate) isn't enabled on the owner's Mac | Low | Owner action | `git config core.hooksPath .githooks` (needs the Xcode command line tools) | Any time |
 | SEC-006 | HSTS preload: the header has `preload`, but the domain isn't on browsers' built-in list | Low | Owner action | Submit at hstspreload.org once every current and future subdomain is HTTPS-only. Takes months to undo | Owner's call |
-| SEO-003 | Old `.html` and `?v=` URLs still appear in Search Console under "Page with redirect" and "Duplicate" | Low | Monitoring | Fixed in 1.4.2 and 1.5.0. Resubmit the sitemap and click Validate fix; Google rechecks within weeks | — |
+| SEO-003 | Old `.html` and `?v=` URLs still appear in Search Console under "Page with redirect", "Duplicate without user-selected canonical", "Alternate page with proper canonical tag" and "Crawled - currently not indexed" (exports of 2026-12-18: 12 + 10 + 2 + 2 URLs) | Low | Monitoring | Expected: fixed in 1.4.2 and 1.5.0, and re-verified live on 2026-12-21 (each redirects or has a canonical header; nothing links them). The resume's move to "Alternate page with proper canonical tag" shows the fix working. No action; see OPERATIONS.md → Search Console reports | — |
 | SEC-010 | Findings from an external scan of jayantgoswami.com (urlscan.io, 2026-12-09) that need no code change. **(a)** Console CORS errors for Cloudflare's analytics script, citing a `signature-input` request header: the scanner signs its own requests (HTTP message signatures for bots), and Cloudflare's analytics host rejects that header. Real browsers don't send it; the live suite in six browsers shows no such error on the custom domain. **(b)** "Unrecognized feature: 'usb' / 'xr-spatial-tracking'" Permissions-Policy warnings: that browser build lacks those features; browsers that have them need them switched off. **(c)** "New / newly seen domain" risk category: reputation by domain age; the verdict was not malicious. **(d)** `Server-Timing` shows edge duration and the trace ID: intended for support, and without `Timing-Allow-Origin` other sites can't read it. Related scan findings are tracked as SEC-004 (analytics script host), SEC-006 (preload list) and SEC-007 (DNS hardening) | Info | Accepted | Re-scan after each release that changes headers; record new findings here | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.11.0 (2026-12-21)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| SEO-005 | Search Console: "Video isn't on a watch page". The demo video was only on `/demos`, where it isn't the main content, so Google didn't index it | Low | Watch page `/videos/campaigncrafter-demo` with VideoObject data and a video sitemap entry; `video.spec.js` |
 
 ## Fixed in 1.10.3 (2026-12-16)
 

@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.11.0](#1110--a-watch-page-for-the-demo-video) | 2026-12-21 | A watch page for the demo video | Minor | 1.10.3 |
 | [1.10.3](#1103--card-arrows-open-their-page) | 2026-12-16 | Card arrows open their page | Patch | 1.10.2 |
 | 1.10.2 | 2026-12-16 | Docs: Lending Atlas 1.2.0 in PROTOTYPES.md | Patch | 1.10.1 |
 | [1.10.1](#1101--lending-atlas-repositioned) | 2026-12-16 | Lending Atlas repositioned as an AI co-pilot | Patch | 1.10.0 |
@@ -42,6 +43,44 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.11.0 — A watch page for the demo video
+
+**Why this release.** The owner shared Search Console exports listing five "not indexed" reports and
+asked which need fixing. One did: Google won't index the CampaignCrafter video because, on `/demos`,
+it's one card among several. Google indexes a video only on a page where it is the main content.
+
+**What changed for visitors**
+- A new page, **/videos/campaigncrafter-demo**: the 2-minute video at the top, a short description of
+  what it shows, and links to the case study and the other demos.
+- The CampaignCrafter card on Home now opens this page. Demos and the case study link to it too.
+
+**What changed for search engines**
+- VideoObject structured data on the watch page, and a `<video:video>` entry for it in the sitemap.
+- Link previews of the page use the video's poster and declare the video (`og:video`).
+
+**Reviewed, no change (expected states).** "Page with redirect" (12 old `.html` URLs, each 308 to the
+clean URL), "Duplicate without user-selected canonical" (10 old `?v=` PDF links), "Alternate page with
+proper canonical tag" (2 old `?v=` resume links) and "Crawled - currently not indexed" (2 old `?v=`
+video links). Every one was checked live: it redirects or carries a canonical `Link` header to the
+clean URL, and nothing on the site links it. See OPERATIONS.md → Search Console reports.
+
+**Owner steps after deploy.** Search Console → Sitemaps → resubmit `sitemap.xml`; URL Inspection →
+`/videos/campaigncrafter-demo` → Request indexing; Videos → "Video isn't on a watch page" → Validate
+fix. Expect `/demos` to stay listed there, since it still embeds the player.
+
+**Optimisation (rule 17).** No new JavaScript and two small CSS rules (shipped CSS + JS 34.4 KB
+minified). The video stays one file at one URL; the watch page reuses it with
+`preload="none"`, so nothing downloads until play.
+
+**Quality.** See [TESTING.md → v1.11.0](TESTING.md#v1110-2026-12-21).
+
+**Rollback.** Return to **1.10.3** (Pages → Deployments → Rollback). The watch page then answers 404
+and the sitemap loses its video entry; Google drops the video from its index on the next crawl, and
+the Home card goes back to linking Demos. No data, secrets or dashboard settings change. If you roll
+back, remove the page in Search Console → Removals only if it was indexed and you want it gone sooner.
 
 ---
 

@@ -17,6 +17,25 @@ deploy.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-21
+
+### Added
+- **Video watch page (SEO-005):** `/videos/campaigncrafter-demo`, where the CampaignCrafter demo is the
+  main content, so Google can index it ("Video isn't on a watch page" in Search Console). VideoObject
+  structured data (name, description, thumbnail, upload date, duration, content URL), `og:video`
+  tags, and a `<video:video>` entry in the sitemap. Linked from the Home card, the Demos card ("Open
+  the video page") and the case study ("Watch the 2-minute demo").
+- `tests/e2e/video.spec.js`: the watch page leads with one video, its structured data is complete and
+  its URLs resolve, the sitemap carries the video entry, Home / Demos / case study link to it, and the
+  video downloads nothing until played.
+- OPERATIONS.md → **Search Console reports**: which "not indexed" reports are expected and why.
+
+### Reviewed, no change needed
+- Search Console "Page with redirect" (old `.html` URLs), "Duplicate without user-selected canonical"
+  (old `?v=` PDFs), "Alternate page with proper canonical tag" (old `?v=` resume) and "Crawled -
+  currently not indexed" (old `?v=` video): all are retired URLs that redirect or carry a canonical
+  header to the clean URL. Verified live on 2026-12-21. Tracked as SEO-003 (monitoring).
+
 ## [1.10.3] - 2026-12-16
 
 ### Fixed

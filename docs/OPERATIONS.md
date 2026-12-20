@@ -107,6 +107,24 @@ daily run still tests the latest `portfolio-main` commit, not the rolled-back ve
 | On each photo update | Replace the master JPEG, run `npm run images` (photos, link preview and the tab icons), check the face crop in `scripts/make-icons.mjs` still fits, commit the outputs |
 | Yearly (if PII is stored) | Rotate `PII_KEYRING` (SECURITY.md → Personal data) |
 | Yearly | Review the `robots.txt` AI crawler list against Cloudflare's AI crawler directory |
+| Monthly | Search Console → Pages and Videos: compare against [Search Console reports](#search-console-reports); act only on rows that aren't listed as expected |
+| On each new demo video | Give it a watch page under `public/videos/` (copy `campaigncrafter-demo.html`), with VideoObject data and a `<video:video>` sitemap entry |
+
+## Search Console reports
+
+Which "not indexed" reports are expected, and which need work. Reviewed 2026-12-21 against the
+Search Console exports for Pages and Videos.
+
+| Report | URLs | Expected? | Why, and what to do |
+|---|---|---|---|
+| Page with redirect | Old `.html` addresses (`/work.html` and so on) | **Yes** | They 308 to the clean URL, which is the indexed one. Nothing on the site or in the sitemap links them (the build fails if anything does). Google drops them over time; no action |
+| Duplicate without user-selected canonical | Old `?v=` PDF links (before 1.4.2) | **Yes, transitional** | Every `?v=` URL now answers with a canonical `Link` header to the clean PDF. After a recrawl they move to "Alternate page with proper canonical tag" |
+| Alternate page with proper canonical tag | Old `?v=` resume links | **Yes, final state** | Google followed the canonical header and indexes the clean URL instead |
+| Crawled - currently not indexed | Old `?v=` video links | **Yes** | Video files aren't indexed as pages; the video is indexed through its watch page |
+| Video isn't on a watch page | The demo video, found on `/demos` | Fixed in 1.11.0 (SEO-005) | The video now has a watch page, `/videos/campaigncrafter-demo`. `/demos` may stay in this report because it still embeds the player; that's expected. Use **Validate fix** for the watch page only |
+
+Owner steps after a release that changes URLs: Sitemaps → resubmit `sitemap.xml`; URL Inspection →
+the new URL → Request indexing.
 
 ## Incident runbooks
 

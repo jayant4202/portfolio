@@ -17,12 +17,13 @@ on GitHub for every push and pull request.
 | Code security | Semgrep (CI) | No high-severity patterns in edge or browser JS | CI only |
 | Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
 | Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
+| Video watch page | Playwright (`tests/e2e/video.spec.js`) | The watch page leads with one video; complete VideoObject data whose URLs resolve; video sitemap entry; Home, Demos and case study link to it; nothing downloads until play (SEO-005) | part of `test:e2e` |
 | Card links | Playwright (`tests/e2e/cards.spec.js`) | The arrow on every linked card (Home, Work) sits on the card's link even while hovered; a Home prototype arrow opens Demos (BUG-004) | part of `test:e2e` |
 | Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-16, v1.10.3): 178/178 unit (last full run, v1.9.0), 335 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-21, v1.11.0): 178/178 unit (last full run, v1.9.0), 348 end-to-end passed and 0 failed (8 after a rerun on a loaded machine, see v1.11.0) (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -129,6 +130,18 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.11.0 (2026-12-21)
+
+| Check | Result |
+|---|---|
+| Search Console exports reviewed (5 reports, 27 URLs) | Every URL checked live with `curl -I`: the 12 `.html` URLs answer 308 to the clean URL; the 14 `?v=` PDF and video URLs answer 200 with a canonical `Link` header to the clean URL; none is linked from the site or the sitemap. Only "Video isn't on a watch page" needed a change |
+| Build gate (`build.sh`) | **Passed:** 76 files (+1, the watch page) |
+| HTML (html-validate) | **Passed** |
+| End-to-end (Playwright, 5 projects) | Full run: **340 passed, 8 failed**, 227 skipped. All 8 failures were Chromium timeouts (including teardown) while the Mac's load average was about 75; they included tests unchanged since passing on 2026-12-16. Rerun of every Chromium spec with 2 workers (as CI): **72 / 72 passed**, including the new `video.spec.js`. Firefox, WebKit and both mobile projects passed in the full run |
+| Visual check | Watch page screenshots at 1440×900 and 390×844: the player is the first thing after the heading, above the fold on both |
+| Unit (Vitest) | **Not run locally** (native-module limit, see v1.10.0). No unit-tested code changed; CI runs the suite |
+| Not verified here | Google's Rich Results test on the deployed page, ShellCheck, gitleaks, Semgrep, `npm audit`, Lighthouse (CI runs the last four); production deploy and live suite (after push) |
 
 ### v1.10.3 (2026-12-16)
 
