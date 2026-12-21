@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-21 · Current release: 1.11.0_
+_Last updated: 2026-12-21 · Current release: 1.12.0_
 
 ## How to read it
 
@@ -31,7 +31,7 @@ described in [SECURITY.md](../SECURITY.md).
 
 | ID | Issue | Severity | Status | Fix / plan | Target |
 |---|---|---|---|---|---|
-| SEC-007 | Account and DNS hardening items (details withheld until closed) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
+| SEC-007 | Account and DNS hardening items (details withheld until closed; items from Cloudflare's Security Insights report of 2026-12-21 added) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
 | OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
 | OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
 | OPS-008 | On the custom domain, Cloudflare injects a per-request bot-detection inline script (Bot Fight Mode JavaScript detections); the strict CSP blocks it and browsers log a CSP error. No visible effect | Low | Accepted | Can't be allowed by hash (content changes per request); `unsafe-inline` would weaken the CSP. The live suite tolerates exactly this and records it. Goes away if Bot Fight Mode is turned off (OPS-003) | — |
@@ -43,6 +43,15 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 1.12.0 (2026-12-21)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| SEC-014 | GitHub code-scanning alert 1 (CodeQL `js/bad-tag-filter`, rated high): a test pulled the inline theme script out of the HTML with a regex that misses upper-case tags and attributes. Test code only; it never filtered untrusted input | Low | The test reads scripts from the parsed page and requires exactly one executable inline script, allowed by its CSP hash |
+| LIC-001 | The licence offered the code under MIT, so anyone could copy and reuse it | Medium | Proprietary licence for code and content, matching Lending Atlas; `/licence` page linked from every footer |
+| UX-016 | Prototypes came after case studies and assignments on Home | Low | "See a prototype" sits directly below the KPIs |
+| SEO-006 | Every case study shared the generic site preview image | Low | One preview image per case study, titled with its heading |
 
 ## Fixed in 1.11.0 (2026-12-21)
 

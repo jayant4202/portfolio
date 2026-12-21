@@ -86,7 +86,7 @@ tiles share one surface (gradient, border, radius, shadow).
 **Why:** Recruiters scan cards for outcome and context; a fixed order puts the result in the same
 place on every card and keeps rows aligned. The live suite's card-alignment check guards it.
 
-### D11. MIT for code, all rights reserved for content (1.7.2)
+### D11. MIT for code, all rights reserved for content (1.7.2; superseded by D17)
 **Context:** The repository is public, and it holds both reusable engineering (build gate, edge
 middleware, test suites) and personal material (resume, photos, case studies, documents written for
 named companies).
@@ -140,6 +140,15 @@ proposes updates to all of them weekly.
 **Why:** a tag can be moved to malicious code; a SHA or digest can't (SEC-013).
 **Trade-off:** updates arrive as Dependabot pull requests rather than automatically.
 
+### D17. Proprietary licence for the whole repository (1.12.0, replaces D11)
+**Context:** The owner decided the portfolio should not be free to use or copy, matching Lending
+Atlas's licence policy.
+**Decision:** One proprietary licence covers code and content: view, link and quote short excerpts
+with attribution; anything else needs a paid written licence. `package.json` says `UNLICENSED`, and
+the site has a `/licence` page linked from every footer.
+**Trade-off:** copies taken from versions before 1.12.0 keep the MIT grant those versions gave for the
+code; a licence change can't be applied retroactively.
+
 ## Decision log (all dated decisions)
 
 Moved here from ROADMAP.md in 1.7.1. Newest last.
@@ -180,4 +189,5 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-10 | Layered animated background with a pointer glow (D14, replaces D13) | UX-013: the background felt static |
 | 2026-12-10 | Render the link-preview image from HTML (D15) | UX-011: the old image showed removed wording |
 | 2026-12-10 | Pin CI actions, images and downloads to verified versions (D16) | SEC-013 |
+| 2026-12-21 | Proprietary licence for code and content, matching Lending Atlas (D17, replaces D11) | Owner decision |
 | 2026-12-10 | Count a browser error report as the site's own only with a same-origin `Origin` header | SEC-012: forged reports could raise warnings |

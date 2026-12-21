@@ -23,7 +23,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-21, v1.11.0): 178/178 unit (last full run, v1.9.0), 348 end-to-end passed and 0 failed (8 after a rerun on a loaded machine, see v1.11.0) (intentional
+Current baseline (2026-12-21, v1.12.0): 178/178 unit (last full run, v1.9.0), 361 end-to-end passed and 0 failed (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -130,6 +130,18 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.12.0 (2026-12-21)
+
+| Check | Result |
+|---|---|
+| Build gate (`build.sh`) | **Passed:** 89 files (licence page and six preview images, each also as a hashed copy) |
+| HTML (html-validate) | **Passed** |
+| End-to-end (Playwright, 5 projects, 2 workers) | **361 passed, 0 failed**, 239 skipped (single-browser checks). +13 from 1.11.0: `release-1-12.spec.js` (Home order, licence page and footer links, preview image per case study); the theme-script CSP test rewritten for SEC-014 |
+| Code scanning (SEC-014) | Fix is in the test the alert points to; the alert closes when CodeQL runs on the pushed commit. **Not verified until then** |
+| Preview images | All six opened and checked by eye: title, branding and layout correct, 44–54 KB each |
+| Unit (Vitest) | **Not run locally** (native-module limit, see v1.10.0). No unit-tested code changed; CI runs the suite |
+| Not verified here | ShellCheck, gitleaks, Semgrep, `npm audit`, Lighthouse (CI); production deploy and live suite (after push); Cloudflare items (deferred by the owner) |
 
 ### v1.11.0 (2026-12-21)
 

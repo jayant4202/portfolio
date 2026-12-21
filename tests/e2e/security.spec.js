@@ -185,15 +185,21 @@ test("authoring templates are not published", async ({ request }) => {
   }
 });
 
-test("the theme script is inline and allowed only by its CSP hash", async ({ request }) => {
-  const res = await request.get("/");
-  const html = await res.text();
-  expect(html).not.toContain('src="/assets/js/theme.js"');
-  const inline = html.match(/<script>([^<]+)<\/script>/)?.[1];
-  expect(inline).toContain('setAttribute("data-theme"');
-  const hash = createHash("sha256").update(inline).digest("base64");
-  expect(res.headers()["content-security-policy"]).toContain(`'sha256-${hash}'`);
-  expect(res.headers()["content-security-policy"]).not.toMatch(/unsafe-inline/);
+test("the theme script is inline and allowed only by its CSP hash", async ({ page }) => {
+  const res = await page.goto("/");
+  const csp = res.headers()["content-security-policy"];
+  // Read scripts from the parsed page, not with a regex over the HTML (CodeQL js/bad-tag-filter):
+  // the browser's parser handles case, attributes and whitespace in tags that a regex would miss.
+  const scripts = await page.locator("script").evaluateAll((els) =>
+    els.map((s) => ({ src: s.getAttribute("src"), type: s.getAttribute("type"), text: s.textContent })));
+  expect(scripts.some((s) => s.src && s.src.includes("/theme."))).toBe(false);
+  // Every executable inline script must be the theme script, allowed by its exact hash.
+  const inline = scripts.filter((s) => !s.src && (!s.type || /javascript|module/i.test(s.type)));
+  expect(inline).toHaveLength(1);
+  expect(inline[0].text).toContain('setAttribute("data-theme"');
+  const hash = createHash("sha256").update(inline[0].text).digest("base64");
+  expect(csp).toContain(`'sha256-${hash}'`);
+  expect(csp).not.toMatch(/unsafe-inline/);
 });
 
 test("the 404 page's own URL answers 404, not 200", async ({ request }) => {

@@ -129,7 +129,9 @@ helpers, alongside Semgrep and gitleaks in CI. Each alert is triaged into
 [docs/ISSUES.md](docs/ISSUES.md) as a `SEC` item and fixed in the next release, even when only test
 code is affected, so the alert list stays at zero and a new alert stands out. The first alert
 (SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
-parsed scheme, exact host and path.
+parsed scheme, exact host and path. Alert 1 (SEC-014, fixed in 1.12.0) was a regex that pulled an
+inline `<script>` out of the HTML in a test; tests now read scripts from the browser's parsed page,
+never with a regex over markup.
 
 ### Published files
 

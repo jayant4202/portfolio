@@ -13,19 +13,20 @@
   <url><loc>https://YOUR-DOMAIN.com/assignments/kalaari-investment-memo</loc></url>
   <url><loc>https://YOUR-DOMAIN.com/assignments/axionray-support-ai</loc></url>
   <url><loc>https://YOUR-DOMAIN.com/assignments/korefi-payout-auditor</loc></url>
-<url><loc>https://YOUR-DOMAIN.com/demos</loc></url>
-<url>
-  <loc>https://YOUR-DOMAIN.com/videos/campaigncrafter-demo</loc>
-  <video:video>
-    <video:thumbnail_loc>https://YOUR-DOMAIN.com/assets/img/campaigncrafter-poster.webp</video:thumbnail_loc>
-    <video:title>CampaignCrafter demo: an AI agent that drafts marketing campaigns</video:title>
-    <video:description>A 2-minute walkthrough of CampaignCrafter, an AI agent built at Blenheim Chalcot that drafts a month of social media posts with captions and images from a short brief.</video:description>
-    <video:content_loc>https://YOUR-DOMAIN.com/assets/video/campaigncrafter-demo.mp4</video:content_loc>
-    <video:duration>120</video:duration>
-    <video:publication_date>2026-11-20T00:00:00+05:30</video:publication_date>
-    <video:family_friendly>yes</video:family_friendly>
-  </video:video>
-</url>
+  <url><loc>https://YOUR-DOMAIN.com/demos</loc></url>
+  <url>
+    <loc>https://YOUR-DOMAIN.com/videos/campaigncrafter-demo</loc>
+    <video:video>
+      <video:thumbnail_loc>https://YOUR-DOMAIN.com/assets/img/campaigncrafter-poster.webp</video:thumbnail_loc>
+      <video:title>CampaignCrafter demo: an AI agent that drafts marketing campaigns</video:title>
+      <video:description>A 2-minute walkthrough of CampaignCrafter, an AI agent built at Blenheim Chalcot that drafts a month of social media posts with captions and images from a short brief.</video:description>
+      <video:content_loc>https://YOUR-DOMAIN.com/assets/video/campaigncrafter-demo.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2026-11-20T00:00:00+05:30</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
   <url><loc>https://YOUR-DOMAIN.com/about</loc></url>
   <url><loc>https://YOUR-DOMAIN.com/privacy</loc></url>
+  <url><loc>https://YOUR-DOMAIN.com/licence</loc></url>
 </urlset>

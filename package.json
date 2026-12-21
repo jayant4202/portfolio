@@ -1,8 +1,8 @@
 {
   "name": "jayantgoswami-portfolio",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "UNLICENSED",
   "description": "Source for jayantgoswami.com. Dev tooling only: nothing here ships to visitors.",
   "type": "module",
   "engines": {

@@ -17,6 +17,31 @@ deploy.
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-21
+
+### Changed
+- **Licence: proprietary, all rights reserved (LIC-001).** The repository and site are no longer free to
+  use or copy. One licence now covers code and content, matching Lending Atlas: view, link and quote
+  short excerpts with attribution; any other use needs a paid written licence. Replaces the MIT (code)
+  plus all-rights-reserved (content) split. `package.json` licence is `UNLICENSED`. Copies taken from
+  earlier versions keep the MIT grant those versions gave for the code.
+- **Home order (UX-016):** "See a prototype" now sits directly below the KPIs, above Featured case
+  studies and Recent assignments.
+
+### Added
+- **`/licence` page**, linked from every page's footer and listed in the sitemap.
+- **A link-preview image per case study** (roadmap): `npm run og-image` also renders
+  `public/assets/img/og/<slug>.jpg` (1200×630, 44–54 KB each) titled with the page's heading, and
+  points that page's `og:image` and `og:image:alt` at it. Six case studies.
+- `tests/e2e/release-1-12.spec.js`: Home section order, licence page and footer links, and one
+  distinct, loading preview image per case study.
+
+### Fixed
+- **Code-scanning alert 1 (SEC-014, CodeQL `js/bad-tag-filter`, rated high):** a test extracted the
+  inline theme script with `/<script>([^<]+)</script>/`, which misses upper-case tags and attributes.
+  Test-only and not exploitable (it never filtered untrusted HTML). The test now reads scripts from the
+  browser's parsed page and also requires exactly one executable inline script, allowed by its hash.
+
 ## [1.11.0] - 2026-12-21
 
 ### Added

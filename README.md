@@ -92,7 +92,7 @@ tests/unit/                 Vitest unit tests for the edge code
 tests/e2e/                  Playwright end-to-end, accessibility and server-security tests (local server); identity.spec.js guards the tab title and icons
 tests/live/                 Post-deploy live suite: the deployed site in 6 browser/device profiles + slow network
 .github/                    CI, PR preview tests, post-deploy smoke + live suite, Dependabot
-LICENSE                     MIT for code; all rights reserved for content
+LICENSE                     Proprietary: all rights reserved (code and content)
 package.json                Dev tooling only (tests, linters, local server); nothing ships to visitors
 docs/                       Engineering documentation
 ```
@@ -169,6 +169,9 @@ Deploys: push to `portfolio-main`, and Cloudflare Pages builds and publishes in 
 
 ## License
 
-Code (build, edge functions, scripts, tests, CSS, JavaScript and page structure) is [MIT](LICENSE).
-Content (the words, resume, documents, photos, video and personal details) is all rights reserved:
-read it, link to it and quote it with attribution, but ask before reusing it. Details in [LICENSE](LICENSE).
+**Proprietary, all rights reserved.** The code and the content are not free to use or copy. You may
+view the site and this repository, link to it, and quote short excerpts with attribution. Copying,
+modifying, redistributing, hosting or any other use needs a paid written licence, the same policy as
+[Lending Atlas](https://github.com/jayant4202/lending-atlas). Full terms: [LICENSE](LICENSE); summary on
+the site at [/licence](https://jayantgoswami.com/licence). Versions before 1.12.0 offered the code under
+MIT; that grant applies only to copies taken from those versions.

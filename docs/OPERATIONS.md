@@ -103,11 +103,12 @@ daily run still tests the latest `portfolio-main` commit, not the rolled-back ve
 | Every November | Renew `Expires` in `public/.well-known/security.txt` (and in Cloudflare's Security.txt if used) |
 | Quarterly | Re-run securityheaders.com / Observatory; review Security → Events and a sample of CSP reports |
 | On each resume update | Replace the PDF and keep the filename; the build re-scans it |
-| On each wording or design change to the home hero | `npm run og-image`, then `npm run images`; check the result in `public/assets/img/og-image.jpg`. To refresh LinkedIn's cached preview, use its Post Inspector |
+| On each wording or design change to the home hero | `npm run og-image`, then `npm run images`; check the result in `public/assets/img/og-image.jpg`. If `og-image-source.png` changed only by rendering noise, restore it so the live image keeps its URL. To refresh LinkedIn's cached preview, use its Post Inspector |
 | On each photo update | Replace the master JPEG, run `npm run images` (photos, link preview and the tab icons), check the face crop in `scripts/make-icons.mjs` still fits, commit the outputs |
 | Yearly (if PII is stored) | Rotate `PII_KEYRING` (SECURITY.md → Personal data) |
 | Yearly | Review the `robots.txt` AI crawler list against Cloudflare's AI crawler directory |
 | Monthly | Search Console → Pages and Videos: compare against [Search Console reports](#search-console-reports); act only on rows that aren't listed as expected |
+| On each new or renamed case study | `npm run og-image` (writes its preview to `public/assets/img/og/<slug>.jpg` and updates the page's `og:image`); commit both |
 | On each new demo video | Give it a watch page under `public/videos/` (copy `campaigncrafter-demo.html`), with VideoObject data and a `<video:video>` sitemap entry |
 
 ## Search Console reports

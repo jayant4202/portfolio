@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.12.0](#1120--proprietary-licence-prototypes-first-on-home) | 2026-12-21 | Proprietary licence; prototypes first on Home; per-page previews | Minor | 1.11.0 |
 | [1.11.0](#1110--a-watch-page-for-the-demo-video) | 2026-12-21 | A watch page for the demo video | Minor | 1.10.3 |
 | [1.10.3](#1103--card-arrows-open-their-page) | 2026-12-16 | Card arrows open their page | Patch | 1.10.2 |
 | 1.10.2 | 2026-12-16 | Docs: Lending Atlas 1.2.0 in PROTOTYPES.md | Patch | 1.10.1 |
@@ -43,6 +44,47 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.12.0 — Proprietary licence, prototypes first on Home
+
+**Why this release.** Owner requests: close the open code-scanning alert, make the site and repository
+not free to use or copy (as Lending Atlas), deliver the planned roadmap items, act on Cloudflare's
+Security Insights report, and show prototypes earlier on Home.
+
+**What changed for visitors**
+- Home shows **See a prototype** right after the KPIs.
+- A **Licence** link in every footer opens `/licence`: all rights reserved; copying or reuse needs a
+  paid written licence.
+- Sharing a case study shows a preview image with that case study's title, not the generic one.
+
+**What changed for the owner**
+- `LICENSE` is proprietary for the whole repository (decision D17 replaces D11). GitHub will show the
+  repository's licence as "Other" instead of MIT.
+- Code-scanning alert 1 is fixed in the test it came from (SEC-014); it closes when CodeQL next runs on
+  the default branch.
+- Cloudflare Security Insights items are owner actions in the dashboard (tracked under SEC-007; steps
+  were given privately).
+
+**Not shipped from the roadmap, and why**
+- Visual-regression screenshots: baselines must be produced on CI's Linux browsers, not this Mac, or
+  every run fails on font rendering. Needs one CI run to generate them; planned next.
+- Weekly digest of `js.error` warnings: needs a read-only Cloudflare API token as a GitHub secret,
+  which only the owner can create.
+- OPS-011 (Preview `SITE_URL`) and OPS-003 (bot protection): dashboard settings and an owner decision.
+- Lending Atlas demo video: recording it uses live AI questions (a paid run); waiting for approval.
+
+**Optimisation (rule 17).** One generator now makes every preview image; no new runtime code.
+Shipped CSS + JS unchanged except the footer link (no new JavaScript). The six preview images total
+296 KB and are only fetched by link-preview bots.
+
+**Quality.** See [TESTING.md → v1.12.0](TESTING.md#v1120-2026-12-21).
+
+**Rollback.** Return to **1.11.0** (Pages → Deployments → Rollback). The site loses the `/licence`
+page and footer link, the per-page preview images and the new Home order. Rolling back the site does
+**not** roll back the licence in GitHub: the `LICENSE` file changes only with a commit, so revert that
+file separately if needed. No data, secrets or dashboard settings change.
 
 ---
 
