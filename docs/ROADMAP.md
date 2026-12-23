@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-21 · Current version: 1.12.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-24 · Current version: 1.12.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -107,10 +107,14 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1"]
   y-axis "Issues fixed" 0 --> 12
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2]
 ```
+
+#### v1.12.1 (2026-12-24): code-scanning alert 2
+
+The preview-image script no longer decodes text by hand, and a flaky card test has more time.
 
 #### v1.12.0 (2026-12-21): proprietary licence, prototypes first on Home
 

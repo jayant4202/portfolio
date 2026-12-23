@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [1.12.1](#1121--code-scanning-alert-2) | 2026-12-24 | Code-scanning alert 2 | Patch | 1.12.0 |
 | [1.12.0](#1120--proprietary-licence-prototypes-first-on-home) | 2026-12-21 | Proprietary licence; prototypes first on Home; per-page previews | Minor | 1.11.0 |
 | [1.11.0](#1110--a-watch-page-for-the-demo-video) | 2026-12-21 | A watch page for the demo video | Minor | 1.10.3 |
 | [1.10.3](#1103--card-arrows-open-their-page) | 2026-12-16 | Card arrows open their page | Patch | 1.10.2 |
@@ -44,6 +45,34 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 1.12.1 — Code-scanning alert 2
+
+**Why this release.** GitHub code scanning opened a second alert after 1.12.0, and the owner asked for a
+fix.
+
+**What changed for visitors.** Nothing.
+
+**What changed for the owner**
+- `npm run og-image` reads each case study's heading with the browser's HTML parser instead of
+  hand-written decoding that could unescape text twice (SEC-015). Its output is byte-identical.
+- The card-arrow test no longer risks a timeout on slow CI WebKit (TEST-010).
+
+**Known limitation.** The alert page needs a GitHub sign-in, so the cause was identified from the code
+added in 1.12.0. Confirm that alert 2 closes after the push.
+
+**Still open.** Playwright's WebKit occasionally loses a page after a link click, failing a random phone
+Safari test (TEST-011). The site is fine; CI retries once.
+
+**Optimisation (rule 17).** One helper and one regex removed. Shipped CSS + JS unchanged.
+
+**Quality.** See [TESTING.md → v1.12.1](TESTING.md#v1121-2026-12-24).
+
+**Rollback.** Return to **1.12.0** (Pages → Deployments → Rollback). The site is identical; only the
+script and test differ, and reverting them reopens the alert. No data, secrets or dashboard settings
+change.
 
 ---
 

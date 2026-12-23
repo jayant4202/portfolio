@@ -131,7 +131,8 @@ code is affected, so the alert list stays at zero and a new alert stands out. Th
 (SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
 parsed scheme, exact host and path. Alert 1 (SEC-014, fixed in 1.12.0) was a regex that pulled an
 inline `<script>` out of the HTML in a test; tests now read scripts from the browser's parsed page,
-never with a regex over markup.
+never with a regex over markup. Alert 2 (SEC-015, fixed in 1.12.1) was hand-written entity decoding in
+the preview-image script that could unescape text twice; the browser's parser now does it.
 
 ### Published files
 

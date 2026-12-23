@@ -23,7 +23,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-21, v1.12.0): 178/178 unit (last full run, v1.9.0), 361 end-to-end passed and 0 failed (intentional
+Current baseline (2026-12-24, v1.12.1): 178/178 unit (last full run, v1.9.0), 361 end-to-end tests, all passing apart from one intermittent WebKit fault (TEST-011) (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -130,6 +130,18 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v1.12.1 (2026-12-24)
+
+| Check | Result |
+|---|---|
+| SEC-015 reproduced | `&amp;lt;b&amp;gt;` in a heading: the old code returned `<b>`, the parser returns `&lt;b&gt;` as written |
+| Generator output | Six case-study pages and six preview images **byte-identical** before and after |
+| Build gate, HTML validation | **Passed:** 89 files |
+| End-to-end (Playwright, 5 projects) | Two full runs, each **360 passed, 1 failed**, 239 skipped. A different `mobile-safari` navigation test failed each time, both with the page loaded (200) and the runner never seeing it finish (TEST-011); both pass when repeated |
+| Live site, iPhone emulation | Menu → Work: **24 of 24** loaded |
+| Unit (Vitest) | **Not run locally** (native-module limit, see v1.10.0); CI runs the suite |
+| Not verified here | That alert 2 is `js/double-escaping` (the page needs sign-in) and closes after the push; ShellCheck, gitleaks, Semgrep, `npm audit`, Lighthouse (CI); production deploy |
 
 ### v1.12.0 (2026-12-21)
 

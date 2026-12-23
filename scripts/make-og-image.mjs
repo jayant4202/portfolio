@@ -53,7 +53,6 @@ const card = ({ eyebrow, title, lead, highlight, tags }) => `<!doctype html><met
 
 const CASES = "public/case-studies";
 const OG_DIR = "public/assets/img/og";
-const decode = (s) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 const browser = await chromium.launch();
 try {
@@ -68,16 +67,18 @@ try {
     const slug = name.replace(/\.html$/, "");
     const file = `${CASES}/${name}`;
     let html = readFileSync(file, "utf8");
-    const h1 = html.match(/<h1>([^<]+)<\/h1>/)?.[1];
-    if (!h1) throw new Error(`${file}: no plain-text <h1> to title the preview`);
-    const title = decode(h1);
+    // The browser's parser reads the heading: decoding entities by hand can unescape text twice (CodeQL
+    // js/double-escaping). DOMParser never runs the page's scripts or loads its files.
+    const title = await page.evaluate((source) =>
+      new DOMParser().parseFromString(source, "text/html").querySelector("h1")?.textContent.trim(), html);
+    if (!title) throw new Error(`${file}: no <h1> to title the preview`);
     const jpg = `${OG_DIR}/${slug}.jpg`;
     await sharp(await shoot(card({ eyebrow: "Case study · Jayant Goswami", title, tags: TEXT.tags })))
       .jpeg({ quality: 82, mozjpeg: true }).toFile(jpg);
     // Point the page's preview at its own image, described by its title.
     html = html
       .replace(/(<meta property="og:image" content="https:\/\/YOUR-DOMAIN\.com)\/assets\/img\/[^"]+"/, `$1/assets/img/og/${slug}.jpg"`)
-      .replace(/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${esc(`Case study: ${title}`)}">`);
+      .replace(/<meta property="og:image:alt" content="[^"]*">/, () => `<meta property="og:image:alt" content="${esc(`Case study: ${title}`)}">`);
     writeFileSync(file, html);
     console.log(`Wrote ${jpg}`);
   }

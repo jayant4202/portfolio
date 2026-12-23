@@ -17,6 +17,17 @@ deploy.
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-24
+
+### Fixed
+- **Text unescaped twice in the preview-image script (SEC-015, reported as code-scanning alert 2):**
+  `scripts/make-og-image.mjs`, added in 1.12.0, decoded HTML entities by hand and handled `&amp;`
+  first, so a heading containing `&amp;lt;` became a real `<` (CodeQL `js/double-escaping`). The
+  browser's own HTML parser now reads the heading. A tool the owner runs by hand on the site's own
+  pages: visitors were never exposed, and the six preview images and pages are byte-identical.
+- **Flaky test (TEST-010):** the card-arrow test visits every card in one test and once ran out of its
+  30-second limit on CI's WebKit. It now has 90 seconds.
+
 ## [1.12.0] - 2026-12-21
 
 ### Changed

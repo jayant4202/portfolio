@@ -8,6 +8,7 @@ const desktop = (testInfo) => !testInfo.project.name.startsWith("mobile");
 
 for (const path of ["/", "/work"]) {
   test(`every card arrow on ${path} sits on the card's link, even while hovered`, async ({ page }, testInfo) => {
+    test.slow(); // one test visits every card; slow CI WebKit ran out of the default 30 s (TEST-010)
     await page.goto(path);
     const cards = page.locator("article.card.linked:visible");
     const n = await cards.count();
