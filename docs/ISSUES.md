@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-24 · Current release: 2.0.0_
+_Last updated: 2026-12-24 · Current release: 2.0.1_
 
 ## How to read it
 
@@ -45,6 +45,13 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 2.0.1 (2026-12-24)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| UX-034 | After clicking a section under "On this page", Back stayed on the same case study instead of returning to the list | Medium | Links within a page replace the current history entry |
+| SEC-016 | The hosted prototypes still accepted TLS 1.0 and 1.1. Current browsers never use them | Low | Minimum TLS 1.2 set in Cloudflare by the owner; all three hosts checked on 2026-12-24 |
 
 ## Fixed in 2.0.0 (2026-12-24)
 
@@ -212,7 +219,8 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 
 | Release | Theme | Scope |
 |---|---|---|
-| **2.0.0** (this release) | Redesign | UX-017 to UX-033, A11Y-003 to A11Y-005 |
+| **2.0.1** (this release) | Owner feedback on the redesign | UX-034, SEC-016 |
+| **2.0.0** | Redesign | UX-017 to UX-033, A11Y-003 to A11Y-005 |
 | **1.9.0** | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
 | **1.8.1** | CI fix after 1.8.0 | TEST-009 |
 | **1.8.0** | Polish, visibility and performance | UX-005, OBS-001, PERF-003, TEST-003, UX-009, UX-010, SEC-011 |

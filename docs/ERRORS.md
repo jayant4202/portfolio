@@ -42,7 +42,7 @@ The site is built to degrade, never to break. Each case below is reported to `/a
 |---|---|---|
 | Menu links shown in a row on a phone, no ☰ button | `main.js` failed to load (UX-005) | A working menu without JavaScript |
 | No theme picker or work filters | `main.js` failed to load | All content visible; dark theme |
-| One feature missing (for example copy link) | That feature threw an error; `safely()` switched it off (`kind: "feature"`) | Everything else keeps working |
+| One feature missing (for example back to top) | That feature threw an error; `safely()` switched it off (`kind: "feature"`) | Everything else keeps working |
 | Page reloads once by itself | The stylesheet failed its integrity check during a deploy | A fresh page with the new stylesheet |
 | Initials instead of a photo | The image failed to load | The initials badge |
 | "Your browser can't play this video" | The browser can't play MP4 | A download link |

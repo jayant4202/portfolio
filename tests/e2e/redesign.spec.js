@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { allPages } from "./helpers.js";
 
-// 2.0.0, the redesign: layout at every supported size, the floating buttons, reading progress, copy
-// link, filters in the address, the menu by keyboard, and a background that never moves.
+// 2.0.0, the redesign: layout at every supported size, the floating buttons, reading progress,
+// Back after in-page links, filters in the address, the menu by keyboard, and a background that never moves.
 
 const chromiumOnly = (testInfo) => test.skip(testInfo.project.name !== "chromium", "sets its own screen sizes, so it runs once");
 const articles = allPages().filter((p) => /^\/(case-studies|assignments)\//.test(p));
@@ -120,20 +120,38 @@ test("the reading progress bar is on case studies and assignments only, and fill
   await expect.poll(scale).toBeGreaterThan(0.99);
 });
 
-test("copy link copies the page's address, says so to screen readers, and is on every write-up", async ({ page, context }, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium", "only Chromium lets a test read the clipboard");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  for (const path of articles) {
-    await page.goto(path);
-    await expect(page.getByRole("button", { name: "Copy link" }), path).toHaveCount(1);
+test("after using On this page, Back returns to the list, not to the same page", async ({ page }, testInfo) => {
+  test.skip(/^(mobile|tablet)/.test(testInfo.project.name), "On this page is shown on wide screens only");
+  await page.goto("/work?show=assignment");
+  await page.locator('.card a[href="/assignments/korefi-payout-auditor"]').click();
+  await expect(page.locator("h1")).toContainText("Payout Auditor");
+  for (const id of ["what-i-found", "how-i-did-it"]) {
+    await page.locator(`.toc a[href="#${id}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   }
-  await page.goto("/demos?utm=x");
-  const buttons = page.getByRole("button", { name: "Copy link" });
-  await expect(buttons).toHaveCount(3);
-  await buttons.first().click();
-  await expect(page.locator("[data-copy-status]")).toHaveText("Link copied");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/demos#la-h$/); // no query string
-  await expect(page.locator("[data-copy-status]")).toHaveText("", { timeout: 5_000 });
+  await page.goBack();
+  await expect(page).toHaveURL(/\/work\?show=assignment$/);
+});
+
+test("Home goes from assignments to the closing message, and About holds experience and hobbies", async ({ page }) => {
+  await page.goto("/");
+  const headings = async () => (await page.locator("main h2").allTextContents()).map((t) => t.trim());
+  expect(await headings()).toEqual(["See a prototype", "Featured case studies", "Recent assignments", "Looking for a product manager who ships?"]);
+  await page.goto("/about");
+  expect((await headings()).sort()).toEqual(["Education", "Experience", "Interests & hobbies", "Skills", "Volunteering & extracurriculars"]);
+});
+
+test("on About, education and skills sit below the photo, and volunteering below experience", async ({ page }) => {
+  await page.goto("/about");
+  const box = (sel) => page.locator(sel).boundingBox();
+  const [photo, edu, skills, exp, vol] = [await box(".portrait"), await box("section[aria-labelledby=edu-h]"), await box("section[aria-labelledby=skills-h]"), await box(".about-exp"), await box(".about-vol")];
+  const below = (a, b) => expect(a.y).toBeGreaterThanOrEqual(b.y + b.height - 1);
+  below(edu, photo); below(skills, edu); below(vol, exp);
+  if (page.viewportSize().width >= 992) {
+    expect(Math.abs(edu.x - photo.x)).toBeLessThan(1); // same column as the photo
+    expect(edu.x).toBeGreaterThan(exp.x + exp.width);
+  }
 });
 
 test.describe("Work filters live in the address", () => {
@@ -175,12 +193,16 @@ test("the phone menu works by keyboard: focus enters it, and leaving or Escape c
   await expect(links).toBeHidden();
 });
 
-test("each page has one h1 and at most one filled button", async ({ page }, testInfo) => {
+test("each page has one h1 and at most one filled button; on Demos, every Try it live is filled", async ({ page }, testInfo) => {
   chromiumOnly(testInfo);
   for (const path of allPages()) {
     await page.goto(path);
     await expect(page.locator("h1"), path).toHaveCount(1);
-    expect(await page.locator(".btn-primary").count(), path).toBeLessThanOrEqual(1);
+    const filled = await page.locator(".btn-primary").allTextContents();
+    if (path.startsWith("/demos")) {
+      expect(filled).toEqual(Array(await page.getByRole("link", { name: /^Try it live/ }).count()).fill("Try it live ↗"));
+      expect(filled.length).toBeGreaterThan(1);
+    } else expect(filled.length, path).toBeLessThanOrEqual(1);
   }
 });
 
@@ -213,7 +235,6 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("controls that need it stay hidden, and contact still works", async ({ page }) => {
     await page.goto("/case-studies/lending-atlas");
-    await expect(page.locator("[data-copy]")).toBeHidden();
     await expect(page.locator("[data-top]")).toBeHidden();
     await expect(page.locator(".float-contact")).toHaveAttribute("href", LINKEDIN);
     await expect(page.locator(".prose h2").first()).toBeVisible();

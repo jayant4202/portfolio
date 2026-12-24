@@ -47,7 +47,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
-| `main.js` | Theme picker, menu, filters, media fallbacks, back to top, reading progress, copy link, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
+| `main.js` | Theme picker, menu, filters, media fallbacks, back to top, reading progress, in-page links that keep Back useful, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
 
 ### Hosted prototypes
 

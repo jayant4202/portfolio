@@ -33,8 +33,8 @@ its pull request) → Revert changes in commit → Push origin**.
 **A release that hasn't been merged yet** (still on its branch or pull request) needs no rollback: close
 the pull request or keep fixing on the branch. Production never saw it.
 
-**Current release (2.0.0):** return to **1.12.1**. The whole old design comes back at once, and shared `/work?show=…` links still
-open Work, unfiltered. Details: [VERSION-HISTORY.md](VERSION-HISTORY.md#200--a-redesign).
+**Current release (2.0.1):** return to **2.0.0**, or to **1.12.1** to undo the whole redesign. No data or settings change either way.
+Details: [VERSION-HISTORY.md](VERSION-HISTORY.md#201--owner-feedback-on-the-redesign).
 
 ## 3. What a rollback does not undo
 

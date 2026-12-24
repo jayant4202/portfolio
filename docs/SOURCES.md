@@ -5,8 +5,8 @@ files are bundled with the site; nothing is loaded from another host.
 
 | Asset | Origin | Licence and terms |
 |---|---|---|
-| Cricket ground (Home, 404, link previews); the three hobby drawings (Home, About) | Drawn for this site in 2.0.0 as inline SVG | Owned by Jayant Goswami, all rights reserved ([LICENSE](../LICENSE)) |
-| Interface icons: menu, close, moon, sun, screen, arrow up, link, message | Drawn for this site in 2.0.0 as inline SVG | As above |
+| Cricket ground (Home, 404, link previews); the three hobby drawings (About) | Drawn for this site in 2.0.0 as inline SVG | Owned by Jayant Goswami, all rights reserved ([LICENSE](../LICENSE)) |
+| Interface icons: menu, close, moon, sun, screen, arrow up, message | Drawn for this site in 2.0.0 as inline SVG | As above |
 | GitHub icon (header) | The mark as published in GitHub's own Octicons set | A GitHub trademark. GitHub's [brand guidelines](https://brand.github.com/foundations/logo) (read 2026-12-24) allow it as a social button to one's own profile, in black or white, unaltered |
 | LinkedIn icon (header) | The [in] logo as a single-colour SVG path; the original source was not recorded | A LinkedIn trademark. LinkedIn's [guidelines](https://brand.linkedin.com/in-logo) (read 2026-12-24) allow it as a link to one's own profile, in blue, black or white, unmodified |
 | Profile photo and avatar, tab icons (`jayant-goswami*`, `favicon*`, `apple-touch-icon.png`) | The owner's photo, resized by `npm run images` | Owned by Jayant Goswami |

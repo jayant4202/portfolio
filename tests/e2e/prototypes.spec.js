@@ -77,7 +77,6 @@ test.describe("Hosted prototypes on the portfolio", () => {
     await expect(cards).toHaveCount(PROTOTYPES.length + 1);
     for (let i = 0; i < (await cards.count()); i++) {
       const card = cards.nth(i);
-      await expect(card.locator(".card-org")).toBeVisible();
       await expect(card.locator("h2.demo-title")).toBeVisible();
       await expect(card.locator(".psi dt")).toHaveText(["Problem", "Solution", "Impact"]);
       await expect(card.locator(".demo-links a").first()).toBeVisible();
@@ -87,6 +86,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
       const card = cards.nth(i);
       await expect(card.locator("h2")).toContainText(p.name);
       await expect(card.locator("h2")).toHaveAttribute("id", p.anchor);
+      await expect(card.locator(".card-org"), "no company label on a personal prototype").toHaveCount(0);
       await expectSafeNewTab(card.getByRole("link", { name: "Try it live ↗" }), p.live);
       await expectSafeNewTab(card.locator("a.demo-shot"), p.live);
       await expect(card.getByRole("link", { name: /Read the full case study/ })).toHaveAttribute("href", `/case-studies/${p.slug}`);
