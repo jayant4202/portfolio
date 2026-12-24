@@ -213,3 +213,5 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-21 | Proprietary licence for code and content, matching Lending Atlas (D17, replaces D11) | Owner decision |
 | 2026-12-10 | Count a browser error report as the site's own only with a same-origin `Origin` header | SEC-012: forged reports could raise warnings |
 | 2026-12-24 | Redesign as 2.0.0; hosted prototypes renumbered to 3.0 (D18, D19) | Owner chose direction A; a redesign is a major version |
+| 2026-12-24 | Links within a page replace the history entry (2.0.1) | Owner request: Back should return to the list. Trade-off: Back no longer steps through sections already visited |
+| 2026-12-24 | Every "Try it live" on Demos is a filled button (2.0.1) | Owner request: consistency across prototypes over one filled button per page |

@@ -17,6 +17,23 @@ deploy.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-24
+
+Owner feedback on the redesign.
+
+### Changed
+- About: Education and Skills sit below the photo, and Volunteering below Experience, as in 1.12.1. Hobbies close the page.
+- Demos: every "Try it live" is the filled button.
+
+### Fixed
+- After using "On this page" in a case study or assignment, Back returns to the page you came from (UX-034).
+- The hosted prototypes no longer accept TLS 1.0 or 1.1 (SEC-016; a Cloudflare setting, changed by the owner).
+
+### Removed
+- Copy link, on every page.
+- Experience and Interests & hobbies on Home; both are on About.
+- The "Independent" label on Demos.
+
 ## [2.0.0] - 2026-12-24
 
 A visual redesign. Every fact, figure, case study, URL, download and page title is unchanged.

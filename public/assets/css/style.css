@@ -169,11 +169,6 @@ section { margin-top: var(--s8); }
 .section-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s1) var(--s5); margin-bottom: var(--s5); }
 .section-head p { margin-top: var(--s1); color: var(--muted); }
 .section-link, .back { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; font-size: var(--t-s); }
-.two { display: grid; gap: var(--s8) var(--s7); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
-.roles { display: grid; gap: var(--s4); }
-.roles li { display: grid; }
-.hobby-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
-.hobby-row p { margin-top: var(--s2); font-weight: 600; font-size: var(--t-s); }
 .closing .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s5); }
 .closing p { margin-top: var(--s2); color: var(--muted); }
 
@@ -246,16 +241,18 @@ section { margin-top: var(--s8); }
 @media (min-width: 62rem) { .demo-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 
 /* ---------- About ---------- */
-.about-hero { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s7); align-items: center; padding-top: var(--s7); }
-.about-hero .lede { margin: var(--s4) 0 var(--s5); }
-.portrait { position: relative; display: grid; place-items: center; width: 100%; max-width: 21rem; margin-left: auto; border-radius: 50%; overflow: hidden; aspect-ratio: 1; background: var(--surface); font-size: var(--t-3xl); }
+.about { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto auto 1fr; column-gap: var(--s8); padding-top: var(--s7); }
+.about > * { grid-column: 1; }
+.about > .about-side { grid-area: 1 / 2 / span 3; }
+.about-side section { margin-top: var(--s7); }
+.about .lede { margin: var(--s4) 0 var(--s5); }
+.portrait { position: relative; display: grid; place-items: center; width: 100%; border-radius: 50%; overflow: hidden; aspect-ratio: 1; background: var(--surface); font-size: var(--t-3xl); }
 .portrait picture { width: 100%; }
 .portrait img { position: relative; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .portrait.no-photo::before { content: attr(data-initials); }
-.p-about section > h2, .p-about .two h2 { margin-bottom: var(--s5); }
+.p-about section > h2 { margin-bottom: var(--s5); }
 .timeline { display: grid; gap: var(--s7); }
 .timeline > li { display: grid; grid-template-columns: 12rem minmax(0, var(--measure)); gap: var(--s2) var(--s5); }
-.two .timeline > li { grid-template-columns: minmax(0, 1fr); }
 .org { font-weight: 600; }
 .job > p:not(.org) { margin-top: var(--s2); color: var(--muted); }
 .kpis { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin-top: var(--s3); font-size: var(--t-s); }
@@ -318,8 +315,12 @@ img.loading { background: var(--surface-2); animation: loading 1.4s ease-in-out 
   .article-body { gap: var(--s6); padding-top: var(--s6); }
   .facts { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); margin-bottom: var(--s4); }
   .toc { display: none; }
-  .timeline > li { grid-template-columns: minmax(0, 1fr); }
+  /* About becomes one column; the photo stays beside the introduction until phones. */
+  .about { grid-template-columns: minmax(0, 1fr) 14rem; grid-template-rows: none; column-gap: var(--s7); }
+  .about-side { display: contents; }
+  .about section { grid-column: 1 / -1; margin-top: var(--s7); }
 }
+@media (max-width: 74.99rem) { .timeline > li { grid-template-columns: minmax(0, 1fr); } }
 /* The main links fold into a menu. */
 @media (max-width: 51.99rem) {
   .menu-toggle { display: grid; }
@@ -340,9 +341,9 @@ img.loading { background: var(--surface-2); animation: loading 1.4s ease-in-out 
   .grid { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   .card, .card:has(.card-img) { grid-template: "body body" 1fr "metric cta" auto / minmax(0, 1fr) auto; gap: var(--s3); padding: var(--s4) 1.125rem; }
   .card-img { display: none; }
-  .page-head, .about-hero { padding-top: var(--s5); }
-  .about-hero { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-  .portrait { order: -1; max-width: 8.5rem; margin: 0; }
+  .page-head, .about { padding-top: var(--s5); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .portrait { order: -1; max-width: 8.5rem; margin-bottom: var(--s4); }
   .hobbies { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
   .hobby { grid-template-columns: 7rem minmax(0, 1fr); }
   /* The floating buttons become a solid bar, clear of the content and of the phone's home indicator. */

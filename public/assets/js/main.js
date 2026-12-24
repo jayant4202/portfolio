@@ -245,23 +245,13 @@
     update();
   });
 
-  /* ---------- Copy link ---------- */
-  safely("copy-link", function () {
-    var status = document.querySelector("[data-copy-status]");
-    if (!status || !navigator.clipboard) return; // the buttons stay hidden where copying can't work
-    document.querySelectorAll("[data-copy]").forEach(function (btn) {
-      var label = btn.querySelector("[data-copy-label]"), idle = label.textContent, timer;
-      function say(message) {
-        label.textContent = message;
-        status.textContent = message;
-        clearTimeout(timer);
-        timer = setTimeout(function () { label.textContent = idle; status.textContent = ""; }, 2500);
-      }
-      btn.addEventListener("click", function () {
-        navigator.clipboard.writeText(location.origin + location.pathname + btn.getAttribute("data-copy"))
-          .then(function () { say("Link copied"); }, function () { say("Couldn't copy"); });
-      });
-      btn.hidden = false;
+  /* ---------- Links within a page don't add to the browser's history, so Back leaves the page ---------- */
+  safely("in-page-links", function () {
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest('a[href^="#"]');
+      if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      location.replace(link.hash);
     });
   });
 

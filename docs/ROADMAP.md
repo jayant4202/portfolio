@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-24 · Current version: 2.0.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-24 · Current version: 2.0.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -25,7 +25,8 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
 | UX | Cricket-ground drawing in the Home and 404 heroes; flat, still background everywhere else | ✅ | 2.0.0 | `index.html`, `style.css` (`.ground`) |
-| UX | Contact and Back to top buttons, reading progress, Copy link | ✅ | 2.0.0 | `main.js`, `style.css` |
+| UX | Contact and Back to top buttons, reading progress | ✅ | 2.0.0 | `main.js`, `style.css` |
+| UX | Copy link button | ❌ | 2.0.0 only | removed at the owner's request |
 | UX | Shareable Work filters (`/work?show=…`) | ✅ | 2.0.0 | `main.js` |
 | UX | Animated neural-network background and pointer glow | ❌ | 1.1.0–1.12.1 | removed |
 | SEO | Link-preview image rendered from the site's own design; content-hashed URL | ✅ | 1.9.0 | `scripts/make-og-image.mjs` |
@@ -113,10 +114,14 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0", "2.0.1"]
   y-axis "Issues fixed" 0 --> 22
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20, 2]
 ```
+
+#### v2.0.1 (2026-12-24): owner feedback on the redesign
+
+About arranged as in 1.12.1, a shorter Home, matching buttons on Demos, no Copy link, and Back leaves a case study.
 
 #### v2.0.0 (2026-12-24): a redesign
 

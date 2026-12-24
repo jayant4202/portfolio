@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.0.1](#201--owner-feedback-on-the-redesign) | 2026-12-24 | Owner feedback on the redesign | Patch | 2.0.0 |
 | [2.0.0](#200--a-redesign) | 2026-12-24 | A redesign | Major | 1.12.1 |
 | [1.12.1](#1121--code-scanning-alert-2) | 2026-12-24 | Code-scanning alert 2 | Patch | 1.12.0 |
 | [1.12.0](#1120--proprietary-licence-prototypes-first-on-home) | 2026-12-21 | Proprietary licence; prototypes first on Home; per-page previews | Minor | 1.11.0 |
@@ -46,6 +47,32 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.0.1 — Owner feedback on the redesign
+
+**Why this release.** The owner used 2.0.0 on the live site and asked for five changes.
+
+**What changed for visitors**
+- **About:** Education and Skills are below the photo, and Volunteering is below Experience, as in 1.12.1. On phones they come
+  before Experience, also as in 1.12.1.
+- **Home** is shorter: it goes from assignments to the closing message. Experience and hobbies are on About.
+- **Demos:** both live prototypes have the same pink "Try it live" button, without the "Independent" label.
+- **Back works as expected.** Jumping to a section of a case study no longer adds a step to the browser's history.
+- **Copy link** is gone from every page.
+
+**What changed for the owner.** Nothing to do. The minimum TLS version was raised to 1.2 in Cloudflare; the main site and both
+prototypes were checked and refuse 1.0 and 1.1.
+
+**Known limitation.** Without JavaScript, section links still add a history step; that is the browser's own behaviour.
+
+**Optimisation (rule 17).** Minified CSS + JS 28,389 → 27,947 bytes; the copy-link script and three unused layouts are gone.
+
+**Quality.** See [TESTING.md → v2.0.1](TESTING.md#v201-2026-12-24).
+
+**Rollback.** Return to **2.0.0** (Pages → Deployments → Rollback). Copy link, the Home sections and the old About order come back.
+No data, secrets or addresses change. The TLS setting is in Cloudflare and stays as it is.
 
 ---
 
