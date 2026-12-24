@@ -17,6 +17,37 @@ deploy.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-24
+
+A visual redesign. Every fact, figure, case study, URL, download and page title is unchanged.
+
+### Changed
+- **New design on every page (UX-017 to UX-032, A11Y-003 to A11Y-004):** one stylesheet written from scratch with one spacing scale, one
+  type scale and shared components, sized in `rem` so it follows the browser's text size. The visual anchor is a drawn cricket
+  ground (a night match in dark, a day match in light) in the Home and 404 heroes only.
+- **Cards** show the company, title, one line and the strongest figure. The other figures are on each project's own page,
+  and the tags moved there as "Topics". The Onboarding redesign and IFC cards now open Experience on About.
+- **Home** shows each project once and adds Experience and Interests; About puts Experience, then hobbies, before Education and Skills.
+- **Wording:** one-sentence intros; Lending Atlas is an "assistant" everywhere, not a "co-pilot"; "·" separators removed.
+- **Phones:** GitHub and LinkedIn move from the header into the menu, so the name always fits.
+- **Link previews** redrawn in the new design (`npm run og-image`).
+
+### Added
+- Contact button (LinkedIn) and Back to top on every page; reading progress on case studies and assignments; Copy link on
+  case studies, assignments, demos and the video page, announced to screen readers.
+- Work filters in the address (`/work?show=case-study`), so they survive reload, Back and sharing.
+- Tablet (iPad Mini) test project, and `tests/e2e/redesign.spec.js`: every page at 10 sizes, plus the new controls.
+- `docs/SOURCES.md`: origin and licence of every image, icon and font.
+
+### Fixed
+- The 18 problems from the redesign audit ([docs/ISSUES.md](docs/ISSUES.md) → Fixed in 2.0.0).
+- Before release: sideways scrolling at 320 px in wide fonts (UX-033), and Firefox leaving a focused card half off screen (A11Y-005).
+
+### Removed
+- The animated background: `ai-network.svg`, `ai-network-static.svg` (58 KB), `scripts/make-background.mjs`,
+  `npm run background` and the pointer glow.
+- The unused prototype viewer (`data-demo-url`) in `main.js`; no page used it and the CSP blocks frames.
+
 ## [1.12.1] - 2026-12-24
 
 ### Fixed

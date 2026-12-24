@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { allPages, watchPage } from "./helpers.js";
+import { allPages, watchPage, BG } from "./helpers.js";
 
 // Every page: loads cleanly under the production CSP, renders without layout overflow,
 // all images load, dark theme by default, and no serious accessibility violations.
@@ -25,7 +25,7 @@ for (const path of allPages()) {
 
       // The stylesheet passed its SRI check and applied (body background comes from the CSS).
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(bg).toBe("rgb(11, 15, 23)");
+      expect(bg).toBe(BG.dark);
     });
 
     test("has no serious accessibility violations", async ({ page }, testInfo) => {

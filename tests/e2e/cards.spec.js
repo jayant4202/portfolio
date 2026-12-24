@@ -17,7 +17,7 @@ for (const path of ["/", "/work"]) {
       const card = cards.nth(i);
       const href = await card.locator("h3 a").getAttribute("href");
       const arrow = card.locator(".card-cta .arrow");
-      await arrow.scrollIntoViewIfNeeded();
+      await arrow.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); // clear of the phone bar
       const box = await arrow.boundingBox();
       const x = box.x + box.width / 2, y = box.y + box.height / 2;
       if (desktop(testInfo)) await page.mouse.move(x, y); // trigger the hover nudge
@@ -36,7 +36,7 @@ test("clicking the arrow on a Home prototype card opens Demos", async ({ page })
   const card = page.locator("section", { hasText: "See a prototype" }).locator("article.card").first();
   const href = await card.locator("h3 a").getAttribute("href");
   const arrow = card.locator(".card-cta .arrow");
-  await arrow.scrollIntoViewIfNeeded();
+  await arrow.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" })); // clear of the phone bar
   // The page scrolls smoothly: wait until the arrow stops moving before clicking it.
   let box = await arrow.boundingBox();
   await expect.poll(async () => {

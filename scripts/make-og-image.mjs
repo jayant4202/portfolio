@@ -1,5 +1,5 @@
 // Renders the link-preview image (what WhatsApp, LinkedIn, Slack and others show when the site is
-// shared) from HTML, so it uses the site's own background, colours and wording:
+// shared) from HTML, so it uses the site's own drawing, colours and wording:
 //
 //   npm run og-image      (then: npm run images, which writes public/assets/img/og-image.jpg)
 //
@@ -13,43 +13,30 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync } from "node:fs";
 import sharp from "sharp";
 
 const TEXT = {
-  initials: "JG",
   name: "Jayant Goswami",
-  lead: "I turn complex problem statements into",
-  highlight: "structured, shippable products.",
-  tags: "AI prototypes · Functional PRDs · BITS Pilani",
+  lead: "I turn complex problem statements into structured, shippable products.",
+  tags: "AI prototypes, functional PRDs, BITS Pilani",
   site: "jayantgoswami.com",
 };
 const OUT = "assets-src/og-image-source.png";
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const art = `data:image/svg+xml;base64,${readFileSync("public/assets/img/ai-network-static.svg").toString("base64")}`;
+// The site's own styles and the ground drawn in Home's hero, so previews always match the site.
+const css = readFileSync("public/assets/css/style.css", "utf8");
+const ground = readFileSync("public/index.html", "utf8").match(/<svg class="ground"[\s\S]*?<\/svg>/)?.[0];
+if (!ground) throw new Error("public/index.html: the hero drawing (svg.ground) is missing");
 
-const card = ({ eyebrow, title, lead, highlight, tags }) => `<!doctype html><meta charset="utf-8"><style>
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body { position: relative; background: #0b0f17; color: #e7ebf3;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
-  .bg { position: absolute; inset: 0;
-    background: url("${art}") center / cover no-repeat,
-      radial-gradient(520px 300px at 10% 0%, rgba(52,211,153,.22), transparent 70%),
-      radial-gradient(560px 340px at 100% 20%, rgba(96,165,250,.2), transparent 70%),
-      radial-gradient(620px 360px at 60% 115%, rgba(167,139,250,.18), transparent 70%); }
-  .wrap { position: absolute; inset: 0; padding: 64px 72px; display: flex; flex-direction: column; }
-  .mark { width: 84px; height: 84px; border-radius: 20px; display: grid; place-items: center; font-weight: 800;
-    font-size: 34px; color: #0b0f17; background: linear-gradient(135deg, #34d399, #60a5fa); }
-  h1 { margin: 40px 0 18px; font-size: 76px; letter-spacing: -.02em; line-height: 1.02; }
-  h1.title { font-size: 60px; line-height: 1.08; max-width: 1050px; margin-top: 28px; }
-  .eyebrow { margin-top: 36px; font-size: 24px; letter-spacing: .08em; text-transform: uppercase; color: #34d399; font-weight: 700; }
-  p { margin: 0; font-size: 36px; line-height: 1.3; color: #c9d1e0; max-width: 980px; }
-  .grad { background: linear-gradient(90deg, #34d399, #60a5fa 60%, #a78bfa); -webkit-background-clip: text;
-    background-clip: text; color: transparent; font-weight: 700; }
-  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 24px; color: #9aa4b6; }
-  .site { color: #e7ebf3; font-weight: 600; }
-</style><div class="bg"></div><div class="wrap">
-  <div class="mark">${esc(TEXT.initials)}</div>
-  ${eyebrow ? `<div class="eyebrow">${esc(eyebrow)}</div><h1 class="title">${esc(title)}</h1>`
-    : `<h1>${esc(title)}</h1><p>${esc(lead)} <span class="grad">${esc(highlight)}</span></p>`}
-  <div class="foot"><span>${esc(tags)}</span><span class="site">${esc(TEXT.site)}</span></div>
-</div>`;
+const card = ({ eyebrow, title, text }) => `<!doctype html><html data-theme="dark"><meta charset="utf-8"><style>${css}
+  body { width: 1200px; height: 630px; overflow: hidden; display: flex; flex-direction: column; }
+  .copy { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 0 72px; }
+  .copy h1 { font-size: ${eyebrow ? 60 : 76}px; max-width: 1050px; }
+  .copy p { font-size: 32px; line-height: 1.3; max-width: 980px; color: var(--muted); }
+  .copy .foot { display: flex; justify-content: space-between; font-size: 24px; max-width: none; }
+  .copy b { color: var(--text); }
+  .ground { height: 250px; }
+</style><div class="copy">
+  ${eyebrow ? `<p>${esc(eyebrow)}</p>` : ""}<h1>${esc(title)}</h1>${text ? `<p>${esc(text)}</p>` : ""}
+  <p class="foot"><span>${esc(TEXT.tags)}</span><b>${esc(TEXT.site)}</b></p>
+</div>${ground}</html>`;
 
 const CASES = "public/case-studies";
 const OG_DIR = "public/assets/img/og";
@@ -59,7 +46,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   const shoot = async (html) => { await page.setContent(html, { waitUntil: "load" }); return page.screenshot({ type: "png" }); };
 
-  writeFileSync(OUT, await shoot(card({ title: TEXT.name, lead: TEXT.lead, highlight: TEXT.highlight, tags: TEXT.tags })));
+  writeFileSync(OUT, await shoot(card({ title: TEXT.name, text: TEXT.lead })));
   console.log(`Wrote ${OUT}`);
 
   mkdirSync(OG_DIR, { recursive: true });
@@ -73,7 +60,7 @@ try {
       new DOMParser().parseFromString(source, "text/html").querySelector("h1")?.textContent.trim(), html);
     if (!title) throw new Error(`${file}: no <h1> to title the preview`);
     const jpg = `${OG_DIR}/${slug}.jpg`;
-    await sharp(await shoot(card({ eyebrow: "Case study · Jayant Goswami", title, tags: TEXT.tags })))
+    await sharp(await shoot(card({ eyebrow: `Case study by ${TEXT.name}`, title })))
       .jpeg({ quality: 82, mozjpeg: true }).toFile(jpg);
     // Point the page's preview at its own image, described by its title.
     html = html

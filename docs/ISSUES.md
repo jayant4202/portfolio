@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-24 · Current release: 1.12.1_
+_Last updated: 2026-12-24 · Current release: 2.0.0_
 
 ## How to read it
 
@@ -31,7 +31,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | ID | Issue | Severity | Status | Fix / plan | Target |
 |---|---|---|---|---|---|
-| SEC-007 | Account and DNS hardening items (details withheld until closed; items from Cloudflare's Security Insights report of 2026-12-21 added) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 2.0 |
+| SEC-007 | Account and DNS hardening items (details withheld until closed; items from Cloudflare's Security Insights report of 2026-12-21 added) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 3.0 |
+| LIC-002 | The GitHub and LinkedIn icons in the header have not been compared with the files in each company's brand download. Colour (black or white) and use (a link to the owner's profile) follow both guidelines ([SOURCES.md](SOURCES.md)) | Low | Accepted | Owner decision, 2026-12-24: keep the icons the site has used since 1.4.0 | — |
 | TEST-011 | Playwright's WebKit occasionally never reports a page as loaded after a link click, so a random `mobile-safari` navigation test fails (menu link, Home card). The page itself answers 200, and 24 of 24 taps worked on the live site. In isolation the menu test passes 50 of 50 | Low | Monitoring | CI retries a failed test once. Recheck when Playwright is next updated | Next dev-tool update |
 | OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
 | OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
@@ -44,6 +45,33 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
 | SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+
+## Fixed in 2.0.0 (2026-12-24)
+
+From the redesign audit: every page type at 10 sizes, in both themes.
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| UX-017 | Home and Work were 7.4 and 7.8 phone screens long | High | Cards carry one line and one figure: 6.0 and 5.2 screens |
+| UX-018 | Home repeated a project, several figures, 30 tags and nine resume or LinkedIn links | High | Each project and figure once; tags on each project's page |
+| UX-019 | Lending Atlas was a "co-pilot" in most places and an "assistant" in its own closing section | High | "Assistant" everywhere, link previews included |
+| A11Y-003 | Tap targets under 44 px in the header, filters, section links and footer | High | All 44 px or more; tested on every page at 10 sizes |
+| UX-020 | A moving picture and colour glows ran behind all text | High | Flat, still background; the drawing is only in the hero |
+| UX-021 | The name was missing from the header at 320 px | Medium | Profile links move into the phone menu |
+| UX-022 | Lines of 89 to 103 characters in long text | Medium | A 42 rem column, under 85 characters |
+| A11Y-004 | On phones, Tab skipped the open menu | Medium | Focus moves into the menu; Escape returns it to the button |
+| UX-023 | Work filters were lost on reload, Back and sharing | Medium | Kept in the address |
+| UX-024 | Text ignored a larger text size set in the browser | Medium | Sizes in `rem` |
+| UX-025 | Hobbies came last, after five phone screens of About | Medium | Second section on About, and on Home |
+| UX-026 | Gradient headline, all-caps labels, coloured borders, "·" separators, nested boxes | Medium | Removed |
+| UX-027 | A lone card on the last row at some widths | Low | The first card widens when the count needs it |
+| UX-028 | Hero buttons below the screen on a sideways phone | Low | Smaller headline on short screens |
+| UX-029 | Three filled buttons competed on Demos | Low | One per page, tested |
+| UX-030 | Case-study results split into a badge and a loose line | Low | Figure above its label |
+| UX-031 | Without JavaScript, a three-row header stayed stuck on phones | Low | It scrolls away |
+| UX-032 | The theme icon was tiny and differed by system | Low | Drawn icons |
+| UX-033 | Found by CI on the release branch: at 320 px, a case-study page scrolled sideways by 22 px where the device's font is wide. A grid column could not shrink below its longest word | Medium | Every text column can shrink, and long words wrap. The layout test now also runs in a wide font |
+| A11Y-005 | Found by CI on the release branch: Firefox leaves a keyboard-focused link where it is when part of it is already on screen, so a card could stay half hidden | Medium | The page scrolls the focused item fully into view |
 
 ## Fixed in 1.12.1 (2026-12-24)
 
@@ -184,7 +212,8 @@ described in [SECURITY.md](../SECURITY.md).
 
 | Release | Theme | Scope |
 |---|---|---|
-| **1.9.0** (this release) | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
+| **2.0.0** (this release) | Redesign | UX-017 to UX-033, A11Y-003 to A11Y-005 |
+| **1.9.0** | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
 | **1.8.1** | CI fix after 1.8.0 | TEST-009 |
 | **1.8.0** | Polish, visibility and performance | UX-005, OBS-001, PERF-003, TEST-003, UX-009, UX-010, SEC-011 |
 | **1.7.3** | External scan findings | SEC-009; SEC-010 accepted |
@@ -193,7 +222,7 @@ described in [SECURITY.md](../SECURITY.md).
 | **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
-| **2.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](ROADMAP.md) |
+| **3.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](ROADMAP.md) |
 | Owner, any time | Dashboard and account settings | OPS-005, OPS-006, SEC-006, SEO-003 validation |
 
 ## Measured baseline (2026-12-05, PageSpeed Insights, home page)

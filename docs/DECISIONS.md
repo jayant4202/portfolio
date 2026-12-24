@@ -149,6 +149,27 @@ the site has a `/licence` page linked from every footer.
 **Trade-off:** copies taken from versions before 1.12.0 keep the MIT grant those versions gave for the
 code; a licence change can't be applied retroactively.
 
+### D18. A redesign around one drawing, released as 2.0.0 (2.0.0, replaces D9, D13 and D14)
+**Context:** three structurally different directions were built outside the repository with the site's real content and
+scored by a reviewer that had not designed them: A, the cricket ground, 86; B 83; C 78. The owner chose A.
+**Decision:** one visual anchor, the wicketkeeper's view of a ground, only in the Home and 404 heroes and inline in the HTML,
+so it takes the theme's colours and needs no request. Everything else is flat colour and type. Pink (a night match's ball) or red
+(a day match's) marks the main action; green figures mark an improvement.
+**Numbering:** a redesign is a major version, so it takes 2.0.0. Hosted prototypes with accounts, planned as 2.0, become 3.0
+(3.1 payments, 3.2 catalogue). Older entries that say "v2.0" mean that plan.
+**Rejected:** liquid glass on the header and buttons. Contrast could be brought above AA, but page text showed through in Safari's and
+Firefox's engines, so it was dropped.
+**Trade-off:** the drawing adds about 2 KB compressed to Home.
+**Revisit when:** visitors or Web Analytics suggest the hero delays people reaching the work.
+
+### D19. Floating buttons become a solid bar on phones (2.0.0)
+**Decision:** from 704 px the contact and Back to top buttons sit in the page margin, which is wide enough that they never cover content.
+Below that they share a solid bar above the phone's home indicator.
+**Why:** a phone has no free margin, so a round button would always cover text. The page reserves the bar's height at the end and when
+focus scrolls an item into view.
+**Trade-off:** about 60 px of phone height.
+
+## Decision log (all dated decisions)
 ## Decision log (all dated decisions)
 
 Moved here from ROADMAP.md in 1.7.1. Newest last.
@@ -191,3 +212,4 @@ Moved here from ROADMAP.md in 1.7.1. Newest last.
 | 2026-12-10 | Pin CI actions, images and downloads to verified versions (D16) | SEC-013 |
 | 2026-12-21 | Proprietary licence for code and content, matching Lending Atlas (D17, replaces D11) | Owner decision |
 | 2026-12-10 | Count a browser error report as the site's own only with a same-origin `Origin` header | SEC-012: forged reports could raise warnings |
+| 2026-12-24 | Redesign as 2.0.0; hosted prototypes renumbered to 3.0 (D18, D19) | Owner chose direction A; a redesign is a major version |

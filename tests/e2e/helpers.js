@@ -40,3 +40,6 @@ export async function watchPage(page) {
     violations: () => page.evaluate(() => window.__violations),
   };
 }
+
+// Page background per theme (--bg in style.css): proof that the stylesheet arrived and applied.
+export const BG = { dark: "rgb(17, 24, 34)", light: "rgb(245, 248, 250)" };

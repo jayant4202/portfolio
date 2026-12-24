@@ -30,13 +30,15 @@ test.describe("Hosted prototypes on the portfolio", () => {
     await expect(cards.last()).toContainText("CampaignCrafter");
     await expect(section.locator("a.section-link")).toHaveAttribute("href", "/demos");
 
-    // Consistent cards: cards on the same row share a height; on phones they stack at full width.
+    // Consistent cards: cards on the same row share a height; on phones they stack at full width. Between
+    // the two (704 to 1199 px) the first card takes a full row, so no card is left alone on the last one.
     const boxes = [];
     for (let i = 0; i < (await cards.count()); i++) boxes.push(await cards.nth(i).boundingBox());
     if (page.viewportSize().width > 720) {
-      const first = boxes[0];
-      for (const b of boxes.filter((x) => Math.abs(x.y - first.y) <= 1)) expect(Math.abs(b.height - first.height)).toBeLessThanOrEqual(1);
-      expect(boxes.filter((x) => Math.abs(x.y - first.y) <= 1).length).toBeGreaterThan(1);
+      const last = boxes.at(-1);
+      const row = boxes.filter((x) => Math.abs(x.y - last.y) <= 1);
+      for (const b of row) expect(Math.abs(b.height - last.height)).toBeLessThanOrEqual(1);
+      expect(row.length).toBe(page.viewportSize().width >= 1200 ? 3 : 2);
     } else {
       for (let i = 1; i < boxes.length; i++) {
         expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height - 1);
@@ -75,7 +77,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
     await expect(cards).toHaveCount(PROTOTYPES.length + 1);
     for (let i = 0; i < (await cards.count()); i++) {
       const card = cards.nth(i);
-      await expect(card.locator(".card-top .tag.type")).toBeVisible();
+      await expect(card.locator(".card-org")).toBeVisible();
       await expect(card.locator("h2.demo-title")).toBeVisible();
       await expect(card.locator(".psi dt")).toHaveText(["Problem", "Solution", "Impact"]);
       await expect(card.locator(".demo-links a").first()).toBeVisible();

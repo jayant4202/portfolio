@@ -90,7 +90,7 @@ test.describe("every page, every browser", () => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, "horizontal overflow (px)").toBeLessThanOrEqual(1);
       // Stylesheet arrived intact (SRI) and applied: the body background comes from the CSS.
-      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(11, 15, 23)");
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(17, 24, 34)");
       // Every image a visitor can see loads, including lazy ones once scrolled into view. Images hidden
       // at this screen size (e.g. the alternate About photo) are not requested, by design.
       const broken = await page.evaluate(async () => {
@@ -247,7 +247,7 @@ test.describe("UI consistency", () => {
     for (const path of PAGES) {
       await page.goto(path);
       const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-      expect(bg, path).not.toBe("rgb(11, 15, 23)");
+      expect(bg, path).not.toBe("rgb(17, 24, 34)");
     }
   });
 });
