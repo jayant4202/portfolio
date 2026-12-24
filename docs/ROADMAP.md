@@ -114,14 +114,14 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 xychart-beta
   title "Issues fixed per release"
   x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0"]
-  y-axis "Issues fixed" 0 --> 20
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 18]
+  y-axis "Issues fixed" 0 --> 22
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20]
 ```
 
 #### v2.0.0 (2026-12-24): a redesign
 
 A new design on every page, shorter pages with one figure per card, and contact, copy link, progress and shareable
-filters. Content and addresses unchanged; 18 audit issues fixed.
+filters. Content and addresses unchanged; 18 audit issues and two found by CI fixed.
 
 #### v1.12.1 (2026-12-24): code-scanning alert 2
 

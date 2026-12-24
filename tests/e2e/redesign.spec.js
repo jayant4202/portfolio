@@ -18,7 +18,7 @@ test.describe("layout at every supported size", () => {
       await page.setViewportSize({ width, height });
       for (const path of [...allPages(), "/no-such-page"]) {
         await page.goto(path);
-        const found = await page.evaluate(() => ({
+        const measure = () => page.evaluate(() => ({
           overflow: document.documentElement.scrollWidth - innerWidth,
           name: document.querySelector(".brand-name").getBoundingClientRect().width > 0,
           // Links inside a sentence are exempt (WCAG 2.5.8), and a card's title link covers the whole card.
@@ -27,7 +27,10 @@ test.describe("layout at every supported size", () => {
             return r.width > 1 && getComputedStyle(e).display !== "inline" && !e.closest(".skip-link") && (r.width < 43.9 || r.height < 43.9);
           }).map((e) => e.textContent.trim() || e.getAttribute("aria-label")),
         }));
-        expect(found, path).toEqual({ overflow: 0, name: true, small: [] });
+        expect(await measure(), path).toEqual({ overflow: 0, name: true, small: [] });
+        // Fonts differ by device. Verdana (DejaVu Sans on Linux) is about the widest a visitor will have.
+        await page.evaluate(() => document.documentElement.style.setProperty("--font", "Verdana, 'DejaVu Sans', sans-serif"));
+        expect(await measure(), `${path} in a wide font`).toEqual({ overflow: 0, name: true, small: [] });
       }
     });
   }

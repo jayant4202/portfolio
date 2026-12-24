@@ -24,7 +24,7 @@ Measured on the 2.0.0 release build (Lighthouse on 7 pages; tests across 6 brows
 | Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 on every audited page | Same as 1.12.1 |
 | Automated tests per push | 659 (185 unit, 474 end-to-end) | ▲ from 487 in 1.9.0 |
 | Post-deploy browser checks | 122 in 6 profiles plus a slow network | Unchanged |
-| CSS + JS shipped (minified) | 27.9 KB, from 40.3 KB of source | ▼ 19% from 1.12.1 |
+| CSS + JS shipped (minified) | 28.4 KB, from 40.9 KB of source | ▼ 17% from 1.12.1 |
 | Known dependency vulnerabilities | 0 | ▼ from 4 moderate (dev only) in 1.8.x |
 | Open issues needing code | 0 (remaining items are owner actions or accepted) | |
 

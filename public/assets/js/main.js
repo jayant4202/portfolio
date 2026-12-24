@@ -217,6 +217,13 @@
     apply(fromUrl(), false);
   });
 
+  /* ---------- Keyboard focus is always fully on screen (Firefox leaves a half-visible item where it is) ---------- */
+  safely("focus", function () {
+    document.querySelector("main").addEventListener("focusin", function (e) {
+      if (e.target.matches("a:focus-visible, button:focus-visible")) e.target.scrollIntoView({ block: "nearest" });
+    });
+  });
+
   /* ---------- Back to top (after two screens) and reading progress ---------- */
   safely("scroll", function () {
     var toTop = document.querySelector("[data-top]");

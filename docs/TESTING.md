@@ -18,7 +18,7 @@ on GitHub for every push and pull request.
 | Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
 | Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
 | Video watch page | Playwright (`tests/e2e/video.spec.js`) | The watch page leads with one video; complete VideoObject data whose URLs resolve; video sitemap entry; Home, Demos and case study link to it; nothing downloads until play (SEO-005) | part of `test:e2e` |
-| Redesign | Playwright (`tests/e2e/redesign.spec.js`) | Every page at 320, 375, 430, 768, 1024, 1280, 1440 and 1920 px, a sideways phone and 200% zoom: no overflow, name visible, targets of 44 px. Floating buttons, progress, copy link, filters in the address, menu by keyboard, still background, reduced motion, no-JavaScript | part of `test:e2e` |
+| Redesign | Playwright (`tests/e2e/redesign.spec.js`) | Every page at 320, 375, 430, 768, 1024, 1280, 1440 and 1920 px, a sideways phone and 200% zoom, each in the device's font and a wide one: no overflow, name visible, targets of 44 px. Floating buttons, progress, copy link, filters in the address, menu by keyboard, still background, reduced motion, no-JavaScript | part of `test:e2e` |
 | Card links | Playwright (`tests/e2e/cards.spec.js`) | The arrow on every linked card (Home, Work) sits on the card's link even while hovered; a Home prototype arrow opens Demos (BUG-004) | part of `test:e2e` |
 | Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
@@ -139,10 +139,12 @@ bad release:
 |---|---|
 | Build gate, HTML validation | **Passed:** 85 files. `build.sh`, `_headers`, `theme.js` and its CSP hash are unchanged |
 | End-to-end (Playwright, 6 projects) | **474 passed, 0 failed**, 372 skipped (single-browser checks). +113 from 1.12.1: the tablet project and `redesign.spec.js` |
+| CI, first run on the release branch | **2 failed**, 471 passed, 1 passed on retry (TEST-011). Both failures were real: UX-033 and A11Y-005. Linux's fallback font is wider than the Mac's, which hid them locally |
+| After the fix | **474 passed, 0 failed** in the normal font, and again in a copy of the site set in Verdana. The new wide-font check fails on the old stylesheet, as it should |
 | Unit | **185 of 185 passed** through a temporary stand-in for Vitest, which can't load on this Mac without Node (see v1.10.0). CI runs the real suite |
 | Lighthouse (desktop, 7 pages) | **100 in every category**; LCP 202 to 342 ms (was 202 to 284; Demos is the slowest), CLS 0, TBT 0 |
 | Live suite, pointed at the local build | **135 passed**, 4 skipped, including the two hosted prototypes. Security-header and private-file groups run after the deploy |
-| Size | CSS + JS minified 34,389 → 27,925 bytes; compressed 9,292 → 7,995 |
+| Size | CSS + JS minified 34,389 → 28,389 bytes; compressed 9,292 → 8,094 |
 | Accessibility | axe: no violations on any page at 375 and 1280 px, in both themes |
 | Visual | Every page looked at on phone, tablet and desktop. Checked at 10 sizes × 2 themes by script: no overflow, no covered content, no small targets |
 | Found by the tests before release | Clicking a card's arrow did nothing (BUG-004's test); on phones, focus could stop behind the bottom bar. Both fixed |

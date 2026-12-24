@@ -41,6 +41,7 @@ A visual redesign. Every fact, figure, case study, URL, download and page title 
 
 ### Fixed
 - The 18 problems from the redesign audit ([docs/ISSUES.md](docs/ISSUES.md) → Fixed in 2.0.0).
+- Before release: sideways scrolling at 320 px in wide fonts (UX-033), and Firefox leaving a focused card half off screen (A11Y-005).
 
 ### Removed
 - The animated background: `ai-network.svg`, `ai-network-static.svg` (58 KB), `scripts/make-background.mjs`,

@@ -70,6 +70,8 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 | UX-030 | Case-study results split into a badge and a loose line | Low | Figure above its label |
 | UX-031 | Without JavaScript, a three-row header stayed stuck on phones | Low | It scrolls away |
 | UX-032 | The theme icon was tiny and differed by system | Low | Drawn icons |
+| UX-033 | Found by CI on the release branch: at 320 px, a case-study page scrolled sideways by 22 px where the device's font is wide. A grid column could not shrink below its longest word | Medium | Every text column can shrink, and long words wrap. The layout test now also runs in a wide font |
+| A11Y-005 | Found by CI on the release branch: Firefox leaves a keyboard-focused link where it is when part of it is already on screen, so a card could stay half hidden | Medium | The page scrolls the focused item fully into view |
 
 ## Fixed in 1.12.1 (2026-12-24)
 
@@ -210,7 +212,7 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 
 | Release | Theme | Scope |
 |---|---|---|
-| **2.0.0** (this release) | Redesign | UX-017 to UX-032, A11Y-003, A11Y-004 |
+| **2.0.0** (this release) | Redesign | UX-017 to UX-033, A11Y-003 to A11Y-005 |
 | **1.9.0** | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
 | **1.8.1** | CI fix after 1.8.0 | TEST-009 |
 | **1.8.0** | Polish, visibility and performance | UX-005, OBS-001, PERF-003, TEST-003, UX-009, UX-010, SEC-011 |

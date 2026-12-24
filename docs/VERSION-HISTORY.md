@@ -71,9 +71,9 @@ and figures, and ran a moving picture behind every paragraph. A recruiter should
 - Checked in browser engines and emulated devices, not on a physical phone or tablet, or with a screen reader.
 - The GitHub and LinkedIn icons are the same drawings as before, kept by owner decision; they have not been compared with the
   companies' official downloads (LIC-002).
-- TEST-011 (an intermittent WebKit test fault) did not appear in this release's runs, but its cause remains.
+- TEST-011 (an intermittent WebKit test fault) appeared once in CI and passed on retry; its cause remains.
 
-**Optimisation (rule 17).** Minified CSS + JS **34.4 → 27.9 KB (−19%)**; 8.0 KB compressed, from 9.3. Two animated pictures
+**Optimisation (rule 17).** Minified CSS + JS **34.4 → 28.4 KB (−17%)**; 8.1 KB compressed, from 9.3. Two animated pictures
 (58 KB of source) are gone. Phone length at 375 px: Home −18%, Work −33%. Home's transfer grew from 26 to 117 KB because it now
 shows three prototype screenshots; they load lazily, and phones don't show them. Lighthouse stays at 100 in all four categories.
 
