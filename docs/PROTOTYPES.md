@@ -73,8 +73,8 @@ collects anything else, update `public/privacy.html` before launch.
 
 This needs no header changes and works in every browser.
 
-**Optional: embed in the page's viewer.** The portfolio has a sandboxed viewer (a `<dialog>`
-opened by a `data-demo-url` button). Embedding needs three changes, because the portfolio is strictly
+**Optional: embed.** No page embeds a prototype, and the unused viewer was removed in 2.0.0, so embedding needs a
+sandboxed viewer built first. It also needs three changes, because the portfolio is strictly
 isolated (COEP `require-corp`, `frame-src 'none'`):
 
 1. In the portfolio: add the exact host to `frame-src`, replacing `'none'`, in **both**
@@ -121,7 +121,7 @@ Update this table in the same commit as any portfolio change that adds, removes 
 
 | Prototype | Live | Version on the portfolio | Repository | Shown on | Checks after each portfolio deploy |
 |---|---|---|---|---|---|
-| **Lending Atlas**: AI co-pilot for teams building lending and payments products, with every point quoted from RBI text and cited to its paragraph (curated layer plus a full-text corpus of RBI directions and notifications since 1.2.0); chats with follow-ups | [lending-atlas.apps.jayantgoswami.com](https://lending-atlas.apps.jayantgoswami.com/) | 1.2.0 (2026-12-16), linked since portfolio 1.10.0 | [jayant4202/lending-atlas](https://github.com/jayant4202/lending-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, no cookie on `/`, opens without `window.opener` (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
+| **Lending Atlas**: AI assistant for teams building lending and payments products, with every point quoted from RBI text and cited to its paragraph (curated layer plus a full-text corpus of RBI directions and notifications since 1.2.0); chats with follow-ups | [lending-atlas.apps.jayantgoswami.com](https://lending-atlas.apps.jayantgoswami.com/) | 1.2.0 (2026-12-16), linked since portfolio 1.10.0 | [jayant4202/lending-atlas](https://github.com/jayant4202/lending-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, no cookie on `/`, opens without `window.opener` (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
 | **OAuth Atlas**: maker–checker agents that research what it takes to ship an OAuth app | [oauth-atlas.apps.jayantgoswami.com](https://oauth-atlas.apps.jayantgoswami.com/) | 1.3.1 (2026-12-09), linked since portfolio 1.7.0 | [jayant4202/oauth-atlas](https://github.com/jayant4202/oauth-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, opens without `window.opener` (probed through its `workers.dev` address because of Bot Fight Mode) |
 
 ### OAuth Atlas: where to read more

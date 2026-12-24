@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.0.0](#200--a-redesign) | 2026-12-24 | A redesign | Major | 1.12.1 |
 | [1.12.1](#1121--code-scanning-alert-2) | 2026-12-24 | Code-scanning alert 2 | Patch | 1.12.0 |
 | [1.12.0](#1120--proprietary-licence-prototypes-first-on-home) | 2026-12-21 | Proprietary licence; prototypes first on Home; per-page previews | Minor | 1.11.0 |
 | [1.11.0](#1110--a-watch-page-for-the-demo-video) | 2026-12-21 | A watch page for the demo video | Minor | 1.10.3 |
@@ -45,6 +46,43 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.0.0 — A redesign
+
+**Why this release.** The site had grown one section at a time: Home was over seven phone screens long, repeated projects
+and figures, and ran a moving picture behind every paragraph. A recruiter should know who this is in a few seconds.
+
+**What changed for visitors**
+- **A new look with one idea:** the wicketkeeper's view of a cricket ground, at night in the dark theme and by day in the light one.
+- **Shorter, clearer pages.** Cards carry one line and one figure. Home lists each project once, then Experience and hobbies.
+- **Easier to use:** a contact button, Back to top, a reading progress bar, Copy link, shareable Work filters, targets of
+  at least 44 px, and a phone menu that works by keyboard.
+- **Same content.** Case studies, figures, addresses and downloads are unchanged. Intros are one sentence, and Lending Atlas
+  is an "assistant" everywhere.
+
+**What changed for the owner**
+- One stylesheet to edit, with its scales and both themes at the top. Text sizes follow the visitor's browser setting.
+- `npm run og-image` now reads the drawing from Home and the colours from the stylesheet, so previews can't drift.
+- Hosted prototypes with accounts move from 2.0 to **3.0** on the roadmap (proposed; D18).
+
+**Known limitations**
+- Checked in browser engines and emulated devices, not on a physical phone or tablet, or with a screen reader.
+- The GitHub and LinkedIn icons are the same drawings as before, kept by owner decision; they have not been compared with the
+  companies' official downloads (LIC-002).
+- TEST-011 (an intermittent WebKit test fault) did not appear in this release's runs, but its cause remains.
+
+**Optimisation (rule 17).** Minified CSS + JS **34.4 → 27.9 KB (−19%)**; 8.0 KB compressed, from 9.3. Two animated pictures
+(58 KB of source) are gone. Phone length at 375 px: Home −18%, Work −33%. Home's transfer grew from 26 to 117 KB because it now
+shows three prototype screenshots; they load lazily, and phones don't show them. Lighthouse stays at 100 in all four categories.
+
+**Quality.** See [TESTING.md → v2.0.0](TESTING.md#v200-2026-12-24).
+
+**Rollback.** Return to **1.12.1** (Pages → Deployments → Rollback). The whole old design comes back at once; nothing is half
+applied, because the build names every file by its content. Side effects: the new controls disappear, and shared
+`/work?show=…` links still open Work, unfiltered. Apps that cached the new link previews may show them until they refresh.
+No data, secrets, headers, DNS or dashboard settings change. The hosted prototypes are not affected.
 
 ---
 

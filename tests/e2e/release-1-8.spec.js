@@ -90,12 +90,12 @@ test("stylesheet and main script are served minified (PERF-003)", async ({ page,
   }
 });
 
-test("the home hero starts with the headline; no eyebrow label on home or about", async ({ page }, testInfo) => {
+test("the home hero starts with the headline; no eyebrow label on home or about", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".hero-copy > *").first()).toHaveJSProperty("tagName", "H1");
   await expect(page.getByText("Product Manager · AI-native", { exact: true })).toHaveCount(0);
   await page.goto("/about");
   await expect(page.getByText("Product Manager · AI-native", { exact: true })).toHaveCount(0);
-  // The profile card (photo and name) is hidden on phones by design; on wider screens the name remains.
-  if (!testInfo.project.name.startsWith("mobile")) await expect(page.locator(".profile-name")).toBeVisible();
+  // The name is in the header on every screen size, phones included.
+  await expect(page.locator(".brand-name")).toBeVisible();
 });

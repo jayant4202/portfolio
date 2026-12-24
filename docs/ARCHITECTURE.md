@@ -47,7 +47,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 | `functions/api/report.js` | Ingests CSP reports | Always 204 for valid input; 4xx for malformed or abusive input |
 | `lib/edge/*` | Shared, pure helpers | No I/O except `console` |
 | `theme.js` | Applies the saved theme before first paint. Inlined into every page by `build.sh`, allowed by its CSP hash | Storage blocked → dark default |
-| `main.js` | Theme picker, menu, filters, media fallbacks, the pointer glow, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
+| `main.js` | Theme picker, menu, filters, media fallbacks, back to top, reading progress, copy link, error reports to `/api/report` (OBS-001) | Each feature in its own `try/catch`; one failure never cascades. Without JavaScript, CSS shows the phone menu links and hides controls that need scripts. If `main.js` fails to load, the head script marks the page (`data-js="off"`, `data-menu="fallback"`) and CSS falls back to the no-JavaScript layout (UX-005) |
 
 ### Hosted prototypes
 
@@ -103,7 +103,7 @@ Each decision, with its context, trade-off and when to revisit it, is recorded o
 | Testing | Post-deploy tests run against the deployment's own address and wait until it's ready | D6 |
 | Brand | One tab title, photo icons, one card system | D7, D8, D10 |
 | Performance | Minify with esbuild, then hash, so SRI covers the exact bytes served | D12 |
-| Background | Three decorative layers, all transform- or SVG-animated, none taking clicks | D14 |
+| Design | One drawing, inline in the Home and 404 heroes; everything else is flat colour | D18 |
 | Link previews | Preview image rendered from HTML with the site's own design | D15 |
 | Supply chain | CI actions pinned to commit SHAs; downloaded tools verified by checksum | D16 |
 
@@ -115,22 +115,19 @@ Two rules follow from these and are worth knowing before changing code:
 - **The middleware fails open.** Tracing is best-effort; the page is not. Security headers are still
   applied on the fallback path.
 
-### Background layers
+### Front end
 
-| Layer | Element | What moves | Cost |
-|---|---|---|---|
-| Colour glows | `body::after` | Slow drift (CSS `transform`, 42 s) | Composited on the GPU; no repaint |
-| Neural network | `body::before` → `ai-network.svg` | Signals along links, firing rings, turning hub orbits, flowing streams (SVG animation) | One image; the centre is dimmed so text keeps its contrast |
-| Pointer glow | `.bg-spot`, added by `main.js` | Follows the mouse (`transform` inside `requestAnimationFrame`) | Desktop only; no layout or paint per move |
-
-Reduced motion swaps in `ai-network-static.svg`, stops the drift and skips the glow. Print hides all
-three. The SVG animates with attributes only, because the CSP blocks `<style>` inside it.
+- **`style.css`** starts with the spacing scale, type scale and both themes as custom properties. Every rule below uses them, so
+  a colour or size changes in one place. Main breakpoints: 44 rem (tablet), 52 rem (full menu), 62 rem (two columns), 75 rem (three cards).
+- **The ground** is an inline SVG whose shapes take their colours from the theme, so it needs no request, script or second file.
+- **State lives in the address** where it is worth sharing: `/work?show=case-study` or `assignment`.
+- **Nothing depends on hover or JavaScript.** Controls that need the script stay hidden until it runs.
 
 ## Extending
 
-- **Embedding a hosted prototype:** add its origin to `frame-src` in both header files, to
-  `DEMO_HOST_SUFFIXES` in `main.js`, and to the build allow-list. Note that COEP `require-corp`
-  requires the embedded site to send CORP/CORS headers, or the frame will be blocked.
+- **Embedding a hosted prototype:** prototypes link out. Embedding one needs its origin in `frame-src` in both header files, an
+  entry in the build allow-list, and a viewer (the unused one was removed in 2.0.0). COEP `require-corp` also requires the
+  embedded site to send CORP/CORS headers, or the frame will be blocked.
 - **New API endpoint:** add `functions/api/<name>.js` exporting `onRequestPost` / `onRequestGet`
   and a catch-all `onRequest` that returns 405. Validate content type and size, sanitise everything
   you log, and keep it free of outbound calls unless you deliberately relax the build rule.

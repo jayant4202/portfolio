@@ -7,7 +7,7 @@ on GitHub for every push and pull request.
 |---|---|---|---|
 | Release gate | `build.sh` | Links, SRI, PDF safety, header parity, no secrets or inline code (see README) | `npm run build` |
 | Unit | Vitest | Edge middleware and report endpoint: tracing, redirects, 405s, fallbacks, timeouts, sanitisation, rate limits (178 tests, including the PII encryption and redaction layer and published-file metadata) | `npm run test:unit` |
-| End-to-end | Playwright on `wrangler pages dev` | Every page in Chromium, Firefox, WebKit, Android and iPhone sizes: no CSP violations or console errors, no overflow, images load, theme, filters, menu, media fallbacks, no-JS mode | `npm run test:e2e` |
+| End-to-end | Playwright on `wrangler pages dev` | Every page in Chromium, Firefox, WebKit, iPad, Android and iPhone sizes: no CSP violations or console errors, no overflow, images load, theme, filters, menu, media fallbacks, no-JS mode | `npm run test:e2e` |
 | Accessibility | axe-core (in Playwright) | No serious or critical WCAG 2.1 AA violations on any page | part of `test:e2e` |
 | Server security | Playwright request API | All security headers, trace IDs, 405s, `/security.txt` redirect, report-endpoint abuse handling, private files not served, robots policy | part of `test:e2e` |
 | Markup | html-validate | Standards-conformant HTML with a11y rules | `npm run lint:html` |
@@ -18,27 +18,28 @@ on GitHub for every push and pull request.
 | Production | `scripts/smoke.sh` | 50 live checks: headers, TLS, redirects, private files, certificate and security.txt expiry, prototype links | `npm run smoke` |
 | Post-deploy browsers | Playwright on the deployment (`tests/live/`) | Every page in Chromium, Firefox, WebKit, iPad Mini, Pixel 7 and iPhone 14 plus a slow-mobile network: renders without console or enforced-CSP errors, no overflow, visible images load, identical header and footer, light theme, cards line up; security headers, private files, outbound allow-list, axe; every linked prototype is up and secure and opens without `window.opener` | `LIVE_BASE_URL=… npm run test:live` |
 | Video watch page | Playwright (`tests/e2e/video.spec.js`) | The watch page leads with one video; complete VideoObject data whose URLs resolve; video sitemap entry; Home, Demos and case study link to it; nothing downloads until play (SEO-005) | part of `test:e2e` |
+| Redesign | Playwright (`tests/e2e/redesign.spec.js`) | Every page at 320, 375, 430, 768, 1024, 1280, 1440 and 1920 px, a sideways phone and 200% zoom: no overflow, name visible, targets of 44 px. Floating buttons, progress, copy link, filters in the address, menu by keyboard, still background, reduced motion, no-JavaScript | part of `test:e2e` |
 | Card links | Playwright (`tests/e2e/cards.spec.js`) | The arrow on every linked card (Home, Work) sits on the card's link even while hovered; a Home prototype arrow opens Demos (BUG-004) | part of `test:e2e` |
 | Prototype regression | Playwright (`tests/e2e/prototypes.spec.js`) | How each page presents and links to hosted prototypes | part of `test:e2e` |
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-24, v1.12.1): 178/178 unit (last full run, v1.9.0), 361 end-to-end tests, all passing apart from one intermittent WebKit fault (TEST-011) (intentional
-single-browser checks skipped elsewhere), 0 known dependency vulnerabilities. Results for every
+Current baseline (2026-12-24, v2.0.0): 185 unit and 474 end-to-end tests, all passing (intentional
+single-browser checks skipped elsewhere), 0 known dependency vulnerabilities at the last audit (CI). Results for every
 release are in [Test results by release](#test-results-by-release).
 
 ### Test coverage trend
 
 Automated checks per release. Each bar is a test that runs on every push; end-to-end counts are
-summed across the five browser projects.
+summed across the browser projects (six since 2.0.0).
 
 ```mermaid
 xychart-beta
   title "Automated tests per release"
-  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0"]
-  y-axis "Tests" 0 --> 500
-  bar [359, 374, 389, 392, 451, 487]
-  line [135, 135, 150, 151, 177, 178]
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0"]
+  y-axis "Tests" 0 --> 700
+  bar [359, 374, 389, 392, 451, 487, 659]
+  line [135, 135, 150, 151, 177, 178, 185]
 ```
 
 | Release | Unit | End-to-end | Total | Change |
@@ -49,6 +50,7 @@ xychart-beta
 | 1.7.3 | 151 | 241 | 392 | Cross-origin (CORS) checks |
 | 1.8.0 | 177 | 274 | 451 | Published-file metadata, browser error reports, no-JS fallbacks |
 | 1.9.0 | 178 | 309 | 487 | Report-origin check, Demos layout, About entries, background layers |
+| 2.0.0 | 185 | 474 | 659 | Tablet project, every page at 10 sizes, new controls |
 
 Bars: total. Line: unit tests.
 
@@ -130,6 +132,42 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v2.0.0 (2026-12-24)
+
+| Check | Result |
+|---|---|
+| Build gate, HTML validation | **Passed:** 85 files. `build.sh`, `_headers`, `theme.js` and its CSP hash are unchanged |
+| End-to-end (Playwright, 6 projects) | **474 passed, 0 failed**, 372 skipped (single-browser checks). +113 from 1.12.1: the tablet project and `redesign.spec.js` |
+| Unit | **185 of 185 passed** through a temporary stand-in for Vitest, which can't load on this Mac without Node (see v1.10.0). CI runs the real suite |
+| Lighthouse (desktop, 7 pages) | **100 in every category**; LCP 202 to 342 ms (was 202 to 284; Demos is the slowest), CLS 0, TBT 0 |
+| Live suite, pointed at the local build | **135 passed**, 4 skipped, including the two hosted prototypes. Security-header and private-file groups run after the deploy |
+| Size | CSS + JS minified 34,389 → 27,925 bytes; compressed 9,292 → 7,995 |
+| Accessibility | axe: no violations on any page at 375 and 1280 px, in both themes |
+| Visual | Every page looked at on phone, tablet and desktop. Checked at 10 sizes × 2 themes by script: no overflow, no covered content, no small targets |
+| Found by the tests before release | Clicking a card's arrow did nothing (BUG-004's test); on phones, focus could stop behind the bottom bar. Both fixed |
+| Not verified | Physical phones and tablets, screen readers, Windows high contrast; ShellCheck, gitleaks, Semgrep and `npm audit` (CI); the production deploy |
+
+Phone length at 375 px, before → after: Home 5,981 → 4,906, Work 6,321 → 4,226, Demos 3,878 → 3,636, About 4,583 → 4,609,
+Lending Atlas 4,460 → 4,523, OAuth Atlas 3,863 → 4,138, video 1,458 → 1,539, privacy 1,750 → 1,750, licence 1,877 → 1,942.
+Write-ups are slightly longer because they now carry the topics, larger targets and room for the bottom bar.
+
+**Existing tests changed, each because the design deliberately changed what it checks**
+
+| Test | Change |
+|---|---|
+| `pages`, `features` (theme, stylesheet recovery), live suite | New background colours, now in one place (`BG` in `helpers.js`) |
+| `features`: outside tap closes the menu | Taps the page margin; the old point is now the bottom bar |
+| `features`: photo formats | About shows one photo at every size; phones must get the 360 px file |
+| `features`: profile icons | In the menu below 768 px. Target size raised from 34 to 44 px |
+| `release-1-8`: name on About | Checks the header's name on every device, not the removed profile card |
+| `release-1-9`: About headings | Role and company are separate lines; Volunteering is beside Education |
+| `release-1-9`: Demos layout | Two columns from 992 px, so a tablet stacks |
+| `release-1-9`: animated background (2 tests) | Removed with the feature; replaced by a "flat and still" test |
+| `prototypes`: Home and Demos cards | First card is full width on tablets; the company replaces the type badge |
+| `cards`: arrows | Scrolls the card to the middle, clear of the bottom bar |
+
+No security or accessibility test was weakened.
 
 ### v1.12.1 (2026-12-24)
 

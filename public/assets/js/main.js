@@ -6,11 +6,6 @@
   var root = document.documentElement;
   root.setAttribute("data-js", "on"); // the head script uses this to detect a failed load (UX-005)
 
-  // Hosts allowed in the prototype viewer. Keep in sync with frame-src in _headers (currently 'none':
-  // add hosts there too when you publish an embeddable prototype).
-  var DEMO_HOST_SUFFIXES = [".apps.jayantgoswami.com", ".vercel.app", ".streamlit.app", ".lovable.app", ".replit.app", ".pages.dev"];
-  var EMBED_TIMEOUT_MS = 15000;
-
   /* ---------- Error reporting (OBS-001) ----------
      Errors in the site's own scripts are sent to /api/report so they can be seen and fixed. At most
      MAX_ERROR_REPORTS per page view, duplicates dropped, fire-and-forget. Sent: the error kind, the
@@ -75,16 +70,14 @@
     if (!picker) return;
     var btn = picker.querySelector("[data-theme-toggle]");
     var menu = picker.querySelector('[role="menu"]');
-    var icon = picker.querySelector("[data-theme-icon]");
     var options = Array.prototype.slice.call(picker.querySelectorAll("[data-theme-option]"));
-    var THEMES = { dark: { icon: "☾", label: "Dark" }, light: { icon: "☀", label: "Light" }, system: { icon: "◐", label: "System" } };
+    var THEMES = { dark: "Dark", light: "Light", system: "System" };
 
     function current() { var t = root.getAttribute("data-theme"); return THEMES[t] ? t : "dark"; }
     function render() {
       var t = current();
       options.forEach(function (o) { o.setAttribute("aria-checked", String(o.getAttribute("data-theme-option") === t)); });
-      if (icon) icon.textContent = THEMES[t].icon;
-      btn.setAttribute("aria-label", "Change theme (current: " + THEMES[t].label + ")");
+      btn.setAttribute("aria-label", "Change theme (current: " + THEMES[t] + ")");
     }
     function open(focusChecked) {
       menu.hidden = false;
@@ -126,24 +119,27 @@
     render();
   });
 
-  /* ---------- Mobile menu ---------- */
+  /* ---------- Menu on phones and small tablets ---------- */
   safely("menu", function () {
     var btn = document.querySelector("[data-menu-toggle]");
     var links = document.querySelector(".nav-links");
     if (!btn || !links) return;
-    if (!links.id) links.id = "site-nav";
-    btn.setAttribute("aria-controls", links.id);
     function isOpen() { return links.classList.contains("open"); }
     function set(open) {
       links.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", String(open));
       btn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     }
-    btn.addEventListener("click", function () { set(!isOpen()); });
+    // The links come before the button in the page, so opening moves focus to the first one: otherwise
+    // Tab would skip the menu and go to the page behind it.
+    btn.addEventListener("click", function () { set(!isOpen()); if (isOpen()) links.querySelector("a").focus(); });
     // Escape closes the menu and puts focus back on its button, so keyboard users aren't stranded.
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen()) { set(false); btn.focus(); } });
-    // A tap or click anywhere outside the open menu closes it.
+    // A tap outside the open menu, or moving focus out of it, closes it.
     document.addEventListener("click", function (e) { if (isOpen() && !links.contains(e.target) && !btn.contains(e.target)) set(false); });
+    links.addEventListener("focusout", function (e) {
+      if (isOpen() && e.relatedTarget && !links.contains(e.relatedTarget) && !btn.contains(e.relatedTarget)) set(false);
+    });
     links.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
     root.setAttribute("data-menu", "ready");
   });
@@ -166,27 +162,6 @@
     if (document.readyState === "complete") check(); else window.addEventListener("load", check);
   });
 
-  /* ---------- Background glow that follows the pointer ---------- */
-  // Desktop only (a fine pointer that can hover), and never with reduced motion. One element moved with
-  // transform inside requestAnimationFrame, so it costs no layout or paint per mouse move.
-  safely("spotlight", function () {
-    if (!window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var spot = document.createElement("div");
-    spot.className = "bg-spot";
-    spot.setAttribute("aria-hidden", "true");
-    document.body.appendChild(spot);
-    var x = 0, y = 0, queued = false;
-    function paint() { queued = false; spot.style.transform = "translate3d(" + x + "px," + y + "px,0)"; }
-    window.addEventListener("pointermove", function (e) {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      x = e.clientX; y = e.clientY;
-      if (!spot.classList.contains("on")) spot.classList.add("on");
-      if (!queued) { queued = true; requestAnimationFrame(paint); }
-    }, { passive: true });
-    document.documentElement.addEventListener("pointerleave", function () { spot.classList.remove("on"); });
-  });
-
   /* ---------- Footer year ---------- */
   safely("year", function () {
     document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
@@ -200,13 +175,6 @@
       if (img.complete && img.naturalWidth === 0) fail();
     });
   });
-  safely("small-photos", function () {
-    document.querySelectorAll(".about-avatar-sm").forEach(function (img) {
-      function fail() { img.hidden = true; }
-      img.addEventListener("error", fail);
-      if (img.complete && img.naturalWidth === 0) fail();
-    });
-  });
   safely("photos", function () {
     document.querySelectorAll("figure[data-initials] img").forEach(function (img) {
       function fail() { img.closest("figure").classList.add("no-photo"); img.hidden = true; }
@@ -215,31 +183,89 @@
     });
   });
 
-  /* ---------- Work filters ---------- */
+  /* ---------- Work filters, kept in the address (/work?show=case-study) ---------- */
   safely("filters", function () {
-    var filters = document.querySelectorAll("[data-filter]");
-    if (!filters.length) return;
+    var filters = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+    var status = document.querySelector("[data-filter-status]");
+    if (!filters.length || !status) return;
     var cards = document.querySelectorAll("[data-kind]");
-    // Screen readers hear the result of each filter ("Showing 5 of 11"), since the list changes silently.
-    var status = document.createElement("p");
-    status.className = "visually-hidden";
-    status.setAttribute("role", "status");
-    filters[0].parentNode.insertAdjacentElement("afterend", status);
-    function apply(f) {
+    function fromUrl() {
+      var show = new URLSearchParams(location.search).get("show");
+      return filters.some(function (b) { return b.getAttribute("data-filter") === show; }) ? show : "all";
+    }
+    function apply(f, announce) {
       var shown = 0;
       filters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-filter") === f)); });
       cards.forEach(function (card) {
-        var on = f === "all" || card.getAttribute("data-kind") === f;
-        card.hidden = !on;
-        if (on) shown++;
+        card.hidden = !(f === "all" || card.getAttribute("data-kind") === f);
+        if (!card.hidden) shown++;
       });
       document.querySelectorAll("section[data-group]").forEach(function (section) {
         section.hidden = !(f === "all" || section.getAttribute("data-group") === f);
       });
-      status.textContent = "Showing " + shown + " of " + cards.length;
+      // Screen readers hear the result ("Showing 7 of 13"), since the list changes silently.
+      if (announce) status.textContent = "Showing " + shown + " of " + cards.length;
     }
     filters.forEach(function (btn) {
-      btn.addEventListener("click", function () { apply(btn.getAttribute("data-filter")); });
+      btn.addEventListener("click", function () {
+        var f = btn.getAttribute("data-filter");
+        if (f !== fromUrl()) history.pushState(null, "", location.pathname + (f === "all" ? "" : "?show=" + f));
+        apply(f, true);
+      });
+    });
+    window.addEventListener("popstate", function () { apply(fromUrl(), true); });
+    apply(fromUrl(), false);
+  });
+
+  /* ---------- Back to top (after two screens) and reading progress ---------- */
+  safely("scroll", function () {
+    var toTop = document.querySelector("[data-top]");
+    var progress = document.querySelector("[data-progress]"); // case studies and assignments only
+    var queued = false;
+    function update() {
+      queued = false;
+      var y = window.scrollY, end = root.scrollHeight - window.innerHeight;
+      if (toTop) toTop.classList.toggle("show", y > window.innerHeight * 2);
+      if (progress) progress.style.transform = "scaleX(" + (end > 0 ? Math.min(1, Math.max(0, y / end)) : 0) + ")";
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    if (toTop) toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0 }); // smooth or instant: the stylesheet decides, following reduced motion
+      document.querySelector(".brand").focus({ preventScroll: true });
+    });
+    update();
+  });
+
+  /* ---------- Copy link ---------- */
+  safely("copy-link", function () {
+    var status = document.querySelector("[data-copy-status]");
+    if (!status || !navigator.clipboard) return; // the buttons stay hidden where copying can't work
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      var label = btn.querySelector("[data-copy-label]"), idle = label.textContent, timer;
+      function say(message) {
+        label.textContent = message;
+        status.textContent = message;
+        clearTimeout(timer);
+        timer = setTimeout(function () { label.textContent = idle; status.textContent = ""; }, 2500);
+      }
+      btn.addEventListener("click", function () {
+        navigator.clipboard.writeText(location.origin + location.pathname + btn.getAttribute("data-copy"))
+          .then(function () { say("Link copied"); }, function () { say("Couldn't copy"); });
+      });
+      btn.hidden = false;
+    });
+  });
+
+  /* ---------- Pictures: a quiet placeholder while one is still loading ---------- */
+  safely("loading", function () {
+    document.querySelectorAll("img[data-load]").forEach(function (img) {
+      if (img.complete) return;
+      function done() { img.classList.remove("loading"); }
+      img.classList.add("loading");
+      img.addEventListener("load", done);
+      img.addEventListener("error", done);
     });
   });
 
@@ -265,54 +291,4 @@
     });
   });
 
-  /* ---------- Prototype viewer (sandboxed iframe, allow-listed hosts only; used when a page has one) ---------- */
-  function allowedDemoUrl(raw) {
-    var url;
-    try { url = new URL(raw, location.href); } catch (e) { return null; }
-    if (url.protocol !== "https:") return null;
-    var host = url.hostname.toLowerCase();
-    var ok = DEMO_HOST_SUFFIXES.some(function (s) { return host.length > s.length && host.slice(-s.length) === s; });
-    return ok ? url : null;
-  }
-
-  safely("demo-modal", function () {
-    var buttons = document.querySelectorAll("[data-demo-url]");
-    if (!buttons.length) return;
-    var modal = document.querySelector("dialog.demo-modal");
-    if (!modal || typeof modal.showModal !== "function") {
-      buttons.forEach(function (btn) {
-        var url = allowedDemoUrl(btn.getAttribute("data-demo-url"));
-        if (!url) { btn.disabled = true; return; }
-        btn.addEventListener("click", function () { window.open(url.href, "_blank", "noopener,noreferrer"); });
-      });
-      return;
-    }
-    var frame = modal.querySelector("iframe");
-    var title = modal.querySelector("[data-modal-title]");
-    var newTab = modal.querySelector("[data-modal-newtab]");
-    var status = modal.querySelector("[data-modal-status]");
-    var timer = null;
-    buttons.forEach(function (btn) {
-      var url = allowedDemoUrl(btn.getAttribute("data-demo-url"));
-      if (!url) { btn.disabled = true; btn.title = "Demo link not allowed"; return; }
-      btn.addEventListener("click", function () {
-        title.textContent = btn.getAttribute("data-demo-title") || "Prototype demo";
-        newTab.href = url.href;
-        if (status) { status.hidden = false; status.textContent = "Loading the prototype…"; }
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          if (status) status.textContent = "This prototype is slow to load or may be asleep. Try “Open in new tab”.";
-        }, EMBED_TIMEOUT_MS);
-        frame.onload = function () {
-          if (frame.src === "about:blank") return;
-          clearTimeout(timer);
-          if (status) status.hidden = true;
-        };
-        frame.src = url.href;
-        modal.showModal();
-      });
-    });
-    modal.querySelector("[data-modal-close]").addEventListener("click", function () { modal.close(); });
-    modal.addEventListener("close", function () { clearTimeout(timer); frame.src = "about:blank"; });
-  });
 })();

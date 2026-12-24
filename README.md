@@ -17,23 +17,23 @@ attack surface and a build that fails before anything unsafe can ship.
 
 ## At a glance
 
-Measured on the 1.9.0 release build (Lighthouse on 6 pages; tests across 5 browser projects).
+Measured on the 2.0.0 release build (Lighthouse on 7 pages; tests across 6 browser projects).
 
 | KPI | Value | Trend |
 |---|---|---|
-| Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 on every audited page | Same as 1.8.0 |
-| Automated tests per push | 487 (178 unit, 309 end-to-end) | ▲ from 359 in 1.7.0 |
+| Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 on every audited page | Same as 1.12.1 |
+| Automated tests per push | 659 (185 unit, 474 end-to-end) | ▲ from 487 in 1.9.0 |
 | Post-deploy browser checks | 122 in 6 profiles plus a slow network | Unchanged |
-| CSS + JS shipped (minified) | 34.3 KB, from 49.8 KB of source | ▼ 31% from minification (1.8.0) |
+| CSS + JS shipped (minified) | 27.9 KB, from 40.3 KB of source | ▼ 19% from 1.12.1 |
 | Known dependency vulnerabilities | 0 | ▼ from 4 moderate (dev only) in 1.8.x |
 | Open issues needing code | 0 (remaining items are owner actions or accepted) | |
 
 ```mermaid
 xychart-beta
   title "Automated tests per release"
-  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0"]
-  y-axis "Tests" 0 --> 500
-  bar [359, 374, 389, 392, 451, 487]
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0"]
+  y-axis "Tests" 0 --> 700
+  bar [359, 374, 389, 392, 451, 487, 659]
 ```
 
 ## Documentation
@@ -51,6 +51,7 @@ xychart-beta
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage trend, everyday commands, CI pipelines, results per release, adding tests |
 | [docs/ISSUES.md](docs/ISSUES.md) | **Issues register:** every known bug, performance, accessibility, SEO, security and operations issue, with severity, status, fix and target release |
 | [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist, and the register of hosted prototypes with links to their own docs |
+| [docs/SOURCES.md](docs/SOURCES.md) | Origin and licence of every image, icon, drawing, document and font |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, now / next / later, risks, shipped releases |
 | [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md) | Release notes per version: why, what changed, quality evidence, known issues, rollback |
 | [docs/ROLLBACK.md](docs/ROLLBACK.md) | Rollback plan: when to roll back, how, what it doesn't undo, verification |
@@ -60,7 +61,7 @@ xychart-beta
 
 ```
 public/                     Everything served to visitors (copied to dist/ by the build)
-  *.html                    Top-level pages: home, work, demos, about, privacy, 404
+  *.html                    Top-level pages: home, work, demos, about, privacy, licence, 404
   case-studies/             One page per case study (_template.html is the starting point; files starting with _ are never published)
   assignments/              One page per assignment; source PDFs live in assets/docs/
   assets/css/style.css      Single stylesheet; design tokens at the top, theme rules below
@@ -82,7 +83,6 @@ lib/edge/                   Shared edge modules (kept outside functions/ so they
 build.sh                    Build + release gate (see below)
 scripts/optimize-images.mjs Regenerates all photo sizes/formats (`npm run images`)
 scripts/make-icons.mjs      Browser-tab and home-screen icons from the profile photo (also `npm run images`)
-scripts/make-background.mjs The animated neural-network background SVGs (`npm run background`)
 scripts/make-og-image.mjs   Renders the link-preview image from HTML (`npm run og-image`, then `npm run images`)
 scripts/strip-metadata.mjs  Removes EXIF/XMP/IPTC from photos without re-encoding
 assets-src/                 Image sources that are not published (social preview, video poster)
@@ -145,8 +145,10 @@ A failed build deploys nothing, so the last good version stays live.
   It regenerates every size and format (AVIF, WebP, JPEG, avatar). Commit the outputs.
   The social preview image and video poster sources live in `assets-src/`.
 - **Profile icons (top right):** each is one `<a class="icon-btn social-link">` inside
-  `.social-links` in the page header. To add a profile (for example X or Medium), copy one, change the
-  `href`, `aria-label` and SVG icon on every page, and add the URL to `ALLOWED_EXTERNAL` in `build.sh`.
+  `.social-links` in the page header, with a text link in the phone menu (`.nav-mobile-only`). To add a profile, copy both, change
+  the `href`, `aria-label` and icon on every page, add the URL to `ALLOWED_EXTERNAL` in `build.sh`, and record the icon in
+  [docs/SOURCES.md](docs/SOURCES.md).
+- **Cards:** company, title, one line and the strongest figure. Everything else goes on the project's page.
 - **Result chips:** the class sets the meaning, not the arrow. Green means good, red means bad:
   `kpi good up`, `kpi good down` (a reduction that's good, such as time saved), `kpi bad up|down`,
   `kpi neutral`. Always include the visually hidden text for screen readers:

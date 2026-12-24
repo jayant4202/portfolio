@@ -1,6 +1,6 @@
 {
   "name": "jayantgoswami-portfolio",
-  "version": "1.12.1",
+  "version": "2.0.0",
   "private": true,
   "license": "UNLICENSED",
   "description": "Source for jayantgoswami.com. Dev tooling only: nothing here ships to visitors.",
@@ -24,7 +24,6 @@
     "smoke": "bash scripts/smoke.sh https://jayantgoswami.com",
     "check": "npm run lint && npm run test",
     "images": "node scripts/optimize-images.mjs && node scripts/make-icons.mjs",
-    "background": "node scripts/make-background.mjs public/assets/img",
     "og-image": "node scripts/make-og-image.mjs"
   },
   "devDependencies": {

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { allPages } from "./helpers.js";
+import { allPages, BG } from "./helpers.js";
 
 test.describe("theme picker", () => {
   test("defaults to dark even when the device prefers light", async ({ page }) => {
@@ -23,9 +23,9 @@ test.describe("theme picker", () => {
     await page.getByRole("button", { name: /Change theme/ }).click();
     await page.getByRole("menuitemradio", { name: "System" }).click();
     await page.emulateMedia({ colorScheme: "dark" });
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(11, 15, 23)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(BG.dark);
     await page.emulateMedia({ colorScheme: "light" });
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(247, 248, 250)");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(BG.light);
   });
 
   test("is keyboard operable", async ({ page }, testInfo) => {
@@ -93,7 +93,7 @@ test.describe("mobile menu", () => {
     await expect(btn).toHaveAttribute("aria-expanded", "true");
     await expect(btn).toHaveAttribute("aria-controls", /.+/);
     const { height } = page.viewportSize();
-    await page.mouse.click(20, height - 20); // well below the open menu
+    await page.mouse.click(4, height * 0.7); // the page's margin, below the open menu and above the bottom bar
     await expect(btn).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator(".nav-links")).toBeHidden();
   });
@@ -124,7 +124,7 @@ test.describe("media and downloads", () => {
     expect((await page.request.get(poster)).ok()).toBe(true);
   });
 
-  test("images use modern formats and hidden photos are not downloaded", async ({ page, browserName }, testInfo) => {
+  test("images use modern formats and only one size of the About photo is downloaded", async ({ page, browserName }, testInfo) => {
     test.skip(browserName !== "chromium", "format negotiation checked once, in Chromium");
     const images = [];
     page.on("response", (r) => { if (r.request().resourceType() === "image") images.push(r.url()); });
@@ -134,8 +134,10 @@ test.describe("media and downloads", () => {
     expect(photos.length).toBeGreaterThan(0);
     expect(photos.every((u) => /\/assets\/h\/[^/]+\.[0-9a-f]{12}\.avif$/.test(new URL(u).pathname + "")), photos.join("\n")).toBe(true);
     const mobile = testInfo.project.name.startsWith("mobile");
-    // Phones show the small avatar; desktop shows the large photo. Never both.
-    expect(photos.some((u) => /jayant-goswami-(720|360)\.[0-9a-f]{12}\.avif/.test(u)), photos.join("\n")).toBe(!mobile);
+    // One photo, in the size the screen needs: phones get the small file.
+    const about = photos.map((u) => u.match(/jayant-goswami-(720|360)\./)?.[1]).filter(Boolean);
+    expect(about, photos.join("\n")).toHaveLength(1);
+    if (mobile) expect(about).toEqual(["360"]);
   });
 
   test("resume downloads as a real PDF attachment", async ({ page, request }) => {
@@ -204,9 +206,22 @@ test.describe("profile icons in the header", () => {
     }
   });
 
-  test("icons sit in the top-right corner, visible and clickable at every width", async ({ page }) => {
+  test("icons sit in the top-right corner from tablet up; on phones they are in the menu", async ({ page }) => {
     test.setTimeout(90_000); // six page loads, one per viewport width
-    for (const width of [320, 375, 412, 768, 1024, 1440]) {
+    // Phones: the header keeps room for the name, so both profiles move into the menu with 44 px targets.
+    for (const width of [320, 375, 412]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await expect(page.locator(".brand-name"), `name @${width}`).toBeVisible();
+      await page.locator("[data-menu-toggle]").click();
+      for (const name of ["GitHub", "LinkedIn"]) {
+        const link = page.locator(".nav-links a", { hasText: name });
+        await expect(link, `${name} @${width}`).toBeVisible();
+        expect((await link.boundingBox()).height, `${name} @${width} tap target`).toBeGreaterThanOrEqual(44);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow @${width}`).toBeLessThanOrEqual(1);
+    }
+    for (const width of [768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/");
       for (const name of ["GitHub profile", "LinkedIn profile"]) {
@@ -219,7 +234,7 @@ test.describe("profile icons in the header", () => {
         // Right-aligned group: the icon sits in the right 55% of the header at every width.
         expect(box.x, `${name} @${width} is toward the right`).toBeGreaterThan(width * 0.45);
         expect(box.y, `${name} @${width} is in the header`).toBeLessThan(64);
-        expect(box.width, `${name} @${width} tap target`).toBeGreaterThanOrEqual(34);
+        expect(box.width, `${name} @${width} tap target`).toBeGreaterThanOrEqual(44);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `overflow @${width}`).toBeLessThanOrEqual(1);
     }
@@ -245,7 +260,7 @@ test.describe("stylesheet recovery", () => {
     // The page reloads itself mid-poll; an evaluate that lands during that navigation just retries.
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor).catch(() => "reloading");
     await expect.poll(bg, { timeout: 10_000 })
-      .toBe("rgb(11, 15, 23)");
+      .toBe(BG.dark);
     expect(failures).toBe(2);
   });
 

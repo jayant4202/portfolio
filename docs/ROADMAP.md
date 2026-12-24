@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-24 · Current version: 1.12.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-24 · Current version: 2.0.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -18,13 +18,16 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Legal | Proprietary licence and `/licence` page | ✅ | 1.12.0 | `LICENSE`, `public/licence.html` |
 | SEO | Video watch page with VideoObject data and a video sitemap entry | ✅ | 1.11.0 | `public/videos/campaigncrafter-demo.html`, `sitemap.xml` |
 | Content | Demos + home + case study: OAuth Atlas, the first hosted prototype (link-out) | ✅ | 1.7.0 | `demos.html`, `index.html`, `case-studies/oauth-atlas.html` |
-| Content | Demos + home + case study: Lending Atlas, an AI co-pilot for teams building lending and payments products (link-out) | ✅ | 1.10.1 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
+| Content | Demos + home + case study: Lending Atlas, an AI assistant for teams building lending and payments products (link-out) | ✅ | 1.10.1 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
 | Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
-| UX | Background: drifting colour glows, an animated neural network, and a pointer glow on desktop (static with reduced motion) | ✅ | 1.1.0, 1.9.0 | `style.css`, `assets/img/ai-network.svg`, `scripts/make-background.mjs`, `main.js` |
+| UX | Cricket-ground drawing in the Home and 404 heroes; flat, still background everywhere else | ✅ | 2.0.0 | `index.html`, `style.css` (`.ground`) |
+| UX | Contact and Back to top buttons, reading progress, Copy link | ✅ | 2.0.0 | `main.js`, `style.css` |
+| UX | Shareable Work filters (`/work?show=…`) | ✅ | 2.0.0 | `main.js` |
+| UX | Animated neural-network background and pointer glow | ❌ | 1.1.0–1.12.1 | removed |
 | SEO | Link-preview image rendered from the site's own design; content-hashed URL | ✅ | 1.9.0 | `scripts/make-og-image.mjs` |
 | Docs | Error guide: every status, fallback, build error, CI check and log event | ✅ | 1.9.0 | `docs/ERRORS.md` |
 | UX | Media and photo fallbacks; works without JS | ✅ | 1.0.0 | `main.js` |
@@ -41,9 +44,9 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Quality | Pre-commit hook: secret scan + release gate | ✅ | 1.4.0 | `.githooks/pre-commit` |
 | Docs | Mac setup guide | ✅ | 1.4.0 | `docs/SETUP.md` |
 | SEO | Google Search Console verification | ✅ | 1.4.0 | `public/google8b0f2db1d47e57ef.html` |
-| UX | GitHub + LinkedIn profile icons, top right | ✅ | 1.4.0 | page headers, `style.css` (`.social-links`) |
+| UX | GitHub + LinkedIn profile icons, top right (in the menu on phones since 2.0.0) | ✅ | 1.4.0 | page headers, `style.css` (`.social-links`) |
 | UX | Photo favicon and one tab title ("Jayant Goswami - Product Manager") on every page, every browser | ✅ | 1.7.1 | `scripts/make-icons.mjs`, page `<head>`s, `/favicon.ico` |
-| UX | One card system (type, title, summary, KPI strip, tags, pinned call to action) | ✅ | 1.7.1 | `style.css` (v1.7.1 card system) |
+| UX | One card system (company, title, one line, strongest figure; the whole card is a link) | ✅ | 1.7.1, 2.0.0 | `style.css` (Cards) |
 | Security | PII layer: log redaction, pseudonymisation, AES-256-GCM encryption | ✅ | 1.4.0 | `lib/edge/pii.js` |
 | Performance | AVIF/WebP photos, no hidden-image downloads, lazy video with poster, 1-year asset cache | ✅ | 1.4.0 | `scripts/optimize-images.mjs`, `_headers` |
 | Ops | `/version.json` + push-triggered smoke test that waits for the deploy | ✅ | 1.4.0 | `build.sh`, `.github/workflows/smoke.yml` |
@@ -57,7 +60,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Case study | Change requests as a revenue line | `case-studies/change-request-platform.html` |
 | Case study | CampaignCrafter AI agent | `case-studies/campaigncrafter.html` |
 | Case study | OAuth Atlas multi-agent prototype | `case-studies/oauth-atlas.html` |
-| Case study | Lending Atlas AI co-pilot prototype | `case-studies/lending-atlas.html` |
+| Case study | Lending Atlas AI assistant prototype | `case-studies/lending-atlas.html` |
 | Case study | RAG chatbot | `case-studies/rag-chatbot.html` |
 | Highlight | Onboarding redesign | `work.html` (card only) |
 | Assignment | KoreFi: Payout Auditor | `assignments/korefi-payout-auditor.html` |
@@ -76,19 +79,22 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 
 - **Content cadence:** add case studies and assignments as they're completed (template:
   `case-studies/_template.html`); fill the remaining `<!-- ADD: -->` notes (CampaignCrafter metrics).
+- **After the redesign:** look at the site on a real iPhone and Android phone.
 - **Owner actions:** close SEC-007 (account and DNS hardening) and turn on the pre-commit hook (OPS-006).
 
-### Next (before 2.0)
+### Next (before 3.0)
 
 | Type | Item | Why it matters |
 |---|---|---|
-| Enhancement | Visual-regression screenshots in CI (baselines generated by one CI run on Linux, then committed) | The design is now stable enough to protect; would also catch layering bugs like BUG-004 |
+| Enhancement | Visual-regression screenshots in CI (baselines generated by one CI run on Linux, then committed) | Take the baselines once 2.0.0 has settled; would also catch layering bugs like BUG-004 |
 | Enhancement | Weekly digest of `js.error` warnings (needs a read-only Cloudflare API token as a GitHub secret, owner) | Visitor-side errors are logged but not yet reviewed on a schedule |
 | Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
-| Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 2.0 trial design |
+| Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 3.0 trial design |
 | Enhancement | Lending Atlas demo video on its Demos card, with its own watch page (pattern from 1.11.0) | A 60-second walkthrough shows citations and refusals without using a visitor's weekly question |
 
-### Later: 2.0 hosted prototypes with accounts and free trials
+### Later: 3.0 hosted prototypes with accounts and free trials
+
+Planned as 2.0 until the redesign took that number (a redesign is a major version; D18). Scope unchanged.
 
 Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 
@@ -97,20 +103,25 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
 | Link-preview caches show old content after a change | High | Low | Content-hashed image URL; LinkedIn Post Inspector forces a refresh |
-| Animated background costs battery on low-end devices | Low | Low | Transform-only drift, one SVG animation, no glow on touch devices, still image with reduced motion |
+| Search or visitors react badly to the new design | Low | Medium | Same addresses, titles and content; one-step rollback to 1.12.1; watch Search Console and Web Analytics for two weeks |
 | Account takeover (Cloudflare, GitHub, registrar) | Low | High | SEC-007 owner actions, 2FA |
 | A prototype is down while the portfolio links to it | Low | Medium | Deploy the prototype first; the live suite probes every linked prototype after each portfolio deploy and daily |
-| A paid prototype runs up AI costs | Medium (from 2.0) | High | Spend caps that fail closed, per-visitor limits, provider hard limit (rule 5) |
+| A paid prototype runs up AI costs | Medium (from 3.0) | High | Spend caps that fail closed, per-visitor limits, provider hard limit (rule 5) |
 
 ### Shipped
 
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1"]
-  y-axis "Issues fixed" 0 --> 12
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0"]
+  y-axis "Issues fixed" 0 --> 20
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 18]
 ```
+
+#### v2.0.0 (2026-12-24): a redesign
+
+A new design on every page, shorter pages with one figure per card, and contact, copy link, progress and shareable
+filters. Content and addresses unchanged; 18 audit issues fixed.
 
 #### v1.12.1 (2026-12-24): code-scanning alert 2
 
@@ -175,7 +186,7 @@ All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-u
 | CI pipeline | GitHub Actions | `ci.yml` on every push / PR |
 | Post-deploy smoke test | GitHub Actions + `scripts/smoke.sh` | 44 live checks after each deploy and daily |
 
-### 2.0 design: hosted prototypes with free trials
+### 3.0 design: hosted prototypes with free trials
 
 The per-prototype hosting contract (what each prototype must do to go live) is in
 [PROTOTYPES.md](PROTOTYPES.md); the site is ready for the first one as of v1.5.0.
@@ -211,7 +222,7 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 - Legal pages: Terms of Use, Refund Policy, an updated Privacy Policy (accounts, payments, AI
   providers), and cookie notice for the `apps.` subdomain.
 
-**Security additions for v2.0**
+**Security additions for v3.0**
 - Secrets only in Worker secrets / `.dev.vars` (already git-ignored); never in the repo.
 - Separate Cloudflare API tokens per environment, scoped to the minimum.
 - Stripe webhook signature verification; idempotency keys on every charge-affecting write.
@@ -223,9 +234,9 @@ Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs
 
 | Version | Scope |
 |---|---|
-| 2.0 | Gateway Worker, magic-link auth, Turnstile, Durable Object trial counter, first prototype live with 5 free runs |
-| 2.1 | Stripe Checkout + webhooks, credit packs, usage page for visitors |
-| 2.2 | Prototype catalogue on Demos with live "runs left" badges; AI Gateway cost dashboards |
+| 3.0 | Gateway Worker, magic-link auth, Turnstile, Durable Object trial counter, first prototype live with 5 free runs |
+| 3.1 | Stripe Checkout + webhooks, credit packs, usage page for visitors |
+| 3.2 | Prototype catalogue on Demos with live "runs left" badges; AI Gateway cost dashboards |
 
 ### Ideas backlog
 

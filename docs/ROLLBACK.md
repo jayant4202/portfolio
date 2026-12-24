@@ -33,6 +33,9 @@ its pull request) → Revert changes in commit → Push origin**.
 **A release that hasn't been merged yet** (still on its branch or pull request) needs no rollback: close
 the pull request or keep fixing on the branch. Production never saw it.
 
+**Current release (2.0.0):** return to **1.12.1**. The whole old design comes back at once, and shared `/work?show=…` links still
+open Work, unfiltered. Details: [VERSION-HISTORY.md](VERSION-HISTORY.md#200--a-redesign).
+
 ## 3. What a rollback does not undo
 
 - **Dashboard settings** (custom domains, Bot Fight Mode, Web Analytics, environment variables such as
