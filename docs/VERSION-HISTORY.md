@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.1.0](#210--campaign-crafter-goes-live) | 2026-12-24 | Campaign Crafter goes live | Minor | 2.0.1 |
 | [2.0.1](#201--owner-feedback-on-the-redesign) | 2026-12-24 | Owner feedback on the redesign | Patch | 2.0.0 |
 | [2.0.0](#200--a-redesign) | 2026-12-24 | A redesign | Major | 1.12.1 |
 | [1.12.1](#1121--code-scanning-alert-2) | 2026-12-24 | Code-scanning alert 2 | Patch | 1.12.0 |
@@ -47,6 +48,31 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.1.0 — Campaign Crafter goes live
+
+**Why this release.** The CampaignCrafter case study only had a video. Visitors can now use a working version.
+
+**What changed for visitors**
+- **Demos and the case study** have a "Try it live" button that opens Campaign Crafter in a new tab. The video stays.
+- The text says which is which: the 65% result belongs to the original proof of concept; the live version is a rebuild that
+  writes from templates, with no AI model.
+- **Privacy** explains that the prototype sets no cookies and doesn't store briefs.
+
+**What changed for the owner.** The smoke test and live suite now check a third prototype. No new settings: its probe address has a
+default, and `CAMPAIGN_CRAFTER_PROBE_URL` can override it.
+
+**Tested against** Campaign Crafter 0.1.1.
+
+**Optimisation (rule 17).** No new script, style or image; minified CSS + JS stays at 27,947 bytes. The existing card and case study
+were reused instead of adding a fourth card to Home.
+
+**Quality.** See [TESTING.md → v2.1.0](TESTING.md#v210-2026-12-24).
+
+**Rollback.** Return to **2.0.1** (Pages → Deployments → Rollback). The links disappear and Campaign Crafter keeps running at its own
+address. If only the prototype is broken, roll that back instead, from its own repository. No data, secrets or settings change.
 
 ---
 

@@ -17,6 +17,18 @@ deploy.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-24
+
+Campaign Crafter goes live, the third hosted prototype.
+
+### Added
+- "Try it live" on the CampaignCrafter card on Demos and in its case study, with a link to the source.
+- A regression test for the new links, a smoke check, and a daily probe of the prototype.
+
+### Changed
+- Demos and the case study separate the original proof of concept, which cut creation time by 65%, from the rebuilt version.
+- The privacy and licence pages mention Campaign Crafter.
+
 ## [2.0.1] - 2026-12-24
 
 Owner feedback on the redesign.

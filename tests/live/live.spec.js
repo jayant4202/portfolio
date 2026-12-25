@@ -151,7 +151,7 @@ test.describe("security (once per run)", () => {
   });
 
   test("every outside link is on the allow-list and new tabs are opened safely", async ({ page }) => {
-    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas|\/lending-atlas)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
+    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas|\/lending-atlas|\/campaign-crafter)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
     const host = new URL(process.env.LIVE_BASE_URL).host;
     for (const path of PAGES) {
       await page.goto(path);

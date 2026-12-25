@@ -130,13 +130,28 @@ test.describe("Hosted prototypes on the portfolio", () => {
     });
   }
 
+  // CampaignCrafter keeps its video card and its own case study; the rebuilt prototype is linked from both.
+  test("CampaignCrafter: live links are safe, and the rebuild isn't confused with the original", async ({ page }) => {
+    const live = "https://campaign-crafter.apps.jayantgoswami.com/";
+    await page.goto("/demos");
+    const card = page.locator("article.demo-card", { hasText: "CampaignCrafter" });
+    await expectSafeNewTab(card.getByRole("link", { name: "Try it live ↗" }), live);
+    await expect(card.locator("video")).toBeVisible();
+    await expect(card).toContainText("my own rebuild");
+    await expect(card).toContainText("with the original proof of concept");
+    await page.goto("/case-studies/campaigncrafter");
+    await expectSafeNewTab(page.getByRole("link", { name: "Try it live ↗" }), live);
+    await expectSafeNewTab(page.getByRole("link", { name: "Source on GitHub ↗" }), "https://github.com/jayant4202/campaign-crafter");
+    await expect(page.locator(".prose")).toContainText("The results below are from the original.");
+  });
+
   test("sitemap lists every prototype case study", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     for (const p of PROTOTYPES) expect(xml).toContain(`/case-studies/${p.slug}</loc>`);
   });
 
   test("every link to a hosted prototype opens safely in a new tab", async ({ page }) => {
-    for (const path of ["/", "/demos", "/work", ...PROTOTYPES.map((p) => `/case-studies/${p.slug}`)]) {
+    for (const path of ["/", "/demos", "/work", "/case-studies/campaigncrafter", ...PROTOTYPES.map((p) => `/case-studies/${p.slug}`)]) {
       await page.goto(path);
       const links = page.locator('a[href*=".apps.jayantgoswami.com"]');
       for (let i = 0; i < (await links.count()); i++) {

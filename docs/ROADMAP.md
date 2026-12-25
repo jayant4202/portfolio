@@ -3,7 +3,7 @@
 The living reference for **what the site does today** and **where it's going**. Update it in the
 same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last reviewed: 2026-12-24 · Current version: 2.0.1 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-24 · Current version: 2.1.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -19,6 +19,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | SEO | Video watch page with VideoObject data and a video sitemap entry | ✅ | 1.11.0 | `public/videos/campaigncrafter-demo.html`, `sitemap.xml` |
 | Content | Demos + home + case study: OAuth Atlas, the first hosted prototype (link-out) | ✅ | 1.7.0 | `demos.html`, `index.html`, `case-studies/oauth-atlas.html` |
 | Content | Demos + home + case study: Lending Atlas, an AI assistant for teams building lending and payments products (link-out) | ✅ | 1.10.1 | `demos.html`, `index.html`, `case-studies/lending-atlas.html` |
+| Content | Demos + case study: Campaign Crafter, a rebuilt working version of CampaignCrafter (link-out) | ✅ | 2.1.0 | `demos.html`, `case-studies/campaigncrafter.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
 | Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
@@ -70,7 +71,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Assignment | Kalaari: investment memo | `assignments/kalaari-investment-memo.html` |
 | Assignment | AxionRay: AI support ROI | `assignments/axionray-support-ai.html` |
 | Research | IFC in least-developed countries | `work.html` (card) |
-| Demo | CampaignCrafter video | `demos.html` |
+| Demo | CampaignCrafter video, and Campaign Crafter live at `campaign-crafter.apps.jayantgoswami.com` | `demos.html` |
 | Demo | OAuth Atlas, live at `oauth-atlas.apps.jayantgoswami.com` | `demos.html`, home |
 | Demo | Lending Atlas, live at `lending-atlas.apps.jayantgoswami.com` | `demos.html`, home |
 
@@ -114,10 +115,14 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0", "2.0.1"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0", "2.0.1", "2.1.0"]
   y-axis "Issues fixed" 0 --> 22
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20, 2]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20, 2, 0]
 ```
+
+#### v2.1.0 (2026-12-24): Campaign Crafter goes live
+
+The third hosted prototype, linked from the CampaignCrafter card and case study that were already there.
 
 #### v2.0.1 (2026-12-24): owner feedback on the redesign
 

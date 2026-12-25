@@ -4,7 +4,7 @@ Every known bug, performance, accessibility, SEO, security and operations issue 
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
 commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
 
-_Last updated: 2026-12-24 · Current release: 2.0.1_
+_Last updated: 2026-12-24 · Current release: 2.1.0_
 
 ## How to read it
 
@@ -219,7 +219,8 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 
 | Release | Theme | Scope |
 |---|---|---|
-| **2.0.1** (this release) | Owner feedback on the redesign | UX-034, SEC-016 |
+| **2.1.0** (this release) | Campaign Crafter goes live | None |
+| **2.0.1** | Owner feedback on the redesign | UX-034, SEC-016 |
 | **2.0.0** | Redesign | UX-017 to UX-033, A11Y-003 to A11Y-005 |
 | **1.9.0** | Preview, layout, background, About, CI supply chain, docs | UX-011–015, SEC-012–013, DEP-002–003, DOC-001–002 |
 | **1.8.1** | CI fix after 1.8.0 | TEST-009 |
