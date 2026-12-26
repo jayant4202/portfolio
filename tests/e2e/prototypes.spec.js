@@ -9,6 +9,11 @@ const PROTOTYPES = [
   { name: "OAuth Atlas", slug: "oauth-atlas", anchor: "oa-h" },
 ].map((p) => ({ ...p, live: `https://${p.slug}.apps.jayantgoswami.com/`, repo: `https://github.com/jayant4202/${p.slug}` }));
 
+const DEMOS_ONLY = [
+  { name: "Ring Rosie", slug: "ring-rosie", says: ["not an AI model", "Calls, orders and payments are simulated"] },
+  { name: "SignalDesk", slug: "signaldesk", says: ["not an AI model", "Plans and checkout are simulated"] },
+];
+
 async function expectSafeNewTab(link, href) {
   await expect(link).toHaveAttribute("href", href);
   await expect(link).toHaveAttribute("target", "_blank");
@@ -74,7 +79,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
   test("demos page: every card follows the same structure and media width", async ({ page }) => {
     await page.goto("/demos");
     const cards = page.locator("article.demo-card");
-    await expect(cards).toHaveCount(PROTOTYPES.length + 2); // plus SignalDesk (first) and CampaignCrafter (last)
+    await expect(cards).toHaveCount(PROTOTYPES.length + DEMOS_ONLY.length + 1); // plus CampaignCrafter (last)
     for (let i = 0; i < (await cards.count()); i++) {
       const card = cards.nth(i);
       await expect(card.locator("h2.demo-title")).toBeVisible();
@@ -83,7 +88,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
     }
     const video = await cards.last().locator("video").boundingBox();
     for (const [i, p] of PROTOTYPES.entries()) {
-      const card = cards.nth(i + 1);
+      const card = cards.nth(i + DEMOS_ONLY.length);
       await expect(card.locator("h2")).toContainText(p.name);
       await expect(card.locator("h2")).toHaveAttribute("id", p.anchor);
       await expect(card.locator(".card-org"), "no company label on a personal prototype").toHaveCount(0);
@@ -145,22 +150,21 @@ test.describe("Hosted prototypes on the portfolio", () => {
     await expect(page.locator(".prose")).toContainText("The results below are from the original.");
   });
 
-  // SignalDesk has a Demos card but no case study, so it isn't in PROTOTYPES.
-  test("SignalDesk: the card links safely and says what is simulated", async ({ page }) => {
-    const live = "https://signaldesk.apps.jayantgoswami.com/";
+  // Prototypes with a Demos card but no case study, so they aren't in PROTOTYPES. In page order.
+  for (const [i, p] of DEMOS_ONLY.entries()) test(`${p.name}: the card links safely and says what is simulated`, async ({ page }) => {
+    const live = `https://${p.slug}.apps.jayantgoswami.com/`;
     await page.goto("/demos");
-    const card = page.locator("article.demo-card").first();
-    await expect(card.locator("h2")).toContainText("SignalDesk");
+    const card = page.locator("article.demo-card").nth(i);
+    await expect(card.locator("h2")).toContainText(p.name);
     await expectSafeNewTab(card.getByRole("link", { name: "Try it live ↗" }), live);
     await expectSafeNewTab(card.locator("a.demo-shot"), live);
-    await expectSafeNewTab(card.getByRole("link", { name: "Source on GitHub ↗" }), "https://github.com/jayant4202/signaldesk");
-    await expect(card).toContainText("not an AI model");
-    await expect(card).toContainText("Plans and checkout are simulated");
+    await expectSafeNewTab(card.getByRole("link", { name: "Source on GitHub ↗" }), `https://github.com/jayant4202/${p.slug}`);
+    for (const text of p.says) await expect(card).toContainText(text);
     const img = card.locator("a.demo-shot img");
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
     await page.goto("/privacy");
-    await expect(page.locator("main")).toContainText("SignalDesk sets no cookies");
+    await expect(page.locator("main")).toContainText(`${p.name} sets no cookies`);
   });
 
   test("sitemap lists every prototype case study", async ({ request }) => {

@@ -17,12 +17,12 @@ attack surface and a build that fails before anything unsafe can ship.
 
 ## At a glance
 
-Lighthouse was measured on the 2.0.1 release build (7 pages); tests are from 2.2.0 (6 browser projects).
+Lighthouse was measured on the 2.0.1 release build (7 pages); tests are from 2.3.0 (6 browser projects).
 
 | KPI | Value | Trend |
 |---|---|---|
 | Lighthouse (performance, accessibility, best practices, SEO) | 100 / 100 / 100 / 100 on every audited page | Same as 1.12.1 |
-| Automated tests per push | 685 (185 unit, 500 end-to-end) | ▲ from 487 in 1.9.0 |
+| Automated tests per push | 691 (185 unit, 506 end-to-end) | ▲ from 487 in 1.9.0 |
 | Post-deploy browser checks | 122 in 6 profiles plus a slow network | Unchanged |
 | CSS + JS shipped (minified) | 27.9 KB, from 40.4 KB of source | ▼ 19% from 1.12.1 |
 | Known dependency vulnerabilities | 0 | ▼ from 4 moderate (dev only) in 1.8.x |
@@ -31,9 +31,9 @@ Lighthouse was measured on the 2.0.1 release build (7 pages); tests are from 2.2
 ```mermaid
 xychart-beta
   title "Automated tests per release"
-  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0", "2.2.0"]
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0", "2.2.0", "2.3.0"]
   y-axis "Tests" 0 --> 700
-  bar [359, 374, 389, 392, 451, 487, 659, 673, 679, 685]
+  bar [359, 374, 389, 392, 451, 487, 659, 673, 679, 685, 691]
 ```
 
 ## Documentation

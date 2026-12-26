@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.3.0](#230--ring-rosie-goes-live) | 2026-12-26 | Ring Rosie goes live | Minor | 2.2.0 |
 | [2.2.0](#220--signaldesk-goes-live) | 2026-12-26 | SignalDesk goes live | Minor | 2.1.0 |
 | [2.1.0](#210--campaign-crafter-goes-live) | 2026-12-24 | Campaign Crafter goes live | Minor | 2.0.1 |
 | [2.0.1](#201--owner-feedback-on-the-redesign) | 2026-12-24 | Owner feedback on the redesign | Patch | 2.0.0 |
@@ -49,6 +50,33 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.3.0 — Ring Rosie goes live
+
+**Why this release.** Ring Rosie is live, and visitors need a way to find it.
+
+**What changed for visitors**
+- **Demos** opens with a Ring Rosie card: problem, solution, impact, "Try it live" and the source.
+- The card says that it uses word rules, not an AI model, that calls, orders and payments are simulated, and that no real family has tested it.
+- The card's one figure is sourced: 77% of US adults 65 and older have never used a chatbot ([Pew Research Center](https://www.pewresearch.org/chart/majority-of-americans-50-and-older-dont-use-chatbots/), survey of February 2026).
+- **Privacy** explains when Ring Rosie uses the microphone and that the browser turns speech into text.
+
+**What changed for the owner.** The smoke test and live suite now check a fifth prototype. No new settings: its probe address has a
+default, and `RING_ROSIE_PROBE_URL` can override it. The prototype contract now requires a theme picker.
+
+**Release order.** Ring Rosie 0.4.0 first, then this release: the card was tested against 0.4.0, which adds the theme picker.
+
+**Optimisation (rule 17).** No new script or style; one new image (34 KB, loaded only when scrolled near). The copied card test became
+one test that takes a list.
+
+**Known gaps.** Ring Rosie has no case study, video or Home card yet.
+
+**Quality.** See [TESTING.md → v2.3.0](TESTING.md#v230-2026-12-26).
+
+**Rollback.** Return to **2.2.0** (Pages → Deployments → Rollback). The card disappears and Ring Rosie keeps running at its own
+address. If only the prototype is broken, roll that back instead, from its own repository. No data, secrets or settings change.
 
 ---
 

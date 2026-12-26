@@ -16,6 +16,7 @@
 //   oauth-atlas-preview.webp               1280×720 screenshot of the OAuth Atlas prototype
 //   lending-atlas-preview.webp             1280×720 screenshot of the Lending Atlas prototype
 //   signaldesk-preview.webp                1280×720 screenshot of the SignalDesk prototype
+//   ring-rosie-preview.webp                1280×720 screenshot of the Ring Rosie prototype
 import sharp from "sharp";
 import { statSync, existsSync } from "node:fs";
 
@@ -53,7 +54,7 @@ if (existsSync(POSTER_SOURCE)) {
 }
 
 // Prototype previews: screenshots of the live prototypes (1280×720 at 2× pixel density, dark theme if it has one).
-for (const name of ["oauth-atlas", "lending-atlas", "signaldesk"]) {
+for (const name of ["oauth-atlas", "lending-atlas", "signaldesk", "ring-rosie"]) {
   const source = `assets-src/${name}-source.png`;
   if (!existsSync(source)) continue;
   await sharp(source).resize(1280, 720, { fit: "cover", position: "top" }).webp({ quality: 74, effort: 6 })

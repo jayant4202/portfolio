@@ -162,6 +162,7 @@ check "demos page links to the Lending Atlas prototype" "\${CURL[@]} $BASE/demos
 check "home page features Lending Atlas" "\${CURL[@]} $BASE/ | grep -q \"/demos#la-h\""
 check "demos page links to the Campaign Crafter prototype" "\${CURL[@]} $BASE/demos | grep -q \"href=\\\"https://campaign-crafter.apps.jayantgoswami.com/\\\"\""
 check "demos page links to the SignalDesk prototype" "\${CURL[@]} $BASE/demos | grep -q \"href=\\\"https://signaldesk.apps.jayantgoswami.com/\\\"\""
+check "demos page links to the Ring Rosie prototype" "\${CURL[@]} $BASE/demos | grep -q \"href=\\\"https://ring-rosie.apps.jayantgoswami.com/\\\"\""
 sec=$("${CURL[@]}" "$BASE/.well-known/security.txt")
 check "security.txt canonical uses this host" "echo \"\$sec\" | grep -q \"^Canonical: https://$HOST/\""
 exp=$(echo "$sec" | sed -n 's/^Expires: //p')

@@ -131,7 +131,7 @@ jobs:
       - name: Run the live suite
         env:
           LIVE_BASE_URL: ${{ needs.smoke.outputs.url }}
-          PROTOTYPE_PROBE_URLS: oauth-atlas=${{ vars.OAUTH_ATLAS_PROBE_URL || 'https://oauth-atlas.jayantg341.workers.dev' }},lending-atlas=${{ vars.LENDING_ATLAS_PROBE_URL || 'https://lending-atlas.jayantg341.workers.dev' }},campaign-crafter=${{ vars.CAMPAIGN_CRAFTER_PROBE_URL || 'https://campaign-crafter.jayantg341.workers.dev' }},signaldesk=${{ vars.SIGNALDESK_PROBE_URL || 'https://signaldesk.jayantg341.workers.dev' }}
+          PROTOTYPE_PROBE_URLS: oauth-atlas=${{ vars.OAUTH_ATLAS_PROBE_URL || 'https://oauth-atlas.jayantg341.workers.dev' }},lending-atlas=${{ vars.LENDING_ATLAS_PROBE_URL || 'https://lending-atlas.jayantg341.workers.dev' }},campaign-crafter=${{ vars.CAMPAIGN_CRAFTER_PROBE_URL || 'https://campaign-crafter.jayantg341.workers.dev' }},signaldesk=${{ vars.SIGNALDESK_PROBE_URL || 'https://signaldesk.jayantg341.workers.dev' }},ring-rosie=${{ vars.RING_ROSIE_PROBE_URL || 'https://ring-rosie.jayantg341.workers.dev' }}
         run: npm run test:live
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

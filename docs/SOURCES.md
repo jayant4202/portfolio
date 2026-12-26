@@ -10,7 +10,7 @@ files are bundled with the site; nothing is loaded from another host.
 | GitHub icon (header) | The mark as published in GitHub's own Octicons set | A GitHub trademark. GitHub's [brand guidelines](https://brand.github.com/foundations/logo) (read 2026-12-24) allow it as a social button to one's own profile, in black or white, unaltered |
 | LinkedIn icon (header) | The [in] logo as a single-colour SVG path; the original source was not recorded | A LinkedIn trademark. LinkedIn's [guidelines](https://brand.linkedin.com/in-logo) (read 2026-12-24) allow it as a link to one's own profile, in blue, black or white, unmodified |
 | Profile photo and avatar, tab icons (`jayant-goswami*`, `favicon*`, `apple-touch-icon.png`) | The owner's photo, resized by `npm run images` | Owned by Jayant Goswami |
-| `lending-atlas-preview.webp`, `oauth-atlas-preview.webp`, `signaldesk-preview.webp` | Screenshots of the owner's own prototypes. Provider logos inside the OAuth Atlas picture belong to their owners | Owned by Jayant Goswami |
+| `lending-atlas-preview.webp`, `oauth-atlas-preview.webp`, `signaldesk-preview.webp`, `ring-rosie-preview.webp` | Screenshots of the owner's own prototypes. Provider logos inside the OAuth Atlas picture belong to their owners | Owned by Jayant Goswami |
 | `campaigncrafter-poster.webp`, `campaigncrafter-demo.mp4` | Recording of the CampaignCrafter proof of concept built at Blenheim Chalcot, supplied by the owner | Published by the owner |
 | Resume and assignment PDFs | Written and supplied by the owner | Owned by Jayant Goswami |
 | Fonts | None bundled: the site uses fonts already on the visitor's device (Avenir Next on Apple devices, Segoe UI or Roboto elsewhere) | Not distributed |

@@ -33,8 +33,8 @@ its pull request) → Revert changes in commit → Push origin**.
 **A release that hasn't been merged yet** (still on its branch or pull request) needs no rollback: close
 the pull request or keep fixing on the branch. Production never saw it.
 
-**Current release (2.2.0):** return to **2.1.0** to remove the SignalDesk card, or to **1.12.1** to undo the whole redesign. No data or settings change either way.
-Details: [VERSION-HISTORY.md](VERSION-HISTORY.md#220--signaldesk-goes-live).
+**Current release (2.3.0):** return to **2.2.0** to remove the Ring Rosie card, or to **1.12.1** to undo the whole redesign. No data or settings change either way.
+Details: [VERSION-HISTORY.md](VERSION-HISTORY.md#230--ring-rosie-goes-live).
 
 ## 3. What a rollback does not undo
 

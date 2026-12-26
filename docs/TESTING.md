@@ -24,7 +24,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-26, v2.2.0): 185 unit and 500 end-to-end tests, all passing (intentional
+Current baseline (2026-12-26, v2.3.0): 185 unit and 506 end-to-end tests, all passing (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities at the last audit (CI). Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -36,10 +36,10 @@ summed across the browser projects (six since 2.0.0).
 ```mermaid
 xychart-beta
   title "Automated tests per release"
-  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0", "2.2.0"]
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0", "2.2.0", "2.3.0"]
   y-axis "Tests" 0 --> 700
-  bar [359, 374, 389, 392, 451, 487, 659, 673, 679, 685]
-  line [135, 135, 150, 151, 177, 178, 185, 185, 185, 185]
+  bar [359, 374, 389, 392, 451, 487, 659, 673, 679, 685, 691]
+  line [135, 135, 150, 151, 177, 178, 185, 185, 185, 185, 185]
 ```
 
 | Release | Unit | End-to-end | Total | Change |
@@ -54,6 +54,7 @@ xychart-beta
 | 2.0.1 | 185 | 488 | 673 | About layout, Home sections, Back after in-page links |
 | 2.1.0 | 185 | 494 | 679 | Campaign Crafter links |
 | 2.2.0 | 185 | 500 | 685 | SignalDesk card |
+| 2.3.0 | 185 | 506 | 691 | Ring Rosie card |
 
 Bars: total. Line: unit tests.
 
@@ -135,6 +136,17 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v2.3.0 (2026-12-26)
+
+| Check | Result |
+|---|---|
+| Build gate, HTML validation | **Passed:** 89 files |
+| End-to-end (Playwright, 6 projects) | **506 passed, 0 failed** |
+| Live suite's prototype checks, against the local build | **Passed** in Chromium and mobile Chrome: all five prototypes are up and secure, and links open safely |
+| Ring Rosie, live | 0.3.0 healthy at commit `99f9737`. 0.4.0, which adds the theme picker, passes its own tests locally and must be deployed before this release |
+| Visual | The Demos card looked at on desktop in both themes and on a phone |
+| Not run | Unit tests (Vitest can't start on this Mac), ShellCheck, gitleaks, Semgrep and Lighthouse: CI runs them. Physical devices and the production deploy |
 
 ### v2.2.0 (2026-12-26)
 

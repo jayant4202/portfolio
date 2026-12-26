@@ -17,7 +17,17 @@ deploy.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-26
+
+Ring Rosie goes live, the fifth hosted prototype.
+
+### Added
+- A Ring Rosie card at the top of Demos, with "Try it live" and a link to the source.
+- A regression test for the card, a smoke check, and a daily probe of the prototype.
+
 ### Changed
+- The privacy and licence pages mention Ring Rosie, including how its microphone works.
+- One test covers every prototype that has a Demos card but no case study, instead of a copy for each.
 - The prototype contract (`docs/PROTOTYPES.md`) requires a Dark, Light and System theme picker in every new prototype, with a launch check. SignalDesk 0.3.0 is the reference. Documentation only; the site doesn't change.
 
 ## [2.2.0] - 2026-12-26
