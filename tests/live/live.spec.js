@@ -151,7 +151,7 @@ test.describe("security (once per run)", () => {
   });
 
   test("every outside link is on the allow-list and new tabs are opened safely", async ({ page }) => {
-    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas|\/lending-atlas|\/campaign-crafter)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
+    const allowed = /^https:\/\/(www\.linkedin\.com\/in\/jayant-goswami\/|github\.com\/jayant4202(\/oauth-atlas|\/lending-atlas|\/campaign-crafter|\/signaldesk)?|[a-z0-9-]+\.apps\.jayantgoswami\.com\/)/;
     const host = new URL(process.env.LIVE_BASE_URL).host;
     for (const path of PAGES) {
       await page.goto(path);
@@ -214,9 +214,10 @@ test.describe("hosted prototypes (cross-site)", () => {
     test.skip(!/chromium|mobile-chrome/.test(testInfo.project.name), "new-tab behaviour checked in Chromium");
     await page.goto("/demos");
     const link = page.getByRole("link", { name: "Try it live ↗" }).first();
+    const target = await link.getAttribute("href");
     const [popup] = await Promise.all([context.waitForEvent("page"), link.click()]);
     await popup.waitForLoadState("domcontentloaded").catch(() => {});
-    expect(popup.url()).toMatch(/^https:\/\/lending-atlas\.apps\.jayantgoswami\.com\//);
+    expect(new URL(popup.url()).origin).toBe(new URL(target).origin);
     // rel=noopener: the prototype can't reach back into the portfolio tab.
     expect(await popup.evaluate(() => window.opener)).toBeNull();
     await popup.close();

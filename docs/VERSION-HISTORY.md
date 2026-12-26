@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.2.0](#220--signaldesk-goes-live) | 2026-12-26 | SignalDesk goes live | Minor | 2.1.0 |
 | [2.1.0](#210--campaign-crafter-goes-live) | 2026-12-24 | Campaign Crafter goes live | Minor | 2.0.1 |
 | [2.0.1](#201--owner-feedback-on-the-redesign) | 2026-12-24 | Owner feedback on the redesign | Patch | 2.0.0 |
 | [2.0.0](#200--a-redesign) | 2026-12-24 | A redesign | Major | 1.12.1 |
@@ -48,6 +49,32 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.2.0 — SignalDesk goes live
+
+**Why this release.** SignalDesk is live, and visitors need a way to find it.
+
+**What changed for visitors**
+- **Demos** opens with a SignalDesk card: problem, solution, impact, "Try it live" and the source.
+- The card says that it uses word rules, not an AI model, and that plans and checkout are simulated.
+- **Privacy** explains that pasted comments stay in the browser and which anonymous counts are sent.
+
+**What changed for the owner.** The smoke test and live suite now check a fourth prototype. No new settings: its probe address has a
+default, and `SIGNALDESK_PROBE_URL` can override it.
+
+**Tested against** SignalDesk 0.2.0.
+
+**Optimisation (rule 17).** No new script or style; minified CSS + JS stays at 27,947 bytes. One new image (45 KB, loaded only when
+scrolled near). Three copied image steps became one loop.
+
+**Known gaps.** SignalDesk has no case study, video or Home card yet.
+
+**Quality.** See [TESTING.md → v2.2.0](TESTING.md#v220-2026-12-26).
+
+**Rollback.** Return to **2.1.0** (Pages → Deployments → Rollback). The card disappears and SignalDesk keeps running at its own
+address. If only the prototype is broken, roll that back instead, from its own repository. No data, secrets or settings change.
 
 ---
 

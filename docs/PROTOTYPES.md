@@ -5,8 +5,8 @@ session that builds the prototype. The longer-term plan (accounts, free-trial me
 in [ROADMAP.md → hosted prototypes](ROADMAP.md); this file covers what has to be true for **one
 prototype** to go live safely.
 
-**Live prototypes:** OAuth Atlas, Lending Atlas and Campaign Crafter, listed in the [register](#6-hosted-prototypes-register).
-All are shown by link-out (§3). The portfolio's live suite probes it after every deploy.
+**Live prototypes:** OAuth Atlas, Lending Atlas, Campaign Crafter and SignalDesk, listed in the [register](#6-hosted-prototypes-register).
+All are shown by link-out (§3). The portfolio's live suite probes them after every deploy.
 
 ## 1. Where it runs
 
@@ -120,6 +120,7 @@ Update this table in the same commit as any portfolio change that adds, removes 
 
 | Prototype | Live | Version on the portfolio | Repository | Shown on | Checks after each portfolio deploy |
 |---|---|---|---|---|---|
+| **SignalDesk**: groups pasted customer comments into themes and records a decision on each; word rules, no AI model; simulated plans | [signaldesk.apps.jayantgoswami.com](https://signaldesk.apps.jayantgoswami.com/) | 0.2.0 (2026-12-26), linked since portfolio 2.2.0 | [jayant4202/signaldesk](https://github.com/jayant4202/signaldesk) | Demos | Live suite: up, secure headers, no cookie (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
 | **Campaign Crafter**: turns a short brand brief into a month of checked social posts; a rebuild of the CampaignCrafter proof of concept, with no AI model | [campaign-crafter.apps.jayantgoswami.com](https://campaign-crafter.apps.jayantgoswami.com/) | 0.1.1 (2026-12-24), linked since portfolio 2.1.0 | [jayant4202/campaign-crafter](https://github.com/jayant4202/campaign-crafter) | Demos → CampaignCrafter card, Work → case study | Live suite: up, secure headers, no cookie (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
 | **Lending Atlas**: AI assistant for teams building lending and payments products, with every point quoted from RBI text and cited to its paragraph (curated layer plus a full-text corpus of RBI directions and notifications since 1.2.0); chats with follow-ups | [lending-atlas.apps.jayantgoswami.com](https://lending-atlas.apps.jayantgoswami.com/) | 1.2.0 (2026-12-16), linked since portfolio 1.10.0 | [jayant4202/lending-atlas](https://github.com/jayant4202/lending-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, no cookie on `/`, opens without `window.opener` (probed through its `workers.dev` address); its own smoke workflow checks the deployed commit daily |
 | **OAuth Atlas**: maker–checker agents that research what it takes to ship an OAuth app | [oauth-atlas.apps.jayantgoswami.com](https://oauth-atlas.apps.jayantgoswami.com/) | 1.3.1 (2026-12-09), linked since portfolio 1.7.0 | [jayant4202/oauth-atlas](https://github.com/jayant4202/oauth-atlas) | Home → See a prototype, Work → case study, Demos | Live suite: up, secure headers, opens without `window.opener` (probed through its `workers.dev` address because of Bot Fight Mode) |
@@ -155,6 +156,12 @@ Update this table in the same commit as any portfolio change that adds, removes 
 Start with its [README](https://github.com/jayant4202/campaign-crafter#readme). Architecture, testing, operations, rollback and roadmap are in
 [docs/](https://github.com/jayant4202/campaign-crafter/tree/campaign-crafter-main/docs); the threat model is in
 [SECURITY.md](https://github.com/jayant4202/campaign-crafter/blob/campaign-crafter-main/SECURITY.md).
+
+### SignalDesk: where to read more
+
+Start with its [README](https://github.com/jayant4202/signaldesk#readme). Architecture, data dictionary, testing, operations, rollback and roadmap are in
+[docs/](https://github.com/jayant4202/signaldesk/tree/signaldesk-main/docs); the threat model is in
+[SECURITY.md](https://github.com/jayant4202/signaldesk/blob/signaldesk-main/SECURITY.md).
 
 **Release coupling.** The two sites release independently. A portfolio release that changes how a
 prototype is presented (cards, links, screenshot, case study) records the prototype version it was

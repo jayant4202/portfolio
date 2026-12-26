@@ -17,6 +17,19 @@ deploy.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-26
+
+SignalDesk goes live, the fourth hosted prototype.
+
+### Added
+- A SignalDesk card at the top of Demos, with "Try it live" and a link to the source.
+- A regression test for the card, a smoke check, and a daily probe of the prototype.
+
+### Changed
+- The privacy and licence pages mention SignalDesk.
+- One loop in `scripts/optimize-images.mjs` makes every prototype preview, instead of a copied block for each.
+- The live "Try it live" test follows whichever prototype is first, so a new card no longer breaks it.
+
 ## [2.1.0] - 2026-12-24
 
 Campaign Crafter goes live, the third hosted prototype.

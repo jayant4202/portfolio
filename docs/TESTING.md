@@ -24,7 +24,7 @@ on GitHub for every push and pull request.
 | Brand identity | Playwright (`tests/e2e/identity.spec.js`) | Every page has the shared tab title and the photo icons; each icon loads as a square image; `/favicon.ico` is a valid 3-size ICO | part of `test:e2e` |
 | Code scanning | GitHub code scanning (enabled in the repository settings) | Unsafe patterns in all JavaScript, including tests; alerts under Security → Code scanning | GitHub only |
 
-Current baseline (2026-12-24, v2.1.0): 185 unit and 494 end-to-end tests, all passing (intentional
+Current baseline (2026-12-26, v2.2.0): 185 unit and 500 end-to-end tests, all passing (intentional
 single-browser checks skipped elsewhere), 0 known dependency vulnerabilities at the last audit (CI). Results for every
 release are in [Test results by release](#test-results-by-release).
 
@@ -36,10 +36,10 @@ summed across the browser projects (six since 2.0.0).
 ```mermaid
 xychart-beta
   title "Automated tests per release"
-  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0"]
+  x-axis ["1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.9.0", "2.0.0", "2.0.1", "2.1.0", "2.2.0"]
   y-axis "Tests" 0 --> 700
-  bar [359, 374, 389, 392, 451, 487, 659, 673, 679]
-  line [135, 135, 150, 151, 177, 178, 185, 185, 185]
+  bar [359, 374, 389, 392, 451, 487, 659, 673, 679, 685]
+  line [135, 135, 150, 151, 177, 178, 185, 185, 185, 185]
 ```
 
 | Release | Unit | End-to-end | Total | Change |
@@ -53,6 +53,7 @@ xychart-beta
 | 2.0.0 | 185 | 474 | 659 | Tablet project, every page at 10 sizes, new controls |
 | 2.0.1 | 185 | 488 | 673 | About layout, Home sections, Back after in-page links |
 | 2.1.0 | 185 | 494 | 679 | Campaign Crafter links |
+| 2.2.0 | 185 | 500 | 685 | SignalDesk card |
 
 Bars: total. Line: unit tests.
 
@@ -134,6 +135,17 @@ bad release:
 5. **Record the results** below, newest first, with every release.
 
 ## Test results by release
+
+### v2.2.0 (2026-12-26)
+
+| Check | Result |
+|---|---|
+| Build gate, HTML validation | **Passed:** 87 files |
+| End-to-end (Playwright, 6 projects) | **500 passed.** With all six profiles running at once, 2 Chromium tests first got 429: the profiles share the report endpoint's limit of 30 a minute. Chromium run alone then passed 140 of 140 |
+| Live suite's prototype checks, against the local build | **Passed** in Chromium and mobile Chrome: all four prototypes are up and secure, and links open safely |
+| SignalDesk 0.2.0, live | Healthy at commit `cfd2d92`; refuses TLS 1.0 and 1.1; sets no cookie; key journeys pass in Chromium, Firefox and WebKit |
+| Visual | The Demos card looked at on desktop and phone |
+| Not run | Unit tests (Vitest can't start on this Mac), ShellCheck, gitleaks, Semgrep and Lighthouse: CI runs them. Physical devices and the production deploy |
 
 ### v2.1.0 (2026-12-24)
 

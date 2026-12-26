@@ -74,7 +74,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
   test("demos page: every card follows the same structure and media width", async ({ page }) => {
     await page.goto("/demos");
     const cards = page.locator("article.demo-card");
-    await expect(cards).toHaveCount(PROTOTYPES.length + 1);
+    await expect(cards).toHaveCount(PROTOTYPES.length + 2); // plus SignalDesk (first) and CampaignCrafter (last)
     for (let i = 0; i < (await cards.count()); i++) {
       const card = cards.nth(i);
       await expect(card.locator("h2.demo-title")).toBeVisible();
@@ -83,7 +83,7 @@ test.describe("Hosted prototypes on the portfolio", () => {
     }
     const video = await cards.last().locator("video").boundingBox();
     for (const [i, p] of PROTOTYPES.entries()) {
-      const card = cards.nth(i);
+      const card = cards.nth(i + 1);
       await expect(card.locator("h2")).toContainText(p.name);
       await expect(card.locator("h2")).toHaveAttribute("id", p.anchor);
       await expect(card.locator(".card-org"), "no company label on a personal prototype").toHaveCount(0);
@@ -143,6 +143,24 @@ test.describe("Hosted prototypes on the portfolio", () => {
     await expectSafeNewTab(page.getByRole("link", { name: "Try it live ↗" }), live);
     await expectSafeNewTab(page.getByRole("link", { name: "Source on GitHub ↗" }), "https://github.com/jayant4202/campaign-crafter");
     await expect(page.locator(".prose")).toContainText("The results below are from the original.");
+  });
+
+  // SignalDesk has a Demos card but no case study, so it isn't in PROTOTYPES.
+  test("SignalDesk: the card links safely and says what is simulated", async ({ page }) => {
+    const live = "https://signaldesk.apps.jayantgoswami.com/";
+    await page.goto("/demos");
+    const card = page.locator("article.demo-card").first();
+    await expect(card.locator("h2")).toContainText("SignalDesk");
+    await expectSafeNewTab(card.getByRole("link", { name: "Try it live ↗" }), live);
+    await expectSafeNewTab(card.locator("a.demo-shot"), live);
+    await expectSafeNewTab(card.getByRole("link", { name: "Source on GitHub ↗" }), "https://github.com/jayant4202/signaldesk");
+    await expect(card).toContainText("not an AI model");
+    await expect(card).toContainText("Plans and checkout are simulated");
+    const img = card.locator("a.demo-shot img");
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth)).toBe(1280);
+    await page.goto("/privacy");
+    await expect(page.locator("main")).toContainText("SignalDesk sets no cookies");
   });
 
   test("sitemap lists every prototype case study", async ({ request }) => {
