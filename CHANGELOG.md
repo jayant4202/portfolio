@@ -17,6 +17,9 @@ deploy.
 
 ## [Unreleased]
 
+### Changed
+- The prototype contract (`docs/PROTOTYPES.md`) requires a Dark, Light and System theme picker in every new prototype, with a launch check. SignalDesk 0.3.0 is the reference. Documentation only; the site doesn't change.
+
 ## [2.2.0] - 2026-12-26
 
 SignalDesk goes live, the fourth hosted prototype.

@@ -22,6 +22,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | Demos + case study: Campaign Crafter, a rebuilt working version of CampaignCrafter (link-out) | ✅ | 2.1.0 | `demos.html`, `case-studies/campaigncrafter.html` |
 | Content | Demos: SignalDesk, which turns customer comments into product decisions (link-out) | ✅ | 2.2.0 | `demos.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
+| Docs | Prototype contract requires a theme picker (Dark default, Light, System) | ✅ | Unreleased | `docs/PROTOTYPES.md` |
 | Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
@@ -94,6 +95,8 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Enhancement | Weekly digest of `js.error` warnings (needs a read-only Cloudflare API token as a GitHub secret, owner) | Visitor-side errors are logged but not yet reviewed on a schedule |
 | Bug fix | OPS-011: Preview environment's `SITE_URL` | Preview builds should name the real domain, like production |
 | Decision | OPS-003: bot protection versus prototypes' own API calls | Blocks the 3.0 trial design |
+| Enhancement | Theme picker in Campaign Crafter | New prototypes get it by default, and OAuth Atlas and Lending Atlas already have theme support |
+| Enhancement | New SignalDesk preview image on Demos, once 0.3.0 is live | The current image shows the light design; 0.3.0 opens dark |
 | Enhancement | Lending Atlas demo video on its Demos card, with its own watch page (pattern from 1.11.0) | A 60-second walkthrough shows citations and refusals without using a visitor's weekly question |
 
 ### Later: 3.0 hosted prototypes with accounts and free trials

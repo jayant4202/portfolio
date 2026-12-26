@@ -56,6 +56,14 @@ generation and rotation. Log through `log()` from `lib/edge/trace.js`, which red
 model output run as code or HTML (insert it as text, not `innerHTML`). Write a short threat model in
 SECURITY.md before launch.
 
+**Theme picker, by default.** Every prototype opens dark and offers Dark, Light and System, like the portfolio:
+- One icon button in the header opens a menu with the three choices. It works from the keyboard and its label names the current theme.
+- The choice is saved in `localStorage` under `theme` and applied before the page is drawn, so the wrong theme never flashes. Each prototype has its own address, so it doesn't share the portfolio's choice.
+- Colours are CSS variables: dark in `:root`, light in `:root[data-theme=light]`, and the same light values for `system` when the device prefers light. Printed pages always use light.
+- Contrast passes axe in both themes, on every screen.
+
+Copy `public/theme.js` from [SignalDesk](https://github.com/jayant4202/signaldesk) (since 0.3.0), with the picker's markup, styles and tests (`tests/e2e/theme.spec.mjs`). It has no dependencies and works with `script-src 'self'`.
+
 **Cookies.** If the prototype needs a session, set the cookie on its own host only (no `Domain=`
 attribute), with `Secure; HttpOnly; SameSite=Lax`. The portfolio sets no cookies and must stay that way.
 
@@ -105,6 +113,7 @@ isolated (COEP `require-corp`, `frame-src 'none'`):
 - [ ] Turnstile on the first paid action
 - [ ] PII encrypted, or none stored; privacy page updated if anything new is collected
 - [ ] Threat model added to SECURITY.md
+- [ ] Theme picker: dark by default, light and system work, the choice survives a reload, axe passes in both themes
 - [ ] Card added to `public/demos.html`; `bash build.sh` passes
 - [ ] CHANGELOG.md and ROADMAP.md updated
 - [ ] Tried from a phone, and from a VPN or cloud machine (Bot Fight Mode check)
