@@ -1,6 +1,6 @@
 {
   "name": "jayantgoswami-portfolio",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "private": true,
   "license": "UNLICENSED",
   "description": "Source for jayantgoswami.com. Dev tooling only: nothing here ships to visitors.",
@@ -9,6 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "check:docs": "node scripts/check-docs.mjs",
     "build": "SITE_URL=https://jayantgoswami.com bash build.sh",
     "build:local": "SITE_URL=http://localhost:8788 bash build.sh",
     "dev": "npm run build:local && wrangler pages dev dist --port 8788 --compatibility-date=2025-01-01 --local-protocol=https",

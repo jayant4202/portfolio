@@ -95,7 +95,7 @@ test("CSP report endpoint accepts valid reports and rejects abuse", async ({ req
 // Cloudflare (production returns 404 for both, which scripts/smoke.sh checks against the live site).
 test("source, config and docs are never served", async ({ request }) => {
   for (const path of ["/build.sh", "/README.md", "/SECURITY.md", "/package.json", "/functions/_middleware.js",
-    "/lib/edge/trace.js", "/.env", "/docs/OPERATIONS.md", "/tests/unit/report.test.js"]) {
+    "/lib/edge/trace.js", "/.env", "/docs/engineering/OPERATIONS.md", "/tests/unit/report.test.js"]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }
 });

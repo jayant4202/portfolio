@@ -4,9 +4,9 @@ Release notes for people who visit, run or decide on jayantgoswami.com. Each ver
 it shipped, **what changed for visitors**, what changed for the owner, the quality evidence behind it,
 what was still open, and **how to roll it back**.
 
-[CHANGELOG.md](../CHANGELOG.md) is the terse, line-per-change record that engineers scan; this document
+[CHANGELOG.md](../../CHANGELOG.md) is the terse, line-per-change record that engineers scan; this document
 is its narrative companion. Both are updated in the same commit as every release, together with
-[TESTING.md](TESTING.md) (results), [ISSUES.md](ISSUES.md) and [ROADMAP.md](ROADMAP.md). The standing
+[TESTING.md](TESTING.md) (results), [ISSUES.md](ISSUES.md) and [ROADMAP.md](../product/ROADMAP.md). The standing
 rollback procedure is [ROLLBACK.md](ROLLBACK.md).
 
 **Versioning:** semantic versioning adapted for a website (see the CHANGELOG header). Each release is
@@ -16,6 +16,7 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 
 | Version | Date | Theme | Type | Rollback to |
 |---|---|---|---|---|
+| [2.3.1](#231--documents-in-one-shared-layout) | 2026-12-26 | Documents in one shared layout | Patch | 2.3.0 |
 | [2.3.0](#230--ring-rosie-goes-live) | 2026-12-26 | Ring Rosie goes live | Minor | 2.2.0 |
 | [2.2.0](#220--signaldesk-goes-live) | 2026-12-26 | SignalDesk goes live | Minor | 2.1.0 |
 | [2.1.0](#210--campaign-crafter-goes-live) | 2026-12-24 | Campaign Crafter goes live | Minor | 2.0.1 |
@@ -47,9 +48,30 @@ tagged `vX.Y.Z` on the deployed commit; production reports its commit at `/versi
 | 1.1.0 | 2026-11-21 | Profile photo, result chips, animated background, CampaignCrafter case study | Minor | 1.0.0 |
 | 1.0.0 | 2026-11-20 | First launch on Cloudflare Pages | Major | — |
 
-Versions before 1.7.0 are described in the [CHANGELOG](../CHANGELOG.md). Each can be restored the same way:
+Versions before 1.7.0 are described in the [CHANGELOG](../../CHANGELOG.md). Each can be restored the same way:
 Cloudflare Pages → Deployments → that version's deployment → **Rollback to this deployment**
 ([ROLLBACK.md](ROLLBACK.md) §2). No version before 1.7.0 links to anything that deploys separately.
+
+---
+
+## 2.3.1 — Documents in one shared layout
+
+**Why this release.** The six repositories kept the same documents in different places. They now share one layout: product and engineering
+folders, each with an index.
+
+**What changed for visitors.** Nothing.
+
+**What changed for the owner.** Start at [docs/README.md](../README.md). [PROTOTYPES.md](../PROTOTYPES.md) kept its address and now includes
+the documentation standard. `npm run check:docs` fails if a link breaks, a document is missing from its index, a record is out of order or a
+release has no rollback plan.
+
+**Optimisation (rule 17).** The README's 15-row document table became a short pointer to the index, so the list is kept once.
+
+**Release order.** Push OAuth Atlas 1.4.2 first: the contract links to its new addresses.
+
+**Quality.** See [TESTING.md → v2.3.1](TESTING.md#v231-2026-12-26).
+
+**Rollback.** Return to **2.3.0** (Pages → Deployments → Rollback). Visitors see no difference. No data, secrets or settings change.
 
 ---
 
@@ -383,7 +405,7 @@ study on Work, a card on Demos and on the home page, and both sites had to keep 
   new tab, case-study structure, image, sitemap) runs for each prototype.
 - **Live suite and CI:** each prototype can be probed on its own `workers.dev` address
   (`PROTOTYPE_PROBE_URLS`), so Bot Fight Mode on the custom domains doesn't fail the cross-site checks.
-- **Register:** [PROTOTYPES.md](PROTOTYPES.md) §6 lists Lending Atlas 1.0.0 and links its product and
+- **Register:** [PROTOTYPES.md](../PROTOTYPES.md) §6 lists Lending Atlas 1.0.0 and links its product and
   engineering docs.
 
 **Release order (linked systems).** Deploy **Lending Atlas first** and check
@@ -444,7 +466,7 @@ grew by about 2 KB minified (32.2 KB to 34.3 KB) (layout, background and pointer
 38 KB (under 4 KB compressed) and is cached for a year.
 
 **Decisions.** D14 (layered background, replaces D13), D15 (preview image rendered from HTML), D16
-(pinned CI dependencies). See [DECISIONS.md](DECISIONS.md).
+(pinned CI dependencies). See [DECISIONS.md](../product/DECISIONS.md).
 
 **Quality.** See [TESTING.md → v1.9.0](TESTING.md#v190-2026-12-10).
 
@@ -498,7 +520,7 @@ the build gate would fail again.
 - **Repository scan:** no secrets. Photo and PDF metadata were removed, and two docs reworded.
   New tests keep it that way.
 
-**Decisions.** [DECISIONS.md](DECISIONS.md):
+**Decisions.** [DECISIONS.md](../product/DECISIONS.md):
 - **D12:** minify with esbuild rather than a hand-written minifier.
 - **D13:** a full-page background, with the centre dimmed but not cleared.
 
@@ -558,8 +580,8 @@ hover lift now applies only with a mouse. Nothing else changes.
 - The live suite's console filters are now a small module with unit tests built from the exact
   messages Chromium, Firefox and WebKit print, plus look-alike hosts that must never be hidden. A
   future change that breaks them fails in seconds on every push, instead of after a deploy.
-- **[LICENSE](../LICENSE)**: MIT for the code; all rights reserved for the resume, photos, documents,
-  case-study text and personal details ([DECISIONS.md](DECISIONS.md) D11).
+- **[LICENSE](../../LICENSE)**: MIT for the code; all rights reserved for the resume, photos, documents,
+  case-study text and personal details ([DECISIONS.md](../product/DECISIONS.md) D11).
 
 **What we learned.** A security hardening change to test code (SEC-008) was checked only against
 synthetic messages, and the local live run can't see Cloudflare's analytics injection, which only
@@ -604,15 +626,15 @@ raised its first alert. This patch fixes all of them without changing URLs, cont
   functions answer correctly three rounds in a row before testing (TEST-006). The live suite tolerates
   Page Shield's cancelled reports on the custom domain only, matched by exact host (OPS-013).
 - **Code scanning alert #1 closed** (SEC-008): test code matched a URL by substring; it now parses URLs.
-- **Documentation:** new [DECISIONS.md](DECISIONS.md) (numbered decision records, same format as the
-  prototype repositories; the decision log moved there from ROADMAP.md). [PROTOTYPES.md](PROTOTYPES.md)
+- **Documentation:** new [DECISIONS.md](../product/DECISIONS.md) (numbered decision records, same format as the
+  prototype repositories; the decision log moved there from ROADMAP.md). [PROTOTYPES.md](../PROTOTYPES.md)
   §6 is a register of hosted prototypes that links to OAuth Atlas's own architecture, verification,
   testing and rollback documents rather than copying them.
 
 **Decision for the owner to know about (SEO-004, accepted).** One title on every page means Google may
 show the same title for several pages in search results; it often builds titles from page headings
 anyway. Page-specific `og:title` and descriptions are kept. If Search Console shows clicks dropping on
-case-study pages, restoring per-page titles is a one-line change per page ([DECISIONS.md](DECISIONS.md) D7).
+case-study pages, restoring per-page titles is a one-line change per page ([DECISIONS.md](../product/DECISIONS.md) D7).
 
 **Security and privacy.** No new requests, hosts, scripts or headers. The icons and background are
 same-origin images allowed by the existing CSP (`img-src 'self'`). `/favicon.ico` bypasses the edge
@@ -636,7 +658,7 @@ because they cache favicons. The scheduled smoke test would again risk testing a
 ## 1.7.0 — OAuth Atlas goes live, and every deploy is tested in real browsers
 
 **Why this release.** OAuth Atlas is the first prototype hosted on its own Worker under
-`*.apps.jayantgoswami.com`, following [PROTOTYPES.md](PROTOTYPES.md), and it's being submitted for
+`*.apps.jayantgoswami.com`, following [PROTOTYPES.md](../PROTOTYPES.md), and it's being submitted for
 review. Visitors need to find it from the home page, the Work tab and the Demos tab, read how it was
 built, and try it. Linking a second site raises the bar on testing: a change to either site must not
 break the other, and the deployed sites (not only the local build) must work in every browser, on every

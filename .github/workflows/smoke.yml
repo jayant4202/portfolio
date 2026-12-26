@@ -5,7 +5,7 @@
 # Cloudflare Bot Fight Mode challenges GitHub's runners on jayantgoswami.com and can't be bypassed on
 # the free plan. So the HTTP checks run against this commit's own deployment address
 # (<id>.<project>.pages.dev): the same build, headers and functions, outside the challenged zone.
-# TLS, certificate and http→https checks still target the domain. See docs/OPERATIONS.md.
+# TLS, certificate and http→https checks still target the domain. See docs/engineering/OPERATIONS.md.
 name: Production smoke test
 
 on:

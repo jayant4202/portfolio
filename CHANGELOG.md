@@ -9,13 +9,26 @@ and the project uses [Semantic Versioning](https://semver.org/) adapted for a we
 
 Every release is tagged in git as `vX.Y.Z` on the commit that was deployed. To tag in GitHub Desktop:
 **History → right-click the commit → Create Tag…**, then **Push origin**. Every release has a rollback
-plan: the standing procedure is [docs/ROLLBACK.md](docs/ROLLBACK.md), and each version's plan is in
-[docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md), the narrative release notes.
+plan: the standing procedure is [docs/engineering/ROLLBACK.md](docs/engineering/ROLLBACK.md), and each version's plan is in
+[docs/engineering/VERSION-HISTORY.md](docs/engineering/VERSION-HISTORY.md), the narrative release notes.
 
 Add new entries under **Unreleased** as you work; rename the heading to a version and date when you
 deploy.
 
 ## [Unreleased]
+
+## [2.3.1] - 2026-12-26
+
+Documentation release. The site itself is unchanged.
+
+### Added
+- `docs/README.md` and an index for each section, and `npm run check:docs`, also in CI (DOC-003).
+- The prototype contract now sets one documentation layout for every project.
+
+### Changed
+- Documents moved to `docs/product/` and `docs/engineering/`; `SOURCES.md` is at the root. `docs/PROTOTYPES.md` stays where it was, because every project links to it.
+- Links to OAuth Atlas's documents follow its new layout.
+- The dated decision log runs newest first, like the other records.
 
 ## [2.3.0] - 2026-12-26
 
@@ -95,7 +108,7 @@ A visual redesign. Every fact, figure, case study, URL, download and page title 
 - `docs/SOURCES.md`: origin and licence of every image, icon and font.
 
 ### Fixed
-- The 18 problems from the redesign audit ([docs/ISSUES.md](docs/ISSUES.md) → Fixed in 2.0.0).
+- The 18 problems from the redesign audit ([docs/engineering/ISSUES.md](docs/engineering/ISSUES.md) → Fixed in 2.0.0).
 - Before release: sideways scrolling at 320 px in wide fonts (UX-033), and Firefox leaving a focused card half off screen (A11Y-005).
 
 ### Removed
@@ -339,12 +352,12 @@ live and its smoke test passed.
 ### Added
 - **[LICENSE](LICENSE):** MIT for the code; all rights reserved for the content (text, resume,
   documents, photos, video, personal details). `package.json` points to it; README has a License section.
-- [docs/DECISIONS.md](docs/DECISIONS.md) D11 (licensing).
+- [docs/product/DECISIONS.md](docs/product/DECISIONS.md) D11 (licensing).
 
 ## [1.7.1] - 2026-12-09
 
 Brand polish across every page, the first code-scanning alert fixed, and the post-deploy tests made
-reliable. Release notes and rollback: [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system).
+reliable. Release notes and rollback: [docs/VERSION-HISTORY.md](docs/engineering/VERSION-HISTORY.md#171--one-identity-in-every-tab-a-calmer-background-and-one-card-system).
 
 ### Changed
 - **Browser tabs (UX-006):** every page's title is now "Jayant Goswami - Product Manager", and the tab icon
@@ -359,7 +372,7 @@ reliable. Release notes and rollback: [docs/VERSION-HISTORY.md](docs/VERSION-HIS
   tags, and the call to action pinned to the bottom behind a hairline; accent line on top; equal
   heights in every grid. Cards, panels, stats and Problem/Solution/Impact tiles share one surface.
 - `/version.json` also reports `site`, the `SITE_URL` the build was made for.
-- Decision log moved from ROADMAP.md to the new [docs/DECISIONS.md](docs/DECISIONS.md) (numbered records
+- Decision log moved from ROADMAP.md to the new [docs/product/DECISIONS.md](docs/product/DECISIONS.md) (numbered records
   D1–D10, same format as the prototype repositories).
 - [docs/PROTOTYPES.md](docs/PROTOTYPES.md) §6: hosted prototypes register, linking to OAuth Atlas's own
   architecture, verification, testing and rollback documents.
@@ -384,7 +397,7 @@ reliable. Release notes and rollback: [docs/VERSION-HISTORY.md](docs/VERSION-HIS
 ## [1.7.0] - 2026-12-09
 
 OAuth Atlas, the first hosted prototype, goes live on the site, and every deploy is now tested in real
-browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers).
+browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/engineering/VERSION-HISTORY.md#170--oauth-atlas-goes-live-and-every-deploy-is-tested-in-real-browsers).
 
 ### Added
 - **OAuth Atlas case study** (`/case-studies/oauth-atlas`) on the Work tab (6 case studies, 12 items),
@@ -402,7 +415,7 @@ browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/VERSIO
   test and the live suite against it (skips with a notice if previews are off).
 - **Regression tests** `tests/e2e/prototypes.spec.js`: the OAuth Atlas cards, links (new tab,
   `noopener noreferrer`), image, filter counts, sitemap and card alignment on every page that features it.
-- **[docs/ROLLBACK.md](docs/ROLLBACK.md)** and **[docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md)**.
+- **[docs/engineering/ROLLBACK.md](docs/engineering/ROLLBACK.md)** and **[docs/engineering/VERSION-HISTORY.md](docs/engineering/VERSION-HISTORY.md)**.
 - Smoke test: `/case-studies/oauth-atlas` (status, headers, trace ID) and two content checks (50 checks).
 
 ### Changed
@@ -433,10 +446,10 @@ browsers. Release notes and rollback plan: [docs/VERSION-HISTORY.md](docs/VERSIO
 ## [1.6.0] - 2026-12-07
 
 Experience, resilience and error handling, with a public issues register. Every change is tracked in
-[docs/ISSUES.md](docs/ISSUES.md) by ID.
+[docs/engineering/ISSUES.md](docs/engineering/ISSUES.md) by ID.
 
 ### Added
-- **Issues register** ([docs/ISSUES.md](docs/ISSUES.md)): every known bug, performance,
+- **Issues register** ([docs/engineering/ISSUES.md](docs/engineering/ISSUES.md)): every known bug, performance,
   accessibility, SEO, security, operations and dependency issue, with severity, status, fix and
   target release, plus the release plan for 1.7.0 and 2.0. Open account and DNS weaknesses are listed
   without details until fixed.

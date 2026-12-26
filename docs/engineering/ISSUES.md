@@ -2,9 +2,9 @@
 
 Every known bug, performance, accessibility, SEO, security and operations issue on jayantgoswami.com:
 its severity, status, fix, and the release it's targeted for or fixed in. Update it **in the same
-commit** as the fix, and mirror fixes in [CHANGELOG.md](../CHANGELOG.md).
+commit** as the fix, and mirror fixes in [CHANGELOG.md](../../CHANGELOG.md).
 
-_Last updated: 2026-12-26 · Current release: 2.3.0_
+_Last updated: 2026-12-26 · Current release: 2.3.1_
 
 ## How to read it
 
@@ -25,16 +25,16 @@ accessibility · `SEO` search · `SEC` security · `OPS` operations and monitori
 
 **Security disclosure.** This repository is public. Open security weaknesses in account or DNS
 configuration are listed **without details** until they're fixed. Report a vulnerability privately as
-described in [SECURITY.md](../SECURITY.md).
+described in [SECURITY.md](../../SECURITY.md).
 
 ## Open and planned
 
 | ID | Issue | Severity | Status | Fix / plan | Target |
 |---|---|---|---|---|---|
 | SEC-007 | Account and DNS hardening items (details withheld until closed; items from Cloudflare's Security Insights report of 2026-12-21 added) | High | Owner action | Steps given to the owner privately; general guidance in [OPERATIONS.md](OPERATIONS.md) → Cloudflare configuration | Before 3.0 |
-| LIC-002 | The GitHub and LinkedIn icons in the header have not been compared with the files in each company's brand download. Colour (black or white) and use (a link to the owner's profile) follow both guidelines ([SOURCES.md](SOURCES.md)) | Low | Accepted | Owner decision, 2026-12-24: keep the icons the site has used since 1.4.0 | — |
+| LIC-002 | The GitHub and LinkedIn icons in the header have not been compared with the files in each company's brand download. Colour (black or white) and use (a link to the owner's profile) follow both guidelines ([SOURCES.md](../../SOURCES.md)) | Low | Accepted | Owner decision, 2026-12-24: keep the icons the site has used since 1.4.0 | — |
 | TEST-011 | Playwright's WebKit occasionally never reports a page as loaded after a link click, so a random `mobile-safari` navigation test fails (menu link, Home card). The page itself answers 200, and 24 of 24 taps worked on the live site. In isolation the menu test passes 50 of 50 | Low | Monitoring | CI retries a failed test once. Recheck when Playwright is next updated | Next dev-tool update |
-| OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](PROTOTYPES.md) §4) | Now |
+| OPS-003 | Cloudflare Bot Fight Mode applies to the whole domain and may challenge prototypes' own API calls, which a script can't solve. OAuth Atlas is now live (1.7.0): GitHub's runners already get a 403 on its custom domain, so some visitors on VPNs or cloud browsers may too | Medium | Owner action | Test OAuth Atlas from a VPN or cloud browser; if challenged, turn Bot Fight Mode off and rely on rate limits (and Turnstile) ([PROTOTYPES.md](../PROTOTYPES.md) §4) | Now |
 | OPS-011 | Cloudflare Pages' **Preview** environment builds with `SITE_URL=https://jayantgoswami.pages.dev`, a host that doesn't exist, so preview canonical links, sitemap, security.txt and PDF `Link` headers point there. Production is correct. Found by the preview smoke test (4 checks) | Low | Owner action | Pages project → Settings → Variables and secrets → **Preview** → `SITE_URL` = `https://jayantgoswami.com`, then rebuild the preview | Now |
 | OPS-008 | On the custom domain, Cloudflare injects a per-request bot-detection inline script (Bot Fight Mode JavaScript detections); the strict CSP blocks it and browsers log a CSP error. No visible effect | Low | Accepted | Can't be allowed by hash (content changes per request); `unsafe-inline` would weaken the CSP. The live suite tolerates exactly this and records it. Goes away if Bot Fight Mode is turned off (OPS-003) | — |
 | OPS-005 | Cloudflare's cache still holds copies of retired URLs (old `?v=` file URLs; the authoring template) | Low | Owner action | Mitigated: the template now always answers 404 (SEC-003), and the others carry a canonical header. To clear them: Caching → Purge Everything | Any time |
@@ -44,7 +44,13 @@ described in [SECURITY.md](../SECURITY.md).
 | SEC-010 | Findings from an external scan of jayantgoswami.com (urlscan.io, 2026-12-09) that need no code change. **(a)** Console CORS errors for Cloudflare's analytics script, citing a `signature-input` request header: the scanner signs its own requests (HTTP message signatures for bots), and Cloudflare's analytics host rejects that header. Real browsers don't send it; the live suite in six browsers shows no such error on the custom domain. **(b)** "Unrecognized feature: 'usb' / 'xr-spatial-tracking'" Permissions-Policy warnings: that browser build lacks those features; browsers that have them need them switched off. **(c)** "New / newly seen domain" risk category: reputation by domain age; the verdict was not malicious. **(d)** `Server-Timing` shows edge duration and the trace ID: intended for support, and without `Timing-Allow-Origin` other sites can't read it. Related scan findings are tracked as SEC-004 (analytics script host), SEC-006 (preload list) and SEC-007 (DNS hardening) | Info | Accepted | Re-scan after each release that changes headers; record new findings here | — |
 | SEC-004 | Lighthouse notes that the CSP allows one script host (Cloudflare Web Analytics) instead of using hashes only | Info | Accepted | One exact host that serves only Cloudflare's own beacon. The alternative is removing analytics | — |
 | SEC-005 | Bot Fight Mode injects an inline script that the CSP blocks, producing a CSP report on page views | Info | Accepted | Harmless; reports are classified `cloudflare-bot-detection` and logged at info level | — |
-| SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](DECISIONS.md) D7) | — |
+| SEO-004 | Every page now has the same `<title>` ("Jayant Goswami - Product Manager", owner decision, UX-006), so search results may show one title for several pages | Info | Accepted | Page-specific `og:title` and descriptions kept; Google often builds titles from headings. Revisit if Search Console shows clicks dropping on case-study pages ([DECISIONS.md](../product/DECISIONS.md) D7) | — |
+
+## Fixed in 2.3.1 (2026-12-26)
+
+| ID | Issue | Severity | Fix |
+|---|---|---|---|
+| DOC-003 | The six repositories kept the same documents in different places, and only one checked its links | Low | One layout and one checker, in CI |
 
 ## Fixed in 2.0.1 (2026-12-24)
 
@@ -219,7 +225,8 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 
 | Release | Theme | Scope |
 |---|---|---|
-| **2.3.0** (this release) | Ring Rosie goes live | None |
+| **2.3.1** (this release) | Documents in one shared layout | DOC-003 |
+| **2.3.0** | Ring Rosie goes live | None |
 | **2.2.0** | SignalDesk goes live | None |
 | **2.1.0** | Campaign Crafter goes live | None |
 | **2.0.1** | Owner feedback on the redesign | UX-034, SEC-016 |
@@ -233,7 +240,7 @@ From the redesign audit: every page type at 10 sizes, in both themes.
 | **1.7.0** | OAuth Atlas live; post-deploy browser testing | OPS-009, OPS-010, OPS-012, TEST-004; OPS-008 accepted |
 | **1.6.1** | Smoke test reliability | OPS-007 |
 | **1.6.0** | Experience, resilience, error handling | Everything under "Fixed in 1.6.0" |
-| **3.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](ROADMAP.md) |
+| **3.0** | Hosted prototypes with accounts and free trials | OPS-003 decided; SEC-007 closed; trials per [ROADMAP.md](../product/ROADMAP.md) |
 | Owner, any time | Dashboard and account settings | OPS-005, OPS-006, SEC-006, SEO-003 validation |
 
 ## Measured baseline (2026-12-05, PageSpeed Insights, home page)

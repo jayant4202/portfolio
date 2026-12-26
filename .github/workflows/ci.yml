@@ -1,5 +1,5 @@
 # Runs on every push and pull request. Cloudflare Pages deploys main independently, so protect main
-# with a branch rule that requires these checks (see docs/OPERATIONS.md → "Testing").
+# with a branch rule that requires these checks (see docs/engineering/OPERATIONS.md → "Testing").
 name: CI
 
 on:
@@ -33,6 +33,8 @@ jobs:
       - run: npm ci
       - name: Build (release gate)
         run: SITE_URL=https://jayantgoswami.com bash build.sh
+      - name: Documents (links, indexes, order, rollback plans)
+        run: npm run check:docs
       - name: ShellCheck
         run: shellcheck build.sh scripts/*.sh .githooks/pre-commit
       - name: Secret scan (gitleaks)

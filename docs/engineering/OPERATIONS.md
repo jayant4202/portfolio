@@ -70,7 +70,7 @@ test setup. The owner keeps the values in the dashboard and reviews them monthly
 | security.txt | If Cloudflare's Security.txt feature is used, enter the same values as `public/.well-known/security.txt` and renew both together | One contact point for researchers |
 | Accounts | Hardware-key or authenticator-app 2FA on Cloudflare, GitHub and the registrar; backup codes stored offline | Account takeover is the main remaining risk for a static site |
 | GitHub | Secret scanning, push protection, Dependabot alerts and code scanning on (Settings → Code security) | Catches leaked secrets and vulnerable dependencies |
-| Turnstile | Not needed until the site has forms; planned for the v3.0 trial sign-up ([ROADMAP.md](ROADMAP.md)) | Bot protection on the first paid action |
+| Turnstile | Not needed until the site has forms; planned for the v3.0 trial sign-up ([ROADMAP.md](../product/ROADMAP.md)) | Bot protection on the first paid action |
 
 ## Smoke test
 

@@ -38,7 +38,7 @@ jobs:
             IFS=$'\t' read -r status conclusion details <<< "$run"
             echo "attempt $i: Cloudflare Pages preview ${status:-not reported} (${conclusion:--})"
             if [[ -z "$status" && $i -ge 8 ]]; then
-              echo "::notice title=Preview tests::Cloudflare Pages hasn't reported a preview for this commit after 2 minutes. Preview builds may be off for this branch; skipping. See docs/OPERATIONS.md → Release."
+              echo "::notice title=Preview tests::Cloudflare Pages hasn't reported a preview for this commit after 2 minutes. Preview builds may be off for this branch; skipping. See docs/engineering/OPERATIONS.md → Release."
               exit 0
             fi
             if [[ "$status" == "completed" ]]; then

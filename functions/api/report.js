@@ -106,7 +106,7 @@ function normalise(payload) {
 }
 
 // Where a violation most likely came from. Only "unknown" is worth investigating; the rest are
-// expected (see docs/OBSERVABILITY.md) and logged at info so real problems stand out.
+// expected (see docs/engineering/OBSERVABILITY.md) and logged at info so real problems stand out.
 const EXTENSION = /^(chrome|moz|safari-web|ms-browser)-extension:/;
 export function classify(r) {
   if (EXTENSION.test(r.source || "") || EXTENSION.test(r.blocked || "")) return "browser-extension";

@@ -38,24 +38,16 @@ xychart-beta
 
 ## Documentation
 
+Start at [docs/](docs/README.md).
 
-| Document | What it covers |
+| You want | Read |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Components, request lifecycle, design decisions and trade-offs |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision records (D1 onwards: context, decision, trade-off, when to revisit) and the full dated decision log |
-| [SECURITY.md](SECURITY.md) | Reporting a vulnerability, threat model, every control and why it exists |
-| [docs/OBSERVABILITY.md](docs/OBSERVABILITY.md) | Trace model, log schema, how to read logs, correlating browser reports |
-| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploy, release, required Cloudflare controls, smoke test, recurring tasks, incident runbooks |
-| [docs/ERRORS.md](docs/ERRORS.md) | **Error guide:** what every status code, browser fallback, build error, CI check and log event means, and what to do |
-| [docs/SETUP.md](docs/SETUP.md) | **Start here:** step-by-step Mac setup for development, testing, automation and maintenance, with links |
-| [docs/TESTING.md](docs/TESTING.md) | Test layers, coverage trend, everyday commands, CI pipelines, results per release, adding tests |
-| [docs/ISSUES.md](docs/ISSUES.md) | **Issues register:** every known bug, performance, accessibility, SEO, security and operations issue, with severity, status, fix and target release |
-| [docs/PROTOTYPES.md](docs/PROTOTYPES.md) | Hosting contract for prototypes: where they run, required headers, secrets, limits, launch checklist, and the register of hosted prototypes with links to their own docs |
-| [docs/SOURCES.md](docs/SOURCES.md) | Origin and licence of every image, icon, drawing, document and font |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Feature register, content inventory, now / next / later, risks, shipped releases |
-| [docs/VERSION-HISTORY.md](docs/VERSION-HISTORY.md) | Release notes per version: why, what changed, quality evidence, known issues, rollback |
-| [docs/ROLLBACK.md](docs/ROLLBACK.md) | Rollback plan: when to roll back, how, what it doesn't undo, verification |
-| [CHANGELOG.md](CHANGELOG.md) | Versioned release history; every deploy is tagged `vX.Y.Z` |
+| The product: plans, priorities and reasons | [Product](docs/product/README.md) |
+| To build, run or review it | [Engineering](docs/engineering/README.md) |
+| To build a prototype for this site | [Prototype contract](docs/PROTOTYPES.md) |
+| What changed | [CHANGELOG](CHANGELOG.md) |
+| How it is protected | [SECURITY](SECURITY.md) |
+| Where the pictures, icons and fonts come from | [SOURCES](SOURCES.md) |
 
 ## Repository layout
 
@@ -94,12 +86,12 @@ tests/live/                 Post-deploy live suite: the deployed site in 6 brows
 .github/                    CI, PR preview tests, post-deploy smoke + live suite, Dependabot
 LICENSE                     Proprietary: all rights reserved (code and content)
 package.json                Dev tooling only (tests, linters, local server); nothing ships to visitors
-docs/                       Engineering documentation
+docs/                       Product and engineering documentation, and the prototype contract
 ```
 
 ## Local development
 
-Requirements: Node.js 22 (`.nvmrc`), plus bash and openssl. Step-by-step setup: [docs/SETUP.md](docs/SETUP.md).
+Requirements: Node.js 22 (`.nvmrc`), plus bash and openssl. Step-by-step setup: [docs/engineering/SETUP.md](docs/engineering/SETUP.md).
 
 ```bash
 npm ci && npx playwright install   # once
@@ -147,7 +139,7 @@ A failed build deploys nothing, so the last good version stays live.
 - **Profile icons (top right):** each is one `<a class="icon-btn social-link">` inside
   `.social-links` in the page header, with a text link in the phone menu (`.nav-mobile-only`). To add a profile, copy both, change
   the `href`, `aria-label` and icon on every page, add the URL to `ALLOWED_EXTERNAL` in `build.sh`, and record the icon in
-  [docs/SOURCES.md](docs/SOURCES.md).
+  [SOURCES.md](SOURCES.md).
 - **Cards:** company, title, one line and the strongest figure. Everything else goes on the project's page.
 - **Result chips:** the class sets the meaning, not the arrow. Green means good, red means bad:
   `kpi good up`, `kpi good down` (a reduction that's good, such as time saved), `kpi bad up|down`,
@@ -164,10 +156,10 @@ A failed build deploys nothing, so the last good version stays live.
   anything else.
 
 Record every change under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) and keep
-[docs/ROADMAP.md](docs/ROADMAP.md) in step.
+[docs/product/ROADMAP.md](docs/product/ROADMAP.md) in step.
 
 Deploys: push to `portfolio-main`, and Cloudflare Pages builds and publishes in about a minute. See
-[docs/OPERATIONS.md](docs/OPERATIONS.md) for settings, rollback and recurring maintenance.
+[docs/engineering/OPERATIONS.md](docs/engineering/OPERATIONS.md) for settings, rollback and recurring maintenance.
 
 ## License
 

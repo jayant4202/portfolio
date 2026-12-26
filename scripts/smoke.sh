@@ -76,7 +76,7 @@ echo "Live build: ${live:-unknown}"
 # GitHub's runners. Detect that up front so the failure explains itself instead of failing 40 checks.
 probe=$(headers "$BASE/")
 if echo "$probe" | grep -qi '^cf-mitigated: challenge'; then
-  bad "Cloudflare is challenging this machine as a bot (cf-mitigated: challenge), so the live checks can't run from here. See docs/OPERATIONS.md → Smoke test and bot protection."
+  bad "Cloudflare is challenging this machine as a bot (cf-mitigated: challenge), so the live checks can't run from here. See docs/engineering/OPERATIONS.md → Smoke test and bot protection."
   echo; echo "$pass passed, $failed failed"
   exit 1
 fi

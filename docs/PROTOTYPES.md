@@ -2,7 +2,7 @@
 
 The contract between the portfolio and any prototype built for it. Give this file to the Claude Code
 session that builds the prototype. The longer-term plan (accounts, free-trial metering, payments) is
-in [ROADMAP.md → hosted prototypes](ROADMAP.md); this file covers what has to be true for **one
+in [ROADMAP.md → hosted prototypes](product/ROADMAP.md); this file covers what has to be true for **one
 prototype** to go live safely.
 
 **Live prototypes:** OAuth Atlas, Lending Atlas, Campaign Crafter, SignalDesk and Ring Rosie, listed in the [register](#6-hosted-prototypes-register).
@@ -116,6 +116,7 @@ isolated (COEP `require-corp`, `frame-src 'none'`):
 - [ ] Theme picker: dark by default, light and system work, the choice survives a reload, axe passes in both themes
 - [ ] Card added to `public/demos.html`; `bash build.sh` passes
 - [ ] CHANGELOG.md and ROADMAP.md updated
+- [ ] Documents follow the [documentation standard](#7-documentation-standard); `npm run check:docs` passes
 - [ ] Tried from a phone, and from a VPN or cloud machine (Bot Fight Mode check)
 - [ ] Regression tests for its cards added to `tests/e2e/prototypes.spec.js`; the live suite finds and probes its links
 - [ ] Rollback plan for both sites in VERSION-HISTORY (portfolio and prototype)
@@ -140,12 +141,12 @@ Update this table in the same commit as any portfolio change that adds, removes 
 | You need | Read (in the OAuth Atlas repository) | Audience |
 |---|---|---|
 | What it is, quick start, limits | [README](https://github.com/jayant4202/oauth-atlas#readme) | Everyone |
-| Why it's built this way | [DECISIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/DECISIONS.md) (maker–checker, evidence labels, no account automation) | Engineering, product |
-| Components, data flow, failure modes | [ARCHITECTURE.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ARCHITECTURE.md), [DATA-DICTIONARY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/DATA-DICTIONARY.md) | Engineering |
-| Evidence that the guides are right | [VERIFICATION.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/VERIFICATION.md) | Product, QA, reviewers |
-| Test strategy, case catalogue and results | [TESTING.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/TESTING.md) | QA |
-| Deploy, incidents, kill switches, rollback | [OPERATIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/OPERATIONS.md), [ROLLBACK.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROLLBACK.md) | Operations |
-| Releases and what's next | [VERSION-HISTORY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/VERSION-HISTORY.md), [ROADMAP.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/ROADMAP.md) | Product |
+| Why it's built this way | [DECISIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/product/DECISIONS.md) (maker–checker, evidence labels, no account automation) | Engineering, product |
+| Components, data flow, failure modes | [ARCHITECTURE.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/ARCHITECTURE.md), [DATA-DICTIONARY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/DATA-DICTIONARY.md) | Engineering |
+| Evidence that the guides are right | [VERIFICATION.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/VERIFICATION.md) | Product, QA, reviewers |
+| Test strategy, case catalogue and results | [TESTING.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/TESTING.md) | QA |
+| Deploy, incidents, kill switches, rollback | [OPERATIONS.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/OPERATIONS.md), [ROLLBACK.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/ROLLBACK.md) | Operations |
+| Releases and what's next | [VERSION-HISTORY.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/engineering/VERSION-HISTORY.md), [ROADMAP.md](https://github.com/jayant4202/oauth-atlas/blob/oauth-atlas-main/docs/product/ROADMAP.md) | Product |
 
 ### Lending Atlas: where to read more
 
@@ -181,7 +182,24 @@ Start with its [README](https://github.com/jayant4202/ring-rosie#readme). Archit
 
 **Release coupling.** The two sites release independently. A portfolio release that changes how a
 prototype is presented (cards, links, screenshot, case study) records the prototype version it was
-tested against in this table and in [VERSION-HISTORY.md](VERSION-HISTORY.md). A prototype release
+tested against in this table and in [VERSION-HISTORY.md](engineering/VERSION-HISTORY.md). A prototype release
 needs no portfolio release unless its URL, name or headline result changes. Then update the case
 study, the demo card and this table together. Rolling back one site never requires rolling back the
-other ([ROLLBACK.md](ROLLBACK.md) §4).
+other ([ROLLBACK.md](engineering/ROLLBACK.md) §4).
+
+## 7. Documentation standard
+
+Every project keeps the same documents in the same place, written for a product manager and an engineer.
+
+| Place | Documents |
+|---|---|
+| Repository root | README, CHANGELOG, SECURITY, SOURCES, LICENSE, and PRIVACY when visitors can enter anything |
+| `docs/README.md` | The way in: what is where, and what to read in a hurry |
+| `docs/product/` | README (index and principles), ROADMAP, DECISIONS, and others as needed, such as user journeys |
+| `docs/engineering/` | README (index), ARCHITECTURE, SETUP, OPERATIONS, OBSERVABILITY, ROLLBACK, TESTING, ISSUES, VERSION-HISTORY, DATA-DICTIONARY when data is stored, and others as needed |
+
+- **One home for each fact.** Other documents link to it.
+- **Short and plain.** Lead with the answer, use a table for lists of facts, and explain why before how.
+- **Records run newest first** and are not rewritten. Reference pages describe the current version only.
+- **Every release** updates CHANGELOG, VERSION-HISTORY (with rollback), TESTING, ROADMAP and ISSUES.
+- **Checked, not trusted.** Copy `scripts/check-docs.mjs` from this repository, add `"check:docs": "node scripts/check-docs.mjs"` and run it in CI.

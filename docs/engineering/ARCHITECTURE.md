@@ -52,7 +52,7 @@ Browser ── CSP violation ── POST /api/report?trace=<page trace> ──�
 ### Hosted prototypes
 
 Prototypes run on their own Cloudflare Workers at `<name>.apps.jayantgoswami.com`, deployed from their
-own repositories ([PROTOTYPES.md](PROTOTYPES.md)). The portfolio only links to them (new tab,
+own repositories ([PROTOTYPES.md](../PROTOTYPES.md)). The portfolio only links to them (new tab,
 `noopener noreferrer`); it never embeds or calls them, so its CSP (`frame-src 'none'`, COEP) is
 unchanged and a prototype failure can't break the portfolio. The coupling is tested, not assumed: the
 build allow-lists `*.apps.jayantgoswami.com`, `tests/e2e/prototypes.spec.js` checks every link, and the
@@ -91,7 +91,7 @@ no trace.
 ## Key decisions
 
 Each decision, with its context, trade-off and when to revisit it, is recorded once in
-[DECISIONS.md](DECISIONS.md). How they shape this architecture:
+[DECISIONS.md](../product/DECISIONS.md). How they shape this architecture:
 
 | Area | Decision | Record |
 |---|---|---|

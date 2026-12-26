@@ -66,4 +66,4 @@ Rolling back the portfolio doesn't roll back a prototype, and the reverse is als
 
 - [ISSUES.md](ISSUES.md): the incident (what failed, impact, time to restore, root cause when known).
 - [VERSION-HISTORY.md](VERSION-HISTORY.md): mark the version **Rolled back** in the release index.
-- [CHANGELOG.md](../CHANGELOG.md): note the rollback under *Unreleased*; the fix ships as the next patch.
+- [CHANGELOG.md](../../CHANGELOG.md): note the rollback under *Unreleased*; the fix ships as the next patch.

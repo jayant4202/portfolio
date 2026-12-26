@@ -137,6 +137,18 @@ bad release:
 
 ## Test results by release
 
+### v2.3.1 (2026-12-26)
+
+| Check | Result |
+|---|---|
+| Build gate, HTML validation | **Passed** |
+| Unit | **All passed** (187 by this runner's count), run with Node's test runner through an adapter because Vitest can't start on this Mac |
+| End-to-end (Playwright, 6 projects) | **506 passed, 0 failed** |
+| Documents | Links, indexes, order and rollback plans pass |
+| All six live sites, read-only | Hidden files, unknown paths, other methods, old TLS and other origins are all refused. Security headers present |
+| Not run | ShellCheck, gitleaks, Semgrep and Lighthouse: CI runs them. Physical devices |
+
+
 ### v2.3.0 (2026-12-26)
 
 | Check | Result |

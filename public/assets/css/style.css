@@ -1,7 +1,7 @@
 /* jayantgoswami.com, version 2: the wicketkeeper's view of a cricket ground.
    A night match (pink ball) in the dark theme, a day match (red ball) in the light theme.
 
-   Rules this file keeps (docs/DECISIONS.md):
+   Rules this file keeps (docs/product/DECISIONS.md):
    - every size comes from the scales below, in rem, so text follows the browser's own text size;
    - colour carries meaning: accent = the main action, green up/down figures = an improvement;
    - no gradients, glows, all-caps labels or nested boxes; the background is flat and never moves. */
@@ -116,7 +116,7 @@ section { margin-top: var(--s8); }
 .icon-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--text); cursor: pointer; }
 .icon-btn:hover { background: var(--surface); }
 .icon-btn:active { background: var(--surface-2); opacity: 1; }
-/* GitHub and LinkedIn allow their marks only in black or white here (docs/SOURCES.md). */
+/* GitHub and LinkedIn allow their marks only in black or white here (SOURCES.md). */
 .social-link { color: var(--logo); }
 .menu-toggle, .i-close { display: none; }
 [aria-expanded="true"] > .i-close { display: block; }

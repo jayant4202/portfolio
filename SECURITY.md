@@ -16,7 +16,7 @@ The machine-readable contact is published at `/.well-known/security.txt` (RFC 91
 ## Known issues
 
 Open and fixed issues, with severity, status and target release, are tracked in
-[docs/ISSUES.md](docs/ISSUES.md). Open weaknesses in account or DNS configuration are listed there
+[docs/engineering/ISSUES.md](docs/engineering/ISSUES.md). Open weaknesses in account or DNS configuration are listed there
 without details until they're fixed.
 
 ## Threat model
@@ -38,7 +38,7 @@ and reputation, not data theft:
 | Abuse of the report endpoint | POST only, content-type allow-list, 16 KB cap, 20 reports per request, rate limiting, no storage; a report counts as the site's own only with a same-origin `Origin` header (SEC-012) |
 | Secret leakage | No secrets exist; `.env`, key and certificate files are blocked from the output and git-ignored |
 | Bots, scrapers, AI training crawlers | Cloudflare Bot Fight Mode, AI Labyrinth, AI crawler policy, `robots.txt` opt-out |
-| Domain / email spoofing | DNSSEC, CAA, SPF/DMARC/null MX (see [docs/OPERATIONS.md](docs/OPERATIONS.md#cloudflare-configuration)) |
+| Domain / email spoofing | DNSSEC, CAA, SPF/DMARC/null MX (see [docs/engineering/OPERATIONS.md](docs/engineering/OPERATIONS.md#cloudflare-configuration)) |
 
 ## Controls in detail
 
@@ -126,7 +126,7 @@ proposes updates to every pin weekly; CI must pass before one is merged.
 
 GitHub code scanning analyses all JavaScript in the repository, including tests and workflow
 helpers, alongside Semgrep and gitleaks in CI. Each alert is triaged into
-[docs/ISSUES.md](docs/ISSUES.md) as a `SEC` item and fixed in the next release, even when only test
+[docs/engineering/ISSUES.md](docs/engineering/ISSUES.md) as a `SEC` item and fixed in the next release, even when only test
 code is affected, so the alert list stays at zero and a new alert stands out. The first alert
 (SEC-008, fixed in 1.7.1) was a URL check by substring in the live suite. URLs are now matched by
 parsed scheme, exact host and path. Alert 1 (SEC-014, fixed in 1.12.0) was a regex that pulled an
@@ -146,13 +146,13 @@ rate limits and personal-data redaction as CSP reports.
 
 After a release that changes headers, scan the live site with an external scanner (for example
 urlscan.io, Mozilla Observatory or securityheaders.com) and triage every finding into
-[docs/ISSUES.md](docs/ISSUES.md): fixed, accepted with a reason, or owner action. The 2026-12-09
+[docs/engineering/ISSUES.md](docs/engineering/ISSUES.md): fixed, accepted with a reason, or owner action. The 2026-12-09
 urlscan.io scan led to SEC-009 (fixed in 1.7.3) and SEC-010 (accepted; scanner artefacts).
 
 ## Cloudflare account settings
 
 These live in the Cloudflare dashboard, not in this repository. The checklist and click paths are
-in [docs/OPERATIONS.md](docs/OPERATIONS.md#cloudflare-configuration). In short:
+in [docs/engineering/OPERATIONS.md](docs/engineering/OPERATIONS.md#cloudflare-configuration). In short:
 
 - **Bot Fight Mode:** on. JavaScript Detections injects an inline script, which this CSP blocks by
   design. Expect occasional `script-src-elem` reports from `/cdn-cgi/`. Bot Fight Mode still works

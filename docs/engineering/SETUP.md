@@ -196,7 +196,7 @@ The site is only as safe as the accounts that can change it.
 
 ## 11. Later: hosted prototypes and payments
 
-Install these when you start [roadmap v3.0](ROADMAP.md#30-design-hosted-prototypes-with-free-trials):
+Install these when you start [roadmap v3.0](../product/ROADMAP.md#30-design-hosted-prototypes-with-free-trials):
 
 | Tool | Used for | Install | Link |
 |---|---|---|---|
@@ -217,7 +217,7 @@ npm run check      # lint + all tests; must pass before you push
 ```
 
 Then:
-1. Record the change under **Unreleased** in [CHANGELOG.md](../CHANGELOG.md).
+1. Record the change under **Unreleased** in [CHANGELOG.md](../../CHANGELOG.md).
 2. Commit in GitHub Desktop; the pre-commit hook runs.
 3. Push.
 4. Check the run on GitHub's **Actions** tab.

@@ -18,7 +18,7 @@ const REQUIRED_HEADERS = ["strict-transport-security", "content-security-policy"
 
 // On the custom domain, Cloudflare's edge injects a bot-detection snippet (Bot Fight Mode "JavaScript
 // detections") as an inline script whose content changes on every request, so no CSP hash can allow
-// it and the strict CSP blocks it. That block is expected and harmless (docs/ISSUES.md OPS-008). Only
+// it and the strict CSP blocks it. That block is expected and harmless (docs/engineering/ISSUES.md OPS-008). Only
 // that one violation is tolerated, and only when the snippet is actually in the page; it is reported
 // as an annotation. CI tests the pages.dev deployment, where nothing is injected.
 async function edgeFiltered(page, errors, violations) {
@@ -35,7 +35,7 @@ async function edgeFiltered(page, errors, violations) {
 // those hosts (404 without a CORS header), so each browser logs CORS/network errors. Visitors on the
 // real domain are unaffected (the endpoint answers 204 there). These errors are tolerated only on a
 // pages.dev host, only when the analytics request really was rejected, and only the messages that
-// belong to that request; each tolerated case is recorded as an annotation (docs/ISSUES.md OPS-010).
+// belong to that request; each tolerated case is recorded as an annotation (docs/engineering/ISSUES.md OPS-010).
 function analyticsFiltered(pageUrl, entries, rumRejected) {
   const { kept, tolerated } = filterAnalytics(pageUrl, entries, rumRejected);
   if (tolerated) test.info().annotations.push({ type: "analytics-on-pages-dev", description: "Cloudflare Web Analytics rejected a beacon from a pages.dev host (expected, OPS-010)" });
@@ -44,7 +44,7 @@ function analyticsFiltered(pageUrl, entries, rumRejected) {
 
 // On jayantgoswami.com (not on pages.dev deployments), Cloudflare Page Shield's script monitor sends
 // reports to csp-reporting.cloudflare.com. iOS Safari cancels some of them under the site's COEP/CORP and
-// logs a console error, with no effect on the page (docs/ISSUES.md OPS-013). Only errors that name that
+// logs a console error, with no effect on the page (docs/engineering/ISSUES.md OPS-013). Only errors that name that
 // exact host are tolerated, only on the custom domain, and each tolerated case is recorded.
 function pageShieldFiltered(pageUrl, entries) {
   const { kept, tolerated } = filterPageShield(pageUrl, entries);

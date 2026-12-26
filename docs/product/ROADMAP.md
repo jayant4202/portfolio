@@ -1,9 +1,9 @@
 # Product roadmap and feature register
 
 The living reference for **what the site does today** and **where it's going**. Update it in the
-same commit as any change it describes. Version history lives in [CHANGELOG.md](../CHANGELOG.md).
+same commit as any change it describes. Version history lives in [CHANGELOG.md](../../CHANGELOG.md).
 
-_Last reviewed: 2026-12-26 · Current version: 2.3.0 · Open issues and release plan: [ISSUES.md](ISSUES.md) · Release notes: [VERSION-HISTORY.md](VERSION-HISTORY.md)_
+_Last reviewed: 2026-12-26 · Current version: 2.3.1 · Open issues and release plan: [ISSUES.md](../engineering/ISSUES.md) · Release notes: [VERSION-HISTORY.md](../engineering/VERSION-HISTORY.md)_
 
 ## 1. Feature register (what's live)
 
@@ -23,8 +23,9 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Content | Demos: Ring Rosie, an AI agent that runs errands for an older parent (link-out) | ✅ | 2.3.0 | `demos.html` |
 | Content | Demos: SignalDesk, which turns customer comments into product decisions (link-out) | ✅ | 2.2.0 | `demos.html` |
 | Quality | Post-deploy live browser suite (6 profiles + slow network, cross-site prototype checks) and PR preview testing | ✅ | 1.7.0 | `tests/live/`, `smoke.yml`, `preview.yml` |
+| Docs | One documentation layout for every project, checked in CI | ✅ | 2.3.1 | `docs/README.md`, `scripts/check-docs.mjs` |
 | Docs | Prototype contract requires a theme picker (Dark default, Light, System) | ✅ | 2.3.0 | `docs/PROTOTYPES.md` |
-| Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/VERSION-HISTORY.md`, `docs/ROLLBACK.md` |
+| Docs | Version history and rollback plan for every release | ✅ | 1.7.0 | `docs/engineering/VERSION-HISTORY.md`, `docs/engineering/ROLLBACK.md` |
 | Content | About: bio, experience timeline, education, skills, resume, hobbies | ✅ | 1.0.0 | `public/about.html` |
 | UX | Theme picker (Dark default / Light / System) | ✅ | 1.2.0 | `theme.js`, `main.js` |
 | UX | Result chips with trend arrows | ✅ | 1.1.0 | `style.css` (`.kpi`) |
@@ -34,7 +35,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | UX | Shareable Work filters (`/work?show=…`) | ✅ | 2.0.0 | `main.js` |
 | UX | Animated neural-network background and pointer glow | ❌ | 1.1.0–1.12.1 | removed |
 | SEO | Link-preview image rendered from the site's own design; content-hashed URL | ✅ | 1.9.0 | `scripts/make-og-image.mjs` |
-| Docs | Error guide: every status, fallback, build error, CI check and log event | ✅ | 1.9.0 | `docs/ERRORS.md` |
+| Docs | Error guide: every status, fallback, build error, CI check and log event | ✅ | 1.9.0 | `docs/engineering/ERRORS.md` |
 | UX | Media and photo fallbacks; works without JS | ✅ | 1.0.0 | `main.js` |
 | Security | Strict CSP + Trusted Types, SRI, HSTS, COOP/COEP/CORP | ✅ | 1.2.0 | `_headers`, `lib/edge/` |
 | Security | Build-time release gate | ✅ | 1.0.0 | `build.sh` |
@@ -47,7 +48,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 | Quality | HTML validation, ShellCheck, Lighthouse budgets | ✅ | 1.3.0 | `package.json` scripts |
 | Quality | CI on every push; post-deploy and daily smoke tests; Dependabot | ✅ | 1.3.0 | `.github/` |
 | Quality | Pre-commit hook: secret scan + release gate | ✅ | 1.4.0 | `.githooks/pre-commit` |
-| Docs | Mac setup guide | ✅ | 1.4.0 | `docs/SETUP.md` |
+| Docs | Mac setup guide | ✅ | 1.4.0 | `docs/engineering/SETUP.md` |
 | SEO | Google Search Console verification | ✅ | 1.4.0 | `public/google8b0f2db1d47e57ef.html` |
 | UX | GitHub + LinkedIn profile icons, top right (in the menu on phones since 2.0.0) | ✅ | 1.4.0 | page headers, `style.css` (`.social-links`) |
 | UX | Photo favicon and one tab title ("Jayant Goswami - Product Manager") on every page, every browser | ✅ | 1.7.1 | `scripts/make-icons.mjs`, page `<head>`s, `/favicon.ico` |
@@ -106,7 +107,7 @@ Status: ✅ live · 🧪 in progress · 💤 parked · ❌ removed
 
 Planned as 2.0 until the redesign took that number (a redesign is a major version; D18). Scope unchanged.
 
-Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
+Metered trials as described below and in [PROTOTYPES.md](../PROTOTYPES.md).
 
 ### Risks
 
@@ -123,10 +124,14 @@ Metered trials as described below and in [PROTOTYPES.md](PROTOTYPES.md).
 ```mermaid
 xychart-beta
   title "Issues fixed per release"
-  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0", "2.0.1", "2.1.0", "2.2.0", "2.3.0"]
+  x-axis ["1.6.0", "1.6.1", "1.7.0", "1.7.1", "1.7.2", "1.7.3", "1.8.0", "1.8.1", "1.9.0", "1.10.0", "1.10.1", "1.10.2", "1.10.3", "1.11.0", "1.12.0", "1.12.1", "2.0.0", "2.0.1", "2.1.0", "2.2.0", "2.3.0", "2.3.1"]
   y-axis "Issues fixed" 0 --> 22
-  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20, 2, 0, 0, 0]
+  bar [7, 1, 4, 7, 2, 2, 8, 1, 11, 0, 1, 0, 1, 1, 4, 2, 20, 2, 0, 0, 0, 1]
 ```
+
+#### v2.3.1 (2026-12-26): documents in one shared layout
+
+Product and engineering documents have their own folder and index in every project, checked in CI. The site is unchanged.
 
 #### v2.3.0 (2026-12-26): Ring Rosie goes live
 
@@ -196,7 +201,7 @@ alert fixed, and post-deploy tests that pick the production build and wait for i
 
 #### v1.3.0 (2026-11-24): testing and automation foundation
 
-All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-ups:
+All of the items below shipped. See [TESTING.md](../engineering/TESTING.md). Remaining follow-ups:
 - Turn on branch protection so CI blocks merges to `main` (needs the pull-request workflow).
 - Add visual-regression screenshots once the design stabilises (baselines generated in CI).
 
@@ -215,7 +220,7 @@ All of the items below shipped. See [TESTING.md](TESTING.md). Remaining follow-u
 ### 3.0 design: hosted prototypes with free trials
 
 The per-prototype hosting contract (what each prototype must do to go live) is in
-[PROTOTYPES.md](PROTOTYPES.md); the site is ready for the first one as of v1.5.0.
+[PROTOTYPES.md](../PROTOTYPES.md); the site is ready for the first one as of v1.5.0.
 
 Goal: visitors can try prototypes built with Claude Code, with **4–5 free runs**, then a paid tier.
 
